@@ -1,0 +1,160 @@
+/* The way back after a jump on the timeline (ReturnMarker.tsx): a thin mark at the old place and a
+   small button above it. They sit on the player's own dark controls, which look the same in light
+   and dark: white on dark, like the rest of the bar.
+   Loaded with the player, before the app's other styles: rules here name .qplayer to win. */
+.qplayer {
+  --qp-back-edge: rgba(0, 0, 0, 0.6);
+}
+
+/* ================================================================ the mark */
+/* A little taller than the track, with a dark edge so it reads on the played, buffered and empty
+   parts alike. Under the knob. It comes quickly and leaves softly. */
+.qplayer .qp-was {
+  position: absolute;
+  top: 50%;
+  width: 2px;
+  height: 14px;
+  margin: -7px 0 0 -1px;
+  border-radius: 1px;
+  background: currentColor;
+  box-shadow: 0 0 0 1px var(--qp-back-edge);
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 600ms var(--ease),
+    visibility 0s linear 600ms;
+}
+.qplayer .qp-was.on {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 150ms var(--ease);
+  animation: qp-back-in 150ms var(--ease);
+}
+
+/* ================================================================ the button */
+/* A line without height between the seek bar and the buttons, as wide as the bar. */
+.qplayer .qp-way {
+  position: relative;
+  height: 0;
+}
+.qplayer .qp-back {
+  position: absolute;
+  bottom: 26px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 11px 0 9px;
+  border: 0;
+  border-radius: var(--r-full);
+  background: rgba(0, 0, 0, 0.72);
+  color: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: pointer;
+  transform: translateX(-50%);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 300ms var(--ease),
+    visibility 0s linear 300ms;
+}
+.qplayer .qp-back svg {
+  width: 14px;
+  height: 14px;
+}
+.qplayer .qp-way.on .qp-back {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 150ms var(--ease),
+    background var(--t-fast) var(--ease);
+  animation: qp-back-in 150ms var(--ease);
+}
+.qplayer .qp-controls.show .qp-way.on .qp-back {
+  pointer-events: auto;
+}
+.qplayer .qp-back:hover,
+.qplayer .qp-back:active {
+  background: rgba(0, 0, 0, 0.88);
+}
+.qplayer .qp-back:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+:root[data-ui-theme='lite'] .qplayer .qp-back {
+  border-radius: 4px;
+}
+@keyframes qp-back-in {
+  from {
+    opacity: 0;
+  }
+}
+/* The seek preview caught on the old place (or the mouse on it): the same arrow. */
+.qplayer .qp-preview span svg {
+  width: 12px;
+  height: 12px;
+  margin: 0 4px 0 -1px;
+  vertical-align: -1.5px;
+}
+
+/* Touch screens: a thumb-sized area, mostly upwards, away from the seek bar's own. */
+@media (hover: none), (pointer: coarse) {
+  .qplayer .qp-back {
+    bottom: 30px;
+  }
+  .qplayer .qp-back::after {
+    content: '';
+    position: absolute;
+    inset: -12px -6px -4px;
+  }
+  /* A finger that moves up or down from the seek bar scrolls the page, as anywhere else; only
+     sideways it scrubs. */
+  .qplayer .qp-bar {
+    touch-action: pan-y;
+  }
+}
+/* Subtitles (subtitles.css) sit just above the controls: above the button while it shows. */
+.qplayer:not(.idle):has(.qp-way.on) .qp-subs:not(.qp-subs-at-top) {
+  bottom: calc(var(--qp-ctl-h, 80px) + 46px);
+}
+/* A narrow player's chapter line sits on the same spot: it steps aside, as for the preview. */
+@media (max-width: 640px) {
+  .qplayer .qp-way.on ~ .qp-row .qp-chapter {
+    visibility: hidden;
+  }
+}
+
+/* ================================================================ the end screen */
+/* Nothing plays next: only the way back, where the up-next card would be. */
+.qplayer .qp-upnext.qp-upnext-back {
+  width: auto;
+}
+/* A phone's card has no room for the poster beside both buttons once the time has hours. The
+   smallest players have none at all, nor for the "Up next" line: the buttons stay. */
+@container qp (max-width: 480px) {
+  .qplayer .qp-upnext.has-thumb:has(.qp-backto.long) .qp-upnext-thumb {
+    display: none;
+  }
+}
+@container qp (max-width: 340px) {
+  .qplayer .qp-upnext.has-thumb:has(.qp-backto) .qp-upnext-thumb,
+  .qplayer .qp-upnext:has(.qp-backto) .qp-upnext-head {
+    display: none;
+  }
+  .qplayer .qp-upnext:has(.qp-backto) .qp-chip {
+    padding: 0 10px;
+    white-space: nowrap;
+  }
+}
+/* The play button in the middle (player-taps.css) makes room for it, as for the up-next card. */
+.qplayer:has(> .qp-upnext.qp-upnext-back) .qp-center {
+  display: none;
+}

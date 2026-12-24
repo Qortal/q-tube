@@ -1,0 +1,576 @@
+/* Playlists you make and save: the playlist editor, "Save to…", saved playlists, the channel
+   page's owner entries and the "Your channels" cards. Theme tokens only, so every look and
+   light/dark follow. */
+
+/* ================================================================ playlist editor */
+.ple {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.ple-who {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.ple-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+.ple-row2 {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.ple-cover {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin-top: 6px;
+}
+.ple-cover-preview {
+  position: relative;
+  flex: none;
+  width: 132px;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--r);
+  overflow: hidden;
+  background: var(--surface-2);
+  box-shadow: 0 0 0 1px var(--border);
+}
+.ple-cover-preview > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.ple-cover-preview .vthumb {
+  position: absolute;
+  inset: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.ple-cover-none {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--text-3);
+}
+.ple-cover-none svg {
+  width: 26px;
+  height: 26px;
+}
+.ple-cover-choices {
+  min-width: 0;
+  align-items: flex-start;
+}
+.ple-radio {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text-1);
+  cursor: pointer;
+}
+.ple-radio input {
+  accent-color: var(--accent);
+  margin: 0;
+}
+.ple-radio:has(input:disabled) {
+  color: var(--text-3);
+  cursor: default;
+}
+
+.ple-videos {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ple-videos-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ple-videos-head h3 {
+  font-size: 15px;
+  font-weight: 700;
+}
+.ple-empty,
+.ple-note {
+  font-size: 12.5px;
+  margin: 0;
+}
+.ple-error {
+  scroll-margin: 12px;
+}
+
+.ple-list {
+  /* Scroll anchoring would follow a moved row and push it on with every pointer move. */
+  overflow-anchor: none;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.ple-entry {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px;
+  border-radius: var(--r);
+  background: var(--surface-2);
+  border: 1px solid transparent;
+  min-width: 0;
+}
+.ple-entry.is-gone .ple-entry-title,
+.ple-entry.is-gone .ple-thumb {
+  opacity: 0.55;
+}
+.ple-gone {
+  color: var(--text-2);
+}
+.ple-list.dragging {
+  user-select: none;
+}
+.ple-entry.is-dragging {
+  border-color: var(--accent);
+  background: var(--surface-3);
+  box-shadow: var(--shadow-2, 0 4px 14px rgba(0, 0, 0, 0.18));
+  position: relative;
+  z-index: 1;
+}
+.ple-grip {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  color: var(--text-3);
+  cursor: grab;
+  touch-action: none;
+}
+.ple-grip:hover,
+.ple-grip:focus-visible {
+  color: var(--text-1);
+  background: var(--surface-3);
+}
+.ple-list.dragging .ple-grip {
+  cursor: grabbing;
+}
+.ple-grip svg {
+  width: 16px;
+  height: 16px;
+}
+.ple-num {
+  flex: none;
+  width: 22px;
+  text-align: right;
+  font-size: 12px;
+  color: var(--text-3);
+}
+.ple-thumb {
+  flex: none;
+  width: 96px;
+}
+.ple-thumb .vthumb {
+  border-radius: var(--r-sm);
+}
+.ple-thumb .duration {
+  font-size: 10.5px;
+}
+.ple-entry-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ple-entry-text .faint {
+  font-size: 12px;
+}
+.ple-entry-title {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-1);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: left;
+  cursor: text;
+}
+.ple-entry-title:hover:not(:disabled) {
+  text-decoration: underline dotted var(--text-3);
+  text-underline-offset: 3px;
+}
+.ple-rename {
+  height: 32px;
+  font-size: 13.5px;
+}
+.ple-entry-actions {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.ple-delete {
+  color: var(--danger);
+}
+.ple-delete svg {
+  color: var(--danger);
+}
+
+/* Add videos */
+.ple-add {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border-radius: var(--r-lg);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+.ple-add-body {
+  max-height: min(48vh, 420px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.ple-picks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.ple-pick {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px;
+  border-radius: var(--r);
+  min-width: 0;
+}
+.ple-pick:hover {
+  background: var(--surface-3);
+}
+.ple-pick-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ple-pick-text .faint {
+  font-size: 12px;
+}
+.ple-pick-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.ple-in {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent-text, var(--accent));
+}
+.ple-in svg {
+  width: 14px;
+  height: 14px;
+}
+
+@media (max-width: 760px) {
+  .ple-row2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ple-thumb {
+    width: 72px;
+  }
+  .ple-num {
+    display: none;
+  }
+  /* The title has the width of two columns; ↑ ↓ ⋯ sit beside the channel name below it. */
+  .ple-entry {
+    display: grid;
+    grid-template-columns: 26px 72px minmax(0, 1fr) auto;
+    grid-template-areas:
+      'grip thumb title title'
+      'grip thumb name actions';
+    column-gap: 8px;
+    row-gap: 2px;
+  }
+  .ple-grip {
+    grid-area: grip;
+  }
+  .ple-entry .ple-thumb {
+    grid-area: thumb;
+  }
+  .ple-entry-text {
+    display: contents;
+  }
+  .ple-entry-text > :first-child {
+    grid-area: title;
+  }
+  .ple-entry-text > :last-child {
+    grid-area: name;
+    min-width: 0;
+  }
+  .ple-entry-actions {
+    grid-area: actions;
+  }
+  /* Phones: ↑ ↓ and the ⋯ menu; Remove is in the menu (and beside them for a deleted video). */
+  .ple-entry-actions .ple-remove {
+    display: none;
+  }
+  .ple-entry.is-gone .ple-entry-actions .ple-remove {
+    display: inline-grid;
+  }
+}
+
+/* ================================================================ Save to… */
+.svm-pop {
+  width: min(320px, calc(100vw - 16px));
+  max-height: min(70vh, 560px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+/* The lists scroll inside the popover, so New playlist… stays in sight below them. */
+.svm-pop,
+.svm-pop .svm {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.svm-pop .svm > *,
+.svm-pop .svm-title {
+  flex: none;
+}
+.svm-pop .svm > .svm-group {
+  flex: 0 1 auto;
+  min-height: 44px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.svm-pop .svm > .svm-scroll {
+  min-height: 120px;
+}
+.svm-title {
+  padding: 6px 10px 4px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-1);
+}
+.svm {
+  display: flex;
+  flex-direction: column;
+}
+.svm-group {
+  display: flex;
+  flex-direction: column;
+}
+.svm-group > * {
+  flex: none;
+}
+.svm-row {
+  height: auto;
+  min-height: 36px;
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+.svm-row:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.svm-row .check {
+  pointer-events: none;
+}
+.svm-row .spinner {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.svm-label {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.svm-sub {
+  font-size: 11.5px;
+}
+.svm-head {
+  padding: 4px 10px 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-2);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.svm-fee {
+  padding: 0 10px 4px;
+  font-size: 11.5px;
+}
+.svm-error {
+  padding: 4px 8px 8px;
+}
+.svm-note {
+  margin: 0;
+  padding: 6px 10px;
+  font-size: 12.5px;
+}
+.svm-filter {
+  margin: 2px 4px 6px;
+}
+.svm-filter .input {
+  height: 32px;
+}
+.svm-more {
+  color: var(--accent-text, var(--accent));
+  font-weight: 600;
+}
+.svm-skel {
+  padding: 4px 6px;
+}
+/* The sheet on phones: rows a little taller for thumbs. */
+.modal .svm .menu-item {
+  min-height: 44px;
+}
+
+/* ================================================================ playlist card actions */
+.plc-menu {
+  flex: none;
+  display: inline-flex;
+  align-self: flex-start;
+  margin: -4px -6px 0 auto;
+}
+.btn.pl-save.on {
+  color: var(--accent-text, var(--accent));
+}
+
+/* ================================================================ Saved → Playlists row */
+.svp .shelf-head h2 {
+  font-size: 16px;
+}
+.svp-tile .remove-btn {
+  z-index: 4;
+}
+.svp-card {
+  display: block;
+}
+.svp-thumb .svp-fill {
+  object-fit: cover;
+  filter: blur(14px) brightness(0.7);
+  transform: scale(1.15);
+}
+.svp-thumb .svp-img {
+  object-fit: contain;
+}
+.svp-count {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 38%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 6px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 650;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.62);
+  backdrop-filter: blur(4px);
+}
+.svp-count svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* ================================================================ channel page */
+.channel-about-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 8px 12px;
+  border: 1.5px dashed var(--border-strong);
+  border-radius: var(--r);
+  background: none;
+  color: var(--text-2);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.channel-about-add:hover,
+.channel-about-add:focus-visible {
+  color: var(--text-1);
+  border-color: var(--accent);
+}
+.channel-about-add svg {
+  width: 15px;
+  height: 15px;
+}
+.channel-use-name {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: 13px;
+}
+.ch-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+.ch-sort .select {
+  width: auto;
+  height: 34px;
+}
+.ch-more {
+  justify-content: center;
+}
+
+/* ================================================================ Your channels */
+.name-grid .my-name-card {
+  gap: 12px;
+}
+.name-grid .my-name-card.active {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.name-grid .my-name-card .my-name-link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.my-name-tags {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-height: 30px;
+}

@@ -1,0 +1,180 @@
+/* Taps on the player, on touch screens (QPlayer.tsx). A tap on the video shows or hides the
+   controls; one in the middle pauses or plays, with the button there; in full screen a tap on the
+   title strip leaves it. `.by-touch`: the player is used with a finger or a pen, not a mouse.
+   Loaded with the player, before the app's other styles: rules here name .qplayer to win. */
+
+/* ================================================================ the button in the middle */
+/* --disc: the button. --reach: the round area around it whose taps are the button's too
+   (QPlayer.tsx reads it). The spinner shares the button's place, as a ring around it. */
+.qplayer.by-touch :is(.qp-center, .qp-spinner) {
+  --disc: 64px;
+  --reach: 136px;
+  bottom: 0;
+}
+/* A phone held upright: a short picture. A smaller button, a little above the middle to keep clear
+   of the seek bar's finger-sized strip (player-touch.css). */
+@container qp (max-width: 480px) {
+  .qplayer.by-touch:not(.full) :is(.qp-center, .qp-spinner) {
+    --disc: 56px;
+    --reach: 104px;
+    bottom: 32px;
+  }
+}
+@container qp (max-width: 340px) {
+  .qplayer.by-touch:not(.full) :is(.qp-center, .qp-spinner) {
+    --disc: 48px;
+    bottom: 48px;
+  }
+}
+
+/* Full screen, and a phone held sideways (player-touch.css): room for a large one. */
+.qplayer.by-touch.full :is(.qp-center, .qp-spinner),
+:root[data-watch='side'] .qplayer.by-touch :is(.qp-center, .qp-spinner) {
+  --disc: 100px;
+  --reach: 190px;
+}
+.qplayer.full .qp-bigplay {
+  width: 108px;
+  height: 108px;
+}
+.qplayer.full .qp-bigplay svg {
+  width: 46px;
+  height: 46px;
+}
+/* The one in the button row. */
+.qplayer.full .qp-row > .qp-btn:first-child {
+  width: 56px;
+  height: 56px;
+}
+.qplayer.full .qp-row > .qp-btn:first-child svg {
+  width: 34px;
+  height: 34px;
+}
+
+/* A mouse clicks the video. */
+.qplayer .qp-center {
+  display: none;
+}
+.qplayer.by-touch .qp-center {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  margin: auto;
+  display: grid;
+  place-items: center;
+  width: var(--disc);
+  height: var(--disc);
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-full);
+  /* Like the controls in every look: white on see-through black, with a fine light edge for a
+     dark picture. The picture stays visible around and through it. */
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.28);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  opacity: 0;
+  visibility: hidden;
+  /* Hidden or fading out it takes no taps: they are the video's, which knows the middle too. */
+  pointer-events: none;
+  transition:
+    opacity 220ms var(--ease),
+    background var(--t-fast),
+    visibility 0s linear 220ms;
+}
+/* It comes up at once: the tap is felt. */
+.qplayer.by-touch .qp-center.show {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition:
+    opacity 80ms linear,
+    background var(--t-fast);
+}
+.qplayer.by-touch .qp-center:active {
+  background: color-mix(in srgb, var(--accent) 70%, rgba(0, 0, 0, 0.7));
+}
+.qplayer.by-touch .qp-center:focus-visible {
+  box-shadow: var(--focus);
+}
+.qplayer.by-touch .qp-center svg {
+  width: 44%;
+  height: 44%;
+}
+/* A play triangle sits right of its box's middle. */
+.qplayer.by-touch .qp-center .qp-nudge {
+  margin-left: 6%;
+}
+
+/* Waiting for data while the controls show: the spinner goes around the button. */
+.qplayer.by-touch:not(.idle) .qp-spinner svg {
+  width: calc(var(--disc) * 1.56);
+  height: calc(var(--disc) * 1.56);
+  stroke-width: 1;
+}
+
+/* "Resumed at …" on an upright phone: at the top, or it would cover the button. */
+@container qp (max-width: 480px) {
+  .qplayer.by-touch:not(.full) .qp-resume {
+    top: 6px;
+    bottom: auto;
+    padding: 4px 6px 4px 14px;
+  }
+}
+@container qp (max-width: 340px) {
+  .qplayer.by-touch:not(.full) .qp-resume {
+    top: 2px;
+    padding: 2px 4px 2px 12px;
+  }
+}
+
+/* What a tap just did. With the controls up the button is in its place: a seek shows on its own
+   side, words (a speed, a subtitle track) as a slim line at the top, and play, pause or mute on
+   their buttons only. */
+.qplayer.by-touch .qp-flash {
+  white-space: nowrap;
+}
+.qplayer.by-touch .qp-flash.back {
+  left: 18%;
+}
+.qplayer.by-touch .qp-flash.ahead {
+  left: 82%;
+}
+/* Level with the button, clear of the seek bar. */
+@container qp (max-width: 480px) {
+  .qplayer.by-touch:not(.full) .qp-flash:is(.back, .ahead) {
+    top: calc(50% - 16px);
+  }
+}
+.qplayer.by-touch:not(.idle) .qp-flash:not(.back, .ahead) {
+  flex-direction: row;
+  gap: 6px;
+  top: 14%;
+  padding: 6px 12px;
+}
+.qplayer.by-touch:not(.idle) .qp-flash:not(.back, .ahead) svg {
+  width: 18px;
+  height: 18px;
+}
+.qplayer.by-touch:not(.idle) .qp-flash:not(.back, .ahead, :has(span)) {
+  display: none;
+}
+
+/* ================================================================ the title strip */
+/* Full screen: the whole strip is the way out on a touch screen, with its chevron. A mouse still
+   clicks the video through it. */
+.qplayer .qp-top-hit {
+  position: absolute;
+  inset: 0;
+}
+.qplayer.by-touch.full .qp-top.show .qp-top-hit {
+  pointer-events: auto;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+/* The press shows on the chevron. */
+.qplayer.by-touch.full .qp-top.show .qp-top-hit:active + .qp-btn {
+  background: color-mix(in srgb, currentColor 16%, transparent);
+}

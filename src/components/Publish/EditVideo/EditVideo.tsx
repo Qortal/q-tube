@@ -1,13 +1,7 @@
 import {
   Box,
   CircularProgress,
-  FormControl,
-  InputLabel,
-  MenuItem,
   Modal,
-  OutlinedInput,
-  Select,
-  SelectChangeEvent,
   Tooltip,
   Typography,
   useTheme,
@@ -17,7 +11,6 @@ import { useAtom, useSetAtom } from 'jotai';
 import { showError, useAuth, useGlobal, usePublish } from 'qapp-core';
 import React, { useEffect, useState } from 'react';
 import { useDropzone } from 'react-dropzone';
-import { categories, subCategories } from '../../../constants/Categories.ts';
 import { QTUBE_VIDEO_BASE } from '../../../constants/Identifiers.ts';
 import {
   fontSizeMedium,
@@ -31,6 +24,16 @@ import {
   setNotificationAtom,
 } from '../../../state/global/notifications.ts';
 import { editVideoAtom } from '../../../state/publish/video.ts';
+import { GenreField } from '../../../qt/components/GenreField.tsx';
+import { genreForWrite } from '../../../qt/lib/categories.ts';
+import {
+  filedFrom,
+  genresKey,
+  headerCodes,
+  kindOf,
+  qdnDescription,
+  type Filed,
+} from '../../../qt/lib/genres.ts';
 import { objectToBase64 } from '../../../utils/PublishFormatter.ts';
 import {
   getFileExtension,
@@ -47,6 +50,16 @@ import {
   VideoFilenameDisplay,
   VideoDurationDisplay,
 } from '../PublishVideo/components/VideoFormElements.tsx';
+import {
+  DiscardChangesDialog,
+  EditorCloseButton,
+  EditorHeader,
+} from '../PublishVideo/components/EditorParts.tsx';
+import {
+  editorFooterSx,
+  editorSheetSx,
+  useCloseGuard,
+} from '../PublishVideo/components/editorLayout.ts';
 
 import {
   AddCoverImageButton,
@@ -75,10 +88,7 @@ export const EditVideo = () => {
   const [description, setDescription] = useState<string>('');
   const [coverImage, setCoverImage] = useState<string>('');
   const [file, setFile] = useState<null | File>(null);
-  const [selectedCategoryVideos, setSelectedCategoryVideos] =
-    useState<any>(null);
-  const [selectedSubCategoryVideos, setSelectedSubCategoryVideos] =
-    useState<any>(null);
+  const [filed, setFiled] = useState<Filed>({});
   const [imageExtracts, setImageExtracts] = useState<any>([]);
   const [videoProcessingProgress, setVideoProcessingProgress] =
     useState<number>(0);
@@ -88,6 +98,10 @@ export const EditVideo = () => {
   const [videoDurations, setVideoDurations] = useState<number[]>([
     editVideoProperties?.duration || 0,
   ]);
+  // Set by the user's own edits only (not by loading the video), so closing asks first.
+  const [touched, setTouched] = useState(false);
+  // The replacement file's frame size, once the browser has read it (for its quality).
+  const [fileDims, setFileDims] = useState<{ width: number; height: number } | null>(null);
   const { isHEVC } = useMediaInfo();
 
   useEffect(() => {
@@ -152,6 +166,8 @@ export const EditVideo = () => {
           );
       } else {
         setFile(firstFile);
+        setFileDims(null);
+        setTouched(true);
         // Reset progress when a new file is selected
         setVideoProcessingProgress(0);
         setFramesExtractedCount([0, 0, 0, 0]);
@@ -159,12 +175,15 @@ export const EditVideo = () => {
         // Update title based on filename (same as PublishVideo)
         const fileName = getFileName(firstFile?.name || '');
         const filteredTitle = fileName.replace(titleFormatter, '');
-        setTitle(filteredTitle || '');
+        // Its title stays: it is the same video with another file.
+        setTitle((t) => t.trim() || filteredTitle || '');
         // Auto-refresh duration when a new file is selected
         const video = document.createElement('video');
         video.preload = 'metadata';
         video.onloadedmetadata = () => {
           setVideoDurations([Math.floor(video.duration)]);
+          if (video.videoWidth > 0 && video.videoHeight > 0)
+            setFileDims({ width: video.videoWidth, height: video.videoHeight });
           URL.revokeObjectURL(video.src);
         };
         video.src = URL.createObjectURL(firstFile);
@@ -201,23 +220,7 @@ export const EditVideo = () => {
       }
       setCoverImage(editVideoProperties?.videoImage || '');
 
-      if (editVideoProperties?.category) {
-        const selectedOption = categories.find(
-          (option) => option.id === +editVideoProperties.category
-        );
-        setSelectedCategoryVideos(selectedOption || null);
-      }
-
-      if (
-        editVideoProperties?.category &&
-        editVideoProperties?.subcategory &&
-        subCategories[+editVideoProperties?.category]
-      ) {
-        const selectedOption = subCategories[
-          +editVideoProperties?.category
-        ]?.find((option) => option.id === +editVideoProperties.subcategory);
-        setSelectedSubCategoryVideos(selectedOption || null);
-      }
+      setFiled(filedFrom(editVideoProperties));
     }
   }, [editVideoProperties]);
 
@@ -231,22 +234,26 @@ export const EditVideo = () => {
     setVideoProcessingProgress(0);
     setFramesExtractedCount([0, 0, 0, 0]);
     setVideoDurations([0]);
-    setSelectedCategoryVideos(null);
-    setSelectedSubCategoryVideos(null);
+    setFiled({});
+    setFileDims(null);
+    setTouched(false);
   };
+  const { requestClose, modalProps, discardDialog } = useCloseGuard(
+    onClose,
+    touched
+  );
 
   async function publishQDNResource() {
     try {
       if (!username) throw new Error('A name is required to publish');
       if (!title) throw new Error('Please enter a title');
-      if (!description) throw new Error('Please enter a description');
       if (!coverImage) throw new Error('Please select cover image');
-      if (!selectedCategoryVideos) throw new Error('Please select a category');
+      if (filed.category == null) throw new Error('Please select a category');
       if (!editVideoProperties) return;
       if (!userAddress) throw new Error('Unable to locate user address');
 
-      // Check if video duration is still loading
-      if (videoDurations[0] === 0) {
+      // A new file's length is still being read (an old one may never have had it).
+      if (file && videoDurations[0] === 0) {
         showError('Video duration is still loading');
         return;
       }
@@ -273,8 +280,12 @@ export const EditVideo = () => {
         return;
       }
       const listOfPublishes: any[] = [];
-      const category = selectedCategoryVideos.id;
-      const subcategory = selectedSubCategoryVideos?.id || '';
+      // Written as classic Q-Tube and LinQ know it (116 → 199, 216 → 299), with the exact genres.
+      const filing = {
+        category: filed.category,
+        subcategory: genreForWrite(filed.subcategory) ?? '',
+        ...genresKey(filed.genres),
+      };
 
       const fullDescription = extractTextFromHTML(description);
       let fileExtension = 'mp4';
@@ -286,27 +297,62 @@ export const EditVideo = () => {
       const filename = title;
       const alphanumericString = processFilename(filename);
 
+      // Every key of the listing stays (year, quality, watchNext, Subscreen's and unknown keys);
+      // only the window's own fields change. id/user/created/updated are the editor's, not the listing's.
+      /* eslint-disable @typescript-eslint/no-unused-vars */
+      const {
+        id: _id,
+        user: _user,
+        created: _c,
+        updated: _u,
+        genres: _g,
+        ...base
+      } = editVideoProperties;
+      /* eslint-enable @typescript-eslint/no-unused-vars */
       const videoObject: any = {
+        ...base,
         title,
-        version: editVideoProperties.version,
         htmlDescription: description,
         fullDescription,
         videoImage: coverImage,
-        videoReference: editVideoProperties.videoReference,
-        extracts: file ? imageExtracts : editVideoProperties?.extracts,
-        commentsId: editVideoProperties.commentsId,
-        category,
-        subcategory,
-        code: editVideoProperties.code,
-        videoType: file?.type || editVideoProperties?.videoType || 'video/mp4',
+        videoReference: base.videoReference,
+        extracts: file ? imageExtracts : base.extracts,
+        commentsId: base.commentsId,
+        ...filing,
+        code: base.code,
+        videoType: file?.type || base.videoType || 'video/mp4',
         filename: `${alphanumericString.trim()}.${fileExtension}`,
-        fileSize: file?.size || editVideoProperties?.fileSize || 0,
-        duration: videoDurations[0] || editVideoProperties?.duration || 0,
+        fileSize: file?.size || base.fileSize || 0,
+        duration: videoDurations[0] || base.duration || 0,
       };
-      console.log('Edited Video Metadata: ', videoObject);
-      const metadescription =
-        `**category:${category};subcategory:${subcategory};code:${editVideoProperties.code}**` +
-        description.slice(0, 150);
+      if (file) {
+        // These described the old file. The new file's quality comes from its frame size.
+        for (const key of [
+          'quality',
+          'videoWidth',
+          'videoHeight',
+          'width',
+          'height',
+          'resolution',
+          'videoCodec',
+        ])
+          delete videoObject[key];
+        if (fileDims) {
+          const { qualityFromDimensions } = await import(
+            '../../../qt/lib/subscreen/utils/media.ts'
+          );
+          const quality = qualityFromDimensions(
+            fileDims.width,
+            fileDims.height
+          );
+          if (quality) videoObject.quality = quality;
+        }
+      }
+      // The QDN description is plain text (the header and the first 150 characters).
+      const metadescription = qdnDescription(
+        `${headerCodes(filing)}code:${base.code ?? ''}`,
+        fullDescription.slice(0, 150)
+      );
 
       // Description is obtained from raw data
       const requestBodyJson: any = {
@@ -376,24 +422,6 @@ export const EditVideo = () => {
     }
   }
 
-  const handleOptionCategoryChangeVideos = (
-    event: SelectChangeEvent<string>
-  ) => {
-    const optionId = event.target.value;
-    const selectedOption = categories.find((option) => option.id === +optionId);
-    setSelectedCategoryVideos(selectedOption || null);
-  };
-  const handleOptionSubCategoryChangeVideos = (
-    event: SelectChangeEvent<string>,
-    subcategories: any[]
-  ) => {
-    const optionId = event.target.value;
-    const selectedOption = subcategories.find(
-      (option) => option.id === +optionId
-    );
-    setSelectedSubCategoryVideos(selectedOption || null);
-  };
-
   const onFramesExtracted = async (imgs) => {
     try {
       const imagesExtracts: string[] = [];
@@ -439,21 +467,22 @@ export const EditVideo = () => {
     <>
       <Modal
         open={!!editVideoProperties}
+        {...modalProps}
         aria-labelledby="modal-title"
         aria-describedby="modal-description"
       >
         <ModalBody
-          sx={{ maxHeight: '98vh', backgroundColor: 'background.paper' }}
+          sx={[
+            { maxHeight: '98vh', backgroundColor: 'background.paper' },
+            editorSheetSx,
+          ]}
         >
-          <Box
-            sx={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-            }}
-          >
-            <NewCrowdfundTitle>Update Video properties</NewCrowdfundTitle>
-          </Box>
+          <EditorHeader>
+            <NewCrowdfundTitle id="modal-title">
+              Update Video properties
+            </NewCrowdfundTitle>
+            <EditorCloseButton onClick={requestClose} />
+          </EditorHeader>
           <>
             <Tooltip
               title="Cannot add files while videos are processing"
@@ -492,53 +521,25 @@ export const EditVideo = () => {
                 <Typography>Click to update video file - optional</Typography>
               </Box>
             </Tooltip>
-            <Box
-              sx={{
-                display: 'flex',
-                gap: '20px',
-                alignItems: 'center',
-              }}
-            >
-              <FormControl fullWidth sx={{ marginBottom: 2 }}>
-                <InputLabel id="Category">Select a Category</InputLabel>
-                <Select
-                  labelId="Category"
-                  input={<OutlinedInput label="Select a Category" />}
-                  value={selectedCategoryVideos?.id || ''}
-                  onChange={handleOptionCategoryChangeVideos}
-                >
-                  {categories.map((option) => (
-                    <MenuItem key={option.id} value={option.id}>
-                      {option.name}
-                    </MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
-              {selectedCategoryVideos &&
-                subCategories[selectedCategoryVideos?.id] && (
-                  <FormControl fullWidth sx={{ marginBottom: 2 }}>
-                    <InputLabel id="Category">Select a Sub-Category</InputLabel>
-                    <Select
-                      labelId="Sub-Category"
-                      input={<OutlinedInput label="Select a Sub-Category" />}
-                      value={selectedSubCategoryVideos?.id || ''}
-                      onChange={(e) =>
-                        handleOptionSubCategoryChangeVideos(
-                          e,
-                          subCategories[selectedCategoryVideos?.id]
-                        )
-                      }
-                    >
-                      {subCategories[selectedCategoryVideos.id].map(
-                        (option) => (
-                          <MenuItem key={option.id} value={option.id}>
-                            {option.name}
-                          </MenuItem>
-                        )
-                      )}
-                    </Select>
-                  </FormControl>
-                )}
+            <Box sx={{ width: '100%', marginBottom: 2 }}>
+              <Typography
+                component="label"
+                htmlFor="edit-video-categories"
+                sx={{ display: 'block', marginBottom: 1 }}
+              >
+                {kindOf(filed.category) === 'video' ? 'Categories' : 'Genres'}
+              </Typography>
+              <GenreField
+                id="edit-video-categories"
+                value={filed}
+                kinds
+                inPlace
+                required
+                onChange={(next) => {
+                  setFiled(next);
+                  setTouched(true);
+                }}
+              />
             </Box>
             {(file || editVideoProperties?.videoReference) && (
               <FrameExtractor
@@ -569,7 +570,12 @@ export const EditVideo = () => {
             )}
             <React.Fragment>
               {!coverImage ? (
-                <ImageUploader onPick={(img: string) => setCoverImage(img)}>
+                <ImageUploader
+                  onPick={(img: string) => {
+                    setCoverImage(img);
+                    setTouched(true);
+                  }}
+                >
                   <AddCoverImageButton variant="contained">
                     Add Cover Image
                     <AddLogoIcon
@@ -585,7 +591,10 @@ export const EditVideo = () => {
                   <CoverImagePreview src={coverImage} alt="logo" />
                   <TimesIcon
                     color={theme.palette.text.primary}
-                    onClickFunc={() => setCoverImage('')}
+                    onClickFunc={() => {
+                      setCoverImage('');
+                      setTouched(true);
+                    }}
                     height={'32'}
                     width={'32'}
                   ></TimesIcon>
@@ -600,6 +609,7 @@ export const EditVideo = () => {
                   const value = e.target.value;
                   const formattedValue = value.replace(titleFormatter, '');
                   setTitle(formattedValue);
+                  setTouched(true);
                 }}
                 inputProps={{ maxLength: 180 }}
                 required
@@ -630,17 +640,23 @@ export const EditVideo = () => {
               </Typography>
               <TextEditor
                 inlineContent={description}
-                setInlineContent={(value) => {
+                setInlineContent={(
+                  value: string,
+                  _delta: unknown,
+                  source: string
+                ) => {
                   setDescription(value);
+                  // The editor also reports its own clean-up of the loaded text; only typing counts.
+                  if (source === 'user') setTouched(true);
                 }}
               />
             </React.Fragment>
           </>
 
-          <CrowdfundActionButtonRow>
+          <CrowdfundActionButtonRow sx={editorFooterSx}>
             <CrowdfundActionButton
               onClick={() => {
-                onClose();
+                requestClose();
               }}
               variant="contained"
               color="error"
@@ -671,6 +687,10 @@ export const EditVideo = () => {
           </CrowdfundActionButtonRow>
         </ModalBody>
       </Modal>
+      <DiscardChangesDialog
+        {...discardDialog}
+        message="Your changes to this video have not been published and will be lost."
+      />
     </>
   );
 };

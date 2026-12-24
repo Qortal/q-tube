@@ -32,6 +32,17 @@ import { TextEditor } from '../../common/TextEditor/TextEditor.tsx';
 import { extractTextFromHTML } from '../../common/TextEditor/utils.ts';
 import { PlaylistListEdit } from '../PlaylistListEdit/PlaylistListEdit.tsx';
 import {
+  DiscardChangesDialog,
+  EditorCloseButton,
+  EditorHeader,
+} from '../PublishVideo/components/EditorParts.tsx';
+import {
+  categoryRowSx,
+  editorFooterSx,
+  editorSheetSx,
+  useCloseGuard,
+} from '../PublishVideo/components/editorLayout.ts';
+import {
   AddCoverImageButton,
   AddLogoIcon,
   CoverImagePreview,
@@ -68,7 +79,9 @@ export const PublishAndEditPlaylist = () => {
     useState<any>(null);
   const [hasCharacterRemovalError, setHasCharacterRemovalError] =
     useState(false);
-  
+  // Set by the user's own edits only (not by loading the playlist), so closing asks first.
+  const [touched, setTouched] = useState(false);
+
   // Refs for cleanup
   const checkforPlaylistAbortControllerRef = useRef<AbortController | null>(null);
   const addVideoAbortControllerRef = useRef<AbortController | null>(null);
@@ -188,8 +201,13 @@ export const PublishAndEditPlaylist = () => {
     setSelectedCategoryVideos(null);
     setSelectedSubCategoryVideos(null);
     setCoverImage('');
+    setTouched(false);
     setEditPlaylist(null);
   };
+  const { requestClose, modalProps, discardDialog } = useCloseGuard(
+    onClose,
+    touched
+  );
 
   async function publishQDNResource() {
     try {
@@ -364,6 +382,7 @@ export const PublishAndEditPlaylist = () => {
     const optionId = event.target.value;
     const selectedOption = categories.find((option) => option.id === +optionId);
     setSelectedCategoryVideos(selectedOption || null);
+    setTouched(true);
   };
   const handleOptionSubCategoryChangeVideos = (
     event: SelectChangeEvent<string>,
@@ -374,15 +393,18 @@ export const PublishAndEditPlaylist = () => {
       (option) => option.id === +optionId
     );
     setSelectedSubCategoryVideos(selectedOption || null);
+    setTouched(true);
   };
 
   const removeVideo = (index) => {
     const copyData = structuredClone(playlistData);
     copyData.videos.splice(index, 1);
     setPlaylistData(copyData);
+    setTouched(true);
   };
 
   const addVideo = useCallback(async (data) => {
+    setTouched(true);
     // Fetch the full title for the new video
     try {
       const abortController = new AbortController();
@@ -425,6 +447,21 @@ export const PublishAndEditPlaylist = () => {
   }, [playlistData]);
 
   const updateVideoList = (list) => {
+    // The list also reports itself once its titles are loaded. Count it as a change only when the
+    // order or the videos differ, or a title that was already set was trimmed or replaced.
+    const before = playlistData?.videos || [];
+    if (
+      list.length !== before.length ||
+      list.some(
+        (vid, i) =>
+          vid?.identifier !== before[i]?.identifier ||
+          vid?.name !== before[i]?.name ||
+          (!!before[i]?.playlistTitle &&
+            vid?.playlistTitle !== before[i].playlistTitle)
+      )
+    ) {
+      setTouched(true);
+    }
     const copyData = structuredClone(playlistData);
     copyData.videos = [...list];
     setPlaylistData(copyData);
@@ -438,43 +475,41 @@ export const PublishAndEditPlaylist = () => {
     <>
       <Modal
         open={!!editVideoProperties}
+        {...modalProps}
         aria-labelledby="modal-title"
         aria-describedby="modal-description"
       >
         <ModalBody
-          sx={{
-            width: '100%',
-          }}
+          sx={[
+            {
+              width: '100%',
+            },
+            editorSheetSx,
+          ]}
         >
-          <Box
-            sx={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-            }}
-          >
+          <EditorHeader>
             {isNew ? (
-              <NewCrowdfundTitle>
+              <NewCrowdfundTitle id="modal-title">
                 {t('core:publish.create_new_playlist', {
                   postProcess: 'capitalizeFirstChar',
                 })}
               </NewCrowdfundTitle>
             ) : (
-              <NewCrowdfundTitle>
+              <NewCrowdfundTitle id="modal-title">
                 {t('core:publish.update_playlist_properties', {
                   postProcess: 'capitalizeFirstChar',
                 })}
               </NewCrowdfundTitle>
             )}
-          </Box>
+            <EditorCloseButton
+              onClick={requestClose}
+              label={t('core:action.close', {
+                postProcess: 'capitalizeFirstChar',
+              })}
+            />
+          </EditorHeader>
           <>
-            <Box
-              sx={{
-                display: 'flex',
-                gap: '20px',
-                alignItems: 'center',
-              }}
-            >
+            <Box sx={categoryRowSx}>
               <FormControl fullWidth sx={{ marginBottom: 2 }}>
                 <InputLabel id="Category">
                   {t('core:publish.select_category', {
@@ -538,7 +573,12 @@ export const PublishAndEditPlaylist = () => {
             </Box>
             <React.Fragment>
               {!coverImage ? (
-                <ImageUploader onPick={(img: string) => setCoverImage(img)}>
+                <ImageUploader
+                  onPick={(img: string) => {
+                    setCoverImage(img);
+                    setTouched(true);
+                  }}
+                >
                   <AddCoverImageButton variant="contained">
                     {t('core:publish.add_cover_image', {
                       postProcess: 'capitalizeFirstChar',
@@ -556,7 +596,10 @@ export const PublishAndEditPlaylist = () => {
                   <CoverImagePreview src={coverImage} alt="logo" />
                   <TimesIcon
                     color={theme.palette.text.primary}
-                    onClickFunc={() => setCoverImage('')}
+                    onClickFunc={() => {
+                      setCoverImage('');
+                      setTouched(true);
+                    }}
                     height={'32'}
                     width={'32'}
                   ></TimesIcon>
@@ -576,6 +619,7 @@ export const PublishAndEditPlaylist = () => {
                     ''
                   );
                   setTitle(formattedValue);
+                  setTouched(true);
                 }}
                 inputProps={{ maxLength: 180 }}
                 required
@@ -602,8 +646,14 @@ export const PublishAndEditPlaylist = () => {
               </Typography>
               <TextEditor
                 inlineContent={description}
-                setInlineContent={(value) => {
+                setInlineContent={(
+                  value: string,
+                  _delta: unknown,
+                  source: string
+                ) => {
                   setDescription(value);
+                  // The editor also reports its own clean-up of the loaded text; only typing counts.
+                  if (source === 'user') setTouched(true);
                 }}
               />
             </React.Fragment>
@@ -617,10 +667,10 @@ export const PublishAndEditPlaylist = () => {
             />
           </>
 
-          <CrowdfundActionButtonRow>
+          <CrowdfundActionButtonRow sx={editorFooterSx}>
             <CrowdfundActionButton
               onClick={() => {
-                onClose();
+                requestClose();
               }}
               variant="contained"
               color="error"
@@ -651,6 +701,10 @@ export const PublishAndEditPlaylist = () => {
           </CrowdfundActionButtonRow>
         </ModalBody>
       </Modal>
+      <DiscardChangesDialog
+        {...discardDialog}
+        message="Your changes to this playlist have not been published and will be lost."
+      />
     </>
   );
 };

@@ -1,0 +1,75 @@
+/* The page player's right-click menu (components/PlayerMenu.tsx), loaded with it the first time
+   it opens. Rules name .qplayer to win over the app's other styles. */
+
+/* Its own class, not .qp-menu: the touch CSS turns every .qp-menu into a grid. Placed by
+   PlayerMenu.tsx inside the player (it shows in full screen too); a short player scrolls it. */
+.qplayer .qp-ctx {
+  position: absolute;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  min-width: 230px;
+  max-width: calc(100% - 16px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 6px;
+  border-radius: 12px;
+  background: rgba(16, 18, 26, 0.94);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  color: #fff;
+  font-size: 13px;
+  cursor: default;
+  outline: none;
+  animation: pop-in 120ms var(--ease-out);
+}
+.qplayer .qp-ctx > button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.qplayer .qp-ctx > button:hover,
+.qplayer .qp-ctx > button:focus-visible {
+  background: rgba(255, 255, 255, 0.12);
+  outline: none;
+}
+.qplayer .qp-ctx > button > span {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.qplayer .qp-ctx svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.qplayer .qp-ctx .qp-ctx-check {
+  color: var(--yt);
+}
+.qplayer .qp-ctx kbd {
+  padding: 0 6px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.14);
+  font: inherit;
+  font-size: 12px;
+}
+:root[data-ui-theme='lite'] .qplayer .qp-ctx {
+  padding: 4px 0;
+  border-radius: 4px;
+  background: #282828;
+  backdrop-filter: none;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+:root[data-ui-theme='lite'] .qplayer .qp-ctx > button {
+  padding: 10px 16px;
+  border-radius: 0;
+}

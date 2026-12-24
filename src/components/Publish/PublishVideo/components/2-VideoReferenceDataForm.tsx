@@ -2,6 +2,7 @@ import { Box } from '@mui/material';
 import React, { useEffect, useState } from 'react';
 import { FrameExtractor } from '../../../common/FrameExtractor/FrameExtractor.tsx';
 import { usePublishVideo } from '../PublishVideoContext.tsx';
+import { categoryRowSx } from './editorLayout.ts';
 import {
   VideoCategorySelection,
   VideoCoverImage,
@@ -71,13 +72,7 @@ export const VideoReferenceDataForm: React.FC = () => {
     <>
       {videoReference && (
         <>
-          <Box
-            sx={{
-              display: 'flex',
-              gap: '20px',
-              alignItems: 'center',
-            }}
-          >
+          <Box sx={categoryRowSx}>
             <VideoCategorySelection />
           </Box>
           

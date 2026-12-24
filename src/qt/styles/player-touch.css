@@ -1,0 +1,205 @@
+/* The player on touch screens, a narrow player's chapter line, and a phone held sideways on the
+   watch page.
+   Touch rules go by "(hover: none), (pointer: coarse)": Samsung's WebView reports hover even
+   on a touch screen. Loaded after lite.css, so a rule here wins over a look's own rule of the
+   same specificity. */
+
+/* ================================================================ full screen */
+/* A finger on the full-screen video is the player's at any width (a phone held sideways is wider
+   than the phone layouts): a drag down leaves full screen, two fingers fill the screen or show the
+   whole picture (lib/minimize.ts, QPlayer.tsx), and nothing scrolls or zooms the page under it.
+   The menus that scroll still do. */
+.qplayer.full {
+  touch-action: none;
+}
+
+/* ================================================================ touch screens */
+@media (hover: none), (pointer: coarse) {
+  /* Seek bar: a finger-sized strip around the thin track (the layout and the preview stay where
+     they are), and the knob always shows where to grab. */
+  .qp-bar::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -14px;
+    bottom: -8px;
+  }
+  .qp-track {
+    height: 5px;
+  }
+  .qp-controls.show .qp-handle {
+    transform: scale(1);
+  }
+  /* The scrub preview stays above the finger, not on the track. */
+  .qp-preview {
+    bottom: 30px;
+  }
+
+  /* Buttons: 44 px thumb targets in every look. */
+  .qp-btn {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+  }
+  .qp-row {
+    gap: 2px;
+  }
+  /* Phones have volume keys. A tap on Mute leaves :hover stuck on Samsung, which would open the
+     slider and crowd the row. */
+  .qp-volume input,
+  .qp-volume:hover input {
+    display: none;
+  }
+  .qp-chip {
+    height: 44px;
+    padding: 0 18px;
+  }
+  .qp-resume button {
+    position: relative;
+    min-height: 36px;
+    padding: 8px 14px;
+  }
+  .qp-resume button::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
+  }
+  /* Clear of the taller control row. */
+  .qp-resume,
+  .qp-upnext {
+    bottom: 80px;
+  }
+
+  /* Speed: two rows of five large buttons, so all ten fit above the controls of a phone-sized
+     player, and the Custom slider across under them. */
+  :root[data-ui-theme] .qp-menu {
+    display: grid;
+    grid-template-columns: repeat(5, auto);
+    gap: 2px;
+    min-width: 0;
+    padding: 4px;
+  }
+  :root[data-ui-theme] .qp-menu button {
+    min-height: 44px;
+    padding: 0 6px;
+    text-align: center;
+    font-size: 14px;
+  }
+  /* Chapters: one to a line, as with a mouse. */
+  :root[data-ui-theme] .qplayer .qp-chap-menu {
+    display: flex;
+  }
+  :root[data-ui-theme] .qplayer .qp-chap-menu > button {
+    align-items: center;
+    padding: 0 12px;
+    text-align: left;
+  }
+
+  /* The empty parts of the shown control band let taps through to the video, so double-tap
+     seeking works there too. Only while shown: hidden controls must not catch taps. */
+  .qp-controls.show {
+    pointer-events: none;
+  }
+  .qp-controls.show :is(.qp-bar, .qp-btn, .qp-time, .qp-volume input, .qp-menu) {
+    pointer-events: auto;
+  }
+}
+
+/* The time a size up on touch screens where the row has room for it beside the five buttons, in
+   every look and in full screen (wider edge padding): from 384 px, and from 410 px for an hour or
+   more, whose total shows from 390 px (qtube.css). A 360 px phone keeps 13 px. */
+/* Where the chapter's name sits in the control row (wider players), a tap opens the list. On a
+   narrow player it is a line over the seek bar's finger strip and lets taps through (qtube.css). */
+@media (hover: none) and (min-width: 641px), (pointer: coarse) and (min-width: 641px) {
+  .qp-controls.show .qp-chapter {
+    pointer-events: auto;
+  }
+}
+
+@media (hover: none) and (min-width: 384px), (pointer: coarse) and (min-width: 384px) {
+  .qp-time {
+    font-size: 14px;
+  }
+}
+@media (min-width: 390px) and (max-width: 409px) {
+  .qp-time.long {
+    font-size: 13px;
+  }
+}
+
+/* Portrait phones: a short player. The up-next card keeps to one title line so it fits above
+   the controls. */
+@media (max-width: 640px) and (orientation: portrait) {
+  .qplayer:not(.full) .qp-upnext {
+    gap: 6px;
+    padding: 10px 12px;
+  }
+  .qplayer:not(.full) .qp-upnext.has-thumb {
+    gap: 10px;
+  }
+  .qplayer:not(.full) .qp-upnext-body {
+    gap: 6px;
+  }
+  .qplayer:not(.full) .qp-upnext-title {
+    -webkit-line-clamp: 1;
+    line-clamp: 1;
+  }
+}
+
+/* Narrow players (touch or mouse) show the chapter on its own line above the seek bar
+   (qtube.css). It steps aside for the seek preview, which names the chapter itself, and for the
+   resume chip and the up-next card, which sit on the same spot. */
+@media (max-width: 640px) {
+  .qp-bar.peek ~ .qp-row .qp-chapter,
+  .qplayer :is(.qp-resume, .qp-upnext) ~ .qp-controls .qp-chapter {
+    visibility: hidden;
+  }
+}
+
+/* ================================================================ a phone held sideways */
+/* On the watch page the video gets the whole frame. A page cannot go full screen without a tap,
+   so the app's own bars step aside instead. Watch.tsx marks the page on the root, as "side" only
+   while the phone itself is turned: a portrait frame made short by the on-screen keyboard must
+   keep its bars (and the focused field in them). Scrolling down still reaches the title,
+   description and comments; turning the phone back upright brings everything back. An open
+   drawer (closed on turning, Watch.tsx) is never hidden, so it can always be closed. */
+@media (orientation: landscape) and (max-height: 500px) and (pointer: coarse),
+  (orientation: landscape) and (max-height: 500px) and (hover: none) {
+  :root[data-watch='side'] :is(.topbar, .bottom-nav),
+  :root[data-watch='side'] .shell:not(.mobile-open) > .sidebar {
+    display: none;
+  }
+  :root[data-watch='side'] .shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :root[data-watch='side'] .watch2 {
+    padding-top: 0;
+    padding-left: 0;
+    padding-right: 0;
+  }
+  :root[data-watch='side'] .watch-player .qplayer {
+    height: 100vh;
+    height: 100dvh;
+    max-height: none;
+    aspect-ratio: auto;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  /* The title, which is otherwise below the fold. Theater mode means nothing here. */
+  :root[data-watch='side'] .watch-player .qp-top {
+    display: flex;
+  }
+  :root[data-watch='side'] .watch-player .qp-theater {
+    display: none;
+  }
+  :root[data-watch='side'] .watch-player .qp-controls {
+    padding-left: max(20px, env(safe-area-inset-left));
+    padding-right: max(20px, env(safe-area-inset-right));
+  }
+  :root[data-watch='side'] .watch-main,
+  :root[data-watch='side'] .watch-side {
+    padding-left: max(16px, env(safe-area-inset-left));
+    padding-right: max(16px, env(safe-area-inset-right));
+  }
+}

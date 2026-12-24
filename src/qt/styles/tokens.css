@@ -1,0 +1,147 @@
+:root {
+  --font: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Ubuntu, sans-serif;
+  --mono: ui-monospace, 'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace;
+
+  --r-xs: 6px;
+  --r-sm: 8px;
+  --r: 12px;
+  --r-lg: 16px;
+  --r-xl: 22px;
+  --r-full: 999px;
+
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --t-fast: 120ms;
+  --t: 180ms;
+  --t-slow: 320ms;
+
+  --sidebar-w: 252px;
+  --sidebar-w-collapsed: 76px;
+  --topbar-h: 64px;
+
+  --yt: #ff3b5c;
+  --q: #3d7bff;
+  /* What to publish: a Rev, a movie or a series; a video has the accent. */
+  --kind-rev: #8b5cf6;
+  --kind-movie: #d97706;
+  --kind-series: #0d9488;
+  --brand-gradient: linear-gradient(135deg, #ff3b5c 0%, #8a5cff 55%, #3d7bff 100%);
+}
+
+/* ---------------------------------------------------------------- dark */
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0a0d14;
+  --bg-glow-1: rgba(61, 123, 255, 0.10);
+  --bg-glow-2: rgba(255, 59, 92, 0.06);
+  --sidebar: #0c1019;
+  --surface-1: #11161f;
+  --surface-2: #161c28;
+  --surface-3: #1d2433;
+  --surface-4: #252e40;
+  --overlay: rgba(5, 8, 14, 0.62);
+  --glass: rgba(17, 22, 31, 0.78);
+  --border: rgba(148, 166, 204, 0.10);
+  --border-strong: rgba(148, 166, 204, 0.18);
+  --text-1: #e9edf5;
+  --text-2: #a8b2c6;
+  --text-3: #6d788f;
+  --text-on-accent: #ffffff;
+  --success: #2fd38a;
+  --success-soft: rgba(47, 211, 138, 0.13);
+  --warning: #f5b544;
+  --warning-soft: rgba(245, 181, 68, 0.13);
+  --danger: #ff5c6c;
+  --danger-soft: rgba(255, 92, 108, 0.13);
+  --info: #59b7ff;
+  --info-soft: rgba(89, 183, 255, 0.13);
+  --skeleton-a: rgba(255, 255, 255, 0.04);
+  --skeleton-b: rgba(255, 255, 255, 0.09);
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-2: 0 10px 28px -8px rgba(0, 0, 0, 0.55);
+  --shadow-3: 0 30px 80px -20px rgba(0, 0, 0, 0.7);
+  --focus: 0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+/* ---------------------------------------------------------------- light */
+[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f4f6fb;
+  --bg-glow-1: rgba(61, 123, 255, 0.07);
+  --bg-glow-2: rgba(255, 59, 92, 0.04);
+  --sidebar: #ffffff;
+  --surface-1: #ffffff;
+  --surface-2: #f3f5fa;
+  --surface-3: #e9edf5;
+  --surface-4: #dde3ee;
+  --overlay: rgba(18, 26, 44, 0.38);
+  --glass: rgba(255, 255, 255, 0.82);
+  --border: rgba(22, 34, 64, 0.08);
+  --border-strong: rgba(22, 34, 64, 0.15);
+  --text-1: #0f1626;
+  --text-2: #4b566b;
+  --text-3: #8a94a8;
+  --text-on-accent: #ffffff;
+  --success: #12a865;
+  --success-soft: rgba(18, 168, 101, 0.11);
+  --warning: #c98410;
+  --warning-soft: rgba(201, 132, 16, 0.12);
+  --danger: #e2394b;
+  --danger-soft: rgba(226, 57, 75, 0.10);
+  --info: #1f86e0;
+  --info-soft: rgba(31, 134, 224, 0.10);
+  --skeleton-a: rgba(15, 22, 38, 0.05);
+  --skeleton-b: rgba(15, 22, 38, 0.10);
+  --shadow-1: 0 1px 2px rgba(16, 24, 40, 0.06);
+  --shadow-2: 0 12px 30px -10px rgba(16, 24, 40, 0.18);
+  --shadow-3: 0 30px 80px -20px rgba(16, 24, 40, 0.30);
+  --focus: 0 0 0 3px color-mix(in srgb, var(--accent) 28%, transparent);
+}
+
+/* ---------------------------------------------------------------- accents */
+[data-accent='red'] { --accent: #ff2e55; --accent-strong: #f0123e; }
+[data-accent='blue'] { --accent: #4f7dff; --accent-strong: #3b6aff; }
+[data-accent='violet'] { --accent: #8b6cff; --accent-strong: #7754ff; }
+[data-accent='teal'] { --accent: #16b8a6; --accent-strong: #0ea594; }
+[data-accent='rose'] { --accent: #f2557d; --accent-strong: #e63d69; }
+[data-accent='amber'] { --accent: #e99a1c; --accent-strong: #d68807; }
+
+/* ---------------------------------------------------------------- likes
+   Likes are red in every look: the like counts in lists and the hearts on Revs. The red is the
+   look's own where it has one (Lite), otherwise the logo's. --like is for text on the page: a
+   quarter of the text colour mixed in, so a small number reads (4.5:1 or more on each look's page
+   and cards). --like-red-dark is for the hearts, which sit on pictures and the dark Revs feed in
+   either theme: Lite's is the red of its dark theme, since the darker one of its light theme is
+   made for white and gets lost on a shaded picture. */
+:root {
+  --like-red: #f9001d;
+  --like-red-dark: #f9001d;
+  --like: color-mix(in srgb, var(--like-red) 75%, var(--text-1));
+}
+:root[data-ui-theme='lite'] {
+  --like-red: var(--theme-accent);
+  --like-red-dark: #e53935;
+}
+
+:root {
+  --accent-soft: color-mix(in srgb, var(--accent) 14%, transparent);
+  --accent-softer: color-mix(in srgb, var(--accent) 8%, transparent);
+  --accent-text: color-mix(in srgb, var(--accent) 82%, var(--text-1));
+}
+
+[data-motion='reduced'] *,
+[data-motion='reduced'] *::before,
+[data-motion='reduced'] *::after {
+  animation-duration: 1ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 1ms !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}

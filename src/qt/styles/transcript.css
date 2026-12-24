@@ -1,0 +1,175 @@
+/* A video's transcript (components/Transcript.tsx), loaded with it: beside the player on a wide
+   page (the side column's top), right under the player elsewhere. Theme tokens only. */
+
+.transcript {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 12px 12px 10px;
+  border-radius: 16px;
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+}
+.watch-side > .transcript {
+  margin: 0 0 20px;
+}
+.watch-main > .transcript {
+  margin: 12px 0 16px;
+}
+/* Under the player with it on screen (Watch.tsx gives the room): the list takes what is left. */
+.transcript.fit {
+  max-height: var(--tr-room);
+}
+.transcript.fit .tr-list {
+  flex: 0 1 auto;
+  min-height: 160px;
+  max-height: none;
+}
+.tr-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-left: 4px;
+}
+.tr-head > svg {
+  width: 18px;
+  height: 18px;
+  color: var(--text-2);
+}
+.tr-head h3 {
+  margin: 0;
+  font-size: 15px;
+}
+.transcript .tr-track {
+  height: 34px;
+  font-size: 13px;
+}
+.tr-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.tr-search > svg {
+  position: absolute;
+  left: 10px;
+  width: 16px;
+  height: 16px;
+  color: var(--text-3);
+  pointer-events: none;
+}
+.transcript .tr-search .input {
+  height: 36px;
+  padding-left: 34px;
+  padding-right: 96px;
+  font-size: 13.5px;
+}
+.tr-count {
+  position: absolute;
+  right: 12px;
+  font-size: 12px;
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+/* Its own scroller: the page around it stays where it is while the line playing is kept in view. */
+.tr-list {
+  position: relative;
+  max-height: min(420px, 52vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin: 0 -4px;
+  padding: 0 4px;
+}
+.watch-side > .transcript .tr-list {
+  max-height: min(460px, 58vh);
+}
+.tr-line {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+  padding: 6px 8px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-2);
+  font: inherit;
+  font-size: 13.5px;
+  line-height: 1.45;
+  text-align: left;
+  cursor: pointer;
+  /* A long transcript: lines out of view are laid out only when they come near. */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 32px;
+}
+.tr-line:hover {
+  background: var(--surface-2);
+  color: var(--text-1);
+}
+.tr-line.now {
+  background: var(--accent-soft);
+  color: var(--text-1);
+}
+.tr-time {
+  flex: none;
+  min-width: 3.4em;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--surface-3);
+  color: var(--text-2);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  align-self: flex-start;
+}
+.tr-line.now .tr-time {
+  background: var(--accent);
+  color: var(--text-on-accent);
+}
+.tr-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.tr-text mark {
+  padding: 0 1px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--warning) 45%, transparent);
+  color: inherit;
+}
+.tr-note {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 8px;
+  color: var(--text-3);
+  font-size: 13px;
+}
+.tr-note svg {
+  width: 16px;
+  height: 16px;
+}
+.tr-follow {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-full);
+  background: var(--surface-2);
+  color: var(--text-1);
+  font-size: 12.5px;
+  cursor: pointer;
+}
+.tr-follow svg {
+  width: 14px;
+  height: 14px;
+}
+:root[data-ui-theme='lite'] .transcript {
+  border-radius: 12px;
+}
+:root[data-ui-theme='lite'] .tr-line,
+:root[data-ui-theme='lite'] .tr-time {
+  border-radius: 4px;
+}

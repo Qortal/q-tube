@@ -1,0 +1,21 @@
+/* The Avatar's pictures (components/ui.tsx, lib/avatars.ts). Both rules lie inside the avatar's
+   fixed box, so nothing around it moves. */
+
+/* The picture came after the initials were shown: it fades in over the same shade. */
+.avatar img.avatar-late {
+  animation: avatar-in 0.25s ease-out;
+}
+/* The first load takes long (a busy node): the initials, instead of an empty circle. */
+.avatar-wait {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: inherit;
+  animation: avatar-in 0.2s 0.5s ease-out backwards;
+}
+@keyframes avatar-in {
+  from {
+    opacity: 0;
+  }
+}

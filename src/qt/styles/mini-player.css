@@ -1,0 +1,422 @@
+/* The mini player's controls (MiniPlayer.tsx). They look like the player's own: white on see-through black, the round middle
+   button with its fine light edge (player-taps.css .qp-center), back and forward with the step in
+   the round arrow (player-skip.css .qp-skip), the row's buttons (qtube.css .qp-btn), the seek bar
+   and the accent when pressed. Where the bar sits and its size: qtube.css. */
+
+/* ================================================================ the corner */
+.mini-player .mini-controls {
+  container: mini-ctl / inline-size;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr auto auto auto 1fr;
+  grid-template-rows: auto 1fr auto auto;
+  grid-template-areas:
+    'open . . . close'
+    '. back play ahead .'
+    'seek seek seek seek seek'
+    'time time time time next';
+  align-items: center;
+  column-gap: 20px;
+  padding: 6px 8px;
+  background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.2) 32%, rgba(0, 0, 0, 0.2) 56%, rgba(0, 0, 0, 0.8));
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 220ms var(--ease);
+}
+/* Hidden, a press goes to the picture under them: a hidden button never takes a tap unseen. */
+.mini-player .mini-controls > * {
+  pointer-events: none;
+}
+/* Up: the mouse moved over it or a finger tapped it (data-ctl), the video is paused, or the
+   keyboard is on them. */
+.mini-player:is([data-ctl='on'], [data-paused]) .mini-controls,
+.mini-player .mini-controls:has(:focus-visible) {
+  opacity: 1;
+  transition-duration: 80ms;
+}
+.mini-player:is([data-ctl='on'], [data-paused]) .mini-controls > :not(.mini-time),
+.mini-player .mini-controls:has(:focus-visible) > :not(.mini-time) {
+  pointer-events: auto;
+}
+.mini-player .mini-controls .mini-open {
+  grid-area: open;
+  justify-self: start;
+}
+.mini-player .mini-controls .mini-close {
+  grid-area: close;
+  justify-self: end;
+}
+.mini-player .mini-controls .mini-skip.back {
+  grid-area: back;
+}
+.mini-player .mini-controls .mini-play {
+  grid-area: play;
+}
+.mini-player .mini-controls .mini-skip.ahead {
+  grid-area: ahead;
+}
+.mini-player .mini-controls .mini-next {
+  grid-area: next;
+  justify-self: end;
+}
+.mini-player .mini-controls .mini-seek {
+  grid-area: seek;
+}
+.mini-player .mini-controls .mini-time {
+  grid-area: time;
+  justify-self: start;
+}
+
+/* ---------------------------------------------------------------- the buttons */
+.mini-player :is(.mini-btn, .mini-play, .mini-skip) {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  color: #fff;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background var(--t-fast);
+}
+.mini-player :is(.mini-btn, .mini-play, .mini-skip):focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+}
+/* Open, close and Next: the player's row buttons. */
+.mini-player .mini-btn {
+  width: 46px;
+  height: 46px;
+  border-radius: 10px;
+  background: transparent;
+}
+.mini-player .mini-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+.mini-player .mini-btn svg {
+  width: 26px;
+  height: 26px;
+}
+/* Play and pause: the player's middle button. */
+.mini-player .mini-play {
+  width: 72px;
+  height: 72px;
+  border-radius: var(--r-full);
+  background: rgba(0, 0, 0, 0.55);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.28);
+}
+.mini-player .mini-play:hover {
+  background: rgba(0, 0, 0, 0.72);
+}
+.mini-player .mini-play svg {
+  width: 44%;
+  height: 44%;
+}
+/* A play triangle sits right of its box's middle. */
+.mini-player .mini-play .mini-nudge {
+  margin-left: 6%;
+}
+/* Back and forward: the player's, the step inside the round arrow. */
+.mini-player .mini-skip {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--r-full);
+  background: rgba(0, 0, 0, 0.3);
+  color: rgba(255, 255, 255, 0.92);
+}
+.mini-player .mini-skip:hover {
+  background: rgba(0, 0, 0, 0.5);
+}
+.mini-player .mini-skip > * {
+  grid-area: 1 / 1;
+}
+.mini-player .mini-skip svg {
+  width: 58%;
+  height: 58%;
+  stroke-width: 1.5;
+}
+.mini-player .mini-skip span {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+/* Pressed: the player's accent. */
+.mini-player :is(.mini-btn, .mini-play, .mini-skip):active {
+  background: color-mix(in srgb, var(--accent) 70%, rgba(0, 0, 0, 0.7));
+}
+
+/* ---------------------------------------------------------------- the seek bar and the time */
+.mini-player .mini-seek {
+  position: relative;
+  height: 16px;
+  margin: 0 6px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  touch-action: none;
+  outline: none;
+}
+.mini-player .mini-track {
+  position: relative;
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.24);
+  overflow: hidden;
+  transition: height 120ms var(--ease);
+}
+.mini-player .mini-seek:is(:hover, :focus-visible) .mini-track,
+.mini-player[data-seeking] .mini-track {
+  height: 7px;
+}
+.mini-player .mini-seek:focus-visible .mini-track {
+  box-shadow: var(--focus);
+}
+.mini-player .mini-played {
+  position: absolute;
+  inset: 0;
+  background: var(--yt);
+  transform-origin: 0 0;
+  transform: scaleX(0);
+}
+.mini-player .mini-handle {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border-radius: 50%;
+  background: var(--yt);
+  box-shadow: 0 0 0 3px rgba(255, 59, 92, 0.25);
+  transform: scale(0);
+  transition: transform 120ms var(--ease-out);
+  pointer-events: none;
+}
+.mini-player .mini-seek:is(:hover, :focus-visible) .mini-handle,
+.mini-player[data-seeking] .mini-handle {
+  transform: scale(1);
+}
+.mini-player .mini-time {
+  padding: 2px 6px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+}
+/* The thin line while the controls are down; the seek bar takes over when they are up. */
+.mini-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.25);
+  pointer-events: none;
+  transition: opacity 120ms linear;
+}
+.mini-progress i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--yt);
+  transform-origin: 0 0;
+  transform: scaleX(0);
+}
+.mini-player:is([data-ctl='on'], [data-paused]) .mini-progress {
+  opacity: 0;
+}
+
+/* With a finger (a tablet's corner): a seek bar that is easier to hit. */
+@media (hover: none), (pointer: coarse) {
+  .mini-player .mini-seek {
+    height: 24px;
+  }
+}
+
+/* ---------------------------------------------------------------- the Lite look */
+/* Flat, like its control band, and round row buttons. */
+:root[data-ui-theme='lite'] .mini-player .mini-controls {
+  background: rgba(0, 0, 0, 0.5);
+}
+:root[data-ui-theme='lite'] .mini-player .mini-btn {
+  border-radius: 50%;
+}
+:root[data-ui-theme='lite'] .mini-player .mini-handle {
+  box-shadow: none;
+}
+
+/* ================================================================ floating in the host's window */
+/* One player on screen at a time: while the video floats, this one keeps its place unseen. */
+.mini-player[data-pip] {
+  visibility: hidden;
+}
+
+/* ================================================================ the phone's bar */
+/* Same layouts as qtube.css. The picture is the bar's left end (--pic-w); the controls sit on the
+   bar's own colours to its right, every button 44 px. Resting: play and close. Up (a tap on the
+   picture): the seek bar with the time on top, back, forward and Next beside play and close, which
+   stay where they were, and the picture opens the video; they cover the title then, and a press
+   between them stays with them. The bar's swipes start anywhere but on the seek bar
+   (lib/minimize.ts). */
+@media (max-width: 760px), (max-height: 500px) and (pointer: coarse), (max-height: 500px) and (hover: none) {
+  :root .mini-player {
+    --pic-w: calc(64px * 16 / 9);
+  }
+  /* (.mini-video: above the looks' corner rules.) */
+  :root .mini-player .mini-video > .mini-controls {
+    inset: 0 4px 0 var(--pic-w);
+    grid-template-columns: 1fr 44px 44px;
+    grid-template-rows: 1fr;
+    grid-template-areas: '. play close';
+    column-gap: 4px;
+    padding: 0;
+    background: none;
+    opacity: 1;
+    transition: none;
+  }
+  :root .mini-player .mini-controls > :is(.mini-play, .mini-close) {
+    pointer-events: auto;
+  }
+  :root .mini-player:not([data-ctl='on']) .mini-controls > :not(.mini-play, .mini-close) {
+    display: none;
+  }
+  /* (A button a narrow bar leaves out gives its column back: auto, not 44 px.) */
+  :root .mini-player[data-ctl='on'] .mini-video > .mini-controls {
+    grid-template-columns: auto auto auto 1fr 44px 44px;
+    grid-template-rows: 18px 44px;
+    grid-template-areas:
+      'seek seek seek seek time time'
+      'back ahead next . play close';
+    align-content: center;
+    column-gap: 4px;
+    padding-left: 8px;
+    background: var(--surface-1);
+    pointer-events: auto;
+  }
+  :root .mini-player .mini-controls :is(.mini-btn, .mini-play, .mini-skip) {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--r-full);
+    background: transparent;
+    box-shadow: none;
+    color: var(--text-1);
+  }
+  /* A mouse (a narrow window): the buttons light up under it, as the player's do, and the keyboard's
+     ring shows (this block's own rules would take both away). Pressed still wins. */
+  @media (hover: hover) {
+    :root .mini-player .mini-controls :is(.mini-btn, .mini-play, .mini-skip):hover {
+      background: color-mix(in srgb, var(--text-1) 10%, transparent);
+    }
+  }
+  :root .mini-player .mini-controls :is(.mini-btn, .mini-play, .mini-skip):focus-visible {
+    box-shadow: var(--focus);
+  }
+  :root .mini-player .mini-controls :is(.mini-btn, .mini-play, .mini-skip):active {
+    background: color-mix(in srgb, var(--accent) 20%, transparent);
+  }
+  :root .mini-player .mini-controls .mini-play svg {
+    width: 26px;
+    height: 26px;
+  }
+  :root .mini-player .mini-controls .mini-play .mini-nudge {
+    margin-left: 2px;
+  }
+  :root .mini-player .mini-controls .mini-skip svg {
+    width: 28px;
+    height: 28px;
+  }
+  :root .mini-player .mini-controls .mini-skip span {
+    font-size: 8.5px;
+  }
+  :root .mini-player .mini-controls .mini-next svg {
+    width: 20px;
+    height: 20px;
+  }
+  /* Up, the picture opens the video (the corner's Open button). */
+  :root .mini-player[data-ctl='on'] .mini-controls .mini-open {
+    grid-area: auto;
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(-1 * var(--pic-w));
+    width: var(--pic-w);
+    height: auto;
+    background: rgba(0, 0, 0, 0.45);
+    color: #fff;
+  }
+  /* The bar does not clip while the controls are up: what lies over the picture takes the bar's
+     left corners (qtube.css 12 px, the Lite look's 4 px, inside the 1 px border). */
+  :root .mini-player[data-ctl='on'] :is(.mini-controls .mini-open, .mini-loading) {
+    border-radius: 11px 0 0 11px;
+  }
+  :root[data-ui-theme='lite'] .mini-player[data-ctl='on'] :is(.mini-controls .mini-open, .mini-loading) {
+    border-radius: 3px 0 0 3px;
+  }
+  :root .mini-player[data-ctl='on'] .mini-controls .mini-open:active {
+    background: color-mix(in srgb, var(--accent) 60%, rgba(0, 0, 0, 0.6));
+  }
+  /* The seek bar on the bar's colours. Its finger-sized strip reaches up past the bar's edge
+     while the controls are up (the bar does not clip then; the picture clips itself), and down to
+     the buttons under it, which keep all of theirs. */
+  :root .mini-player .mini-controls .mini-seek {
+    height: 18px;
+    margin: 0 2px 0 0;
+  }
+  :root .mini-player .mini-seek::before {
+    content: '';
+    position: absolute;
+    left: -6px;
+    right: -6px;
+    top: -16px;
+    bottom: 0;
+  }
+  :root .mini-player[data-ctl='on']:not(.qt-leaving) {
+    overflow: visible;
+  }
+  :root .mini-player[data-ctl='on']:not(.qt-leaving) .mini-video {
+    overflow: hidden;
+    border-top-left-radius: inherit;
+    border-bottom-left-radius: inherit;
+  }
+  :root .mini-player .mini-track {
+    background: color-mix(in srgb, var(--text-1) 16%, transparent);
+  }
+  :root .mini-player .mini-controls .mini-time {
+    justify-self: end;
+    padding: 0 4px 0 6px;
+    color: var(--text-2);
+    font-size: 11px;
+    text-shadow: none;
+  }
+  /* The thin line runs along the top; the seek bar takes its place while the controls are up. */
+  :root .mini-player .mini-progress {
+    top: 0;
+    bottom: auto;
+    z-index: 1;
+    height: 2px;
+    background: color-mix(in srgb, var(--text-1) 14%, transparent);
+  }
+  :root .mini-player[data-paused]:not([data-ctl='on']) .mini-progress {
+    opacity: 1;
+  }
+  /* Narrow bars (small phones, a phone on its side): Next goes first, then back and forward, so play
+     and close never move. Up, the row needs 5 × 44 px and its 5 gaps with Next (240 px inside the
+     controls' padding), 196 px without it. */
+  @container mini-ctl (max-width: 239.98px) {
+    :root .mini-player .mini-next {
+      display: none;
+    }
+  }
+  @container mini-ctl (max-width: 195.98px) {
+    :root .mini-player .mini-skip {
+      display: none;
+    }
+  }
+}

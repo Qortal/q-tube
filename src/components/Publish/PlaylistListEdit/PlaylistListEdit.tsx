@@ -246,6 +246,8 @@ export const PlaylistListEdit = ({
             label={t('core:publish.remove_from_start', {
               postProcess: 'capitalizeFirstChar',
             })}
+            // Always in the outline's gap: in the middle it ran under the + and - buttons.
+            slotProps={{ inputLabel: { shrink: true } }}
             minValue={0}
             maxValue={100}
             allowDecimals={false}
@@ -261,6 +263,8 @@ export const PlaylistListEdit = ({
             label={t('core:publish.remove_from_end', {
               postProcess: 'capitalizeFirstChar',
             })}
+            // Always in the outline's gap: in the middle it ran under the + and - buttons.
+            slotProps={{ inputLabel: { shrink: true } }}
             minValue={0}
             maxValue={100}
             allowDecimals={false}

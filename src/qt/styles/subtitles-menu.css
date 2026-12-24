@@ -1,0 +1,393 @@
+/* The subtitle menu (popover and sheet) and the Settings sample. Loaded with the menu
+   (SubsMenu.tsx), so none of it is in the app's first download. */
+
+/* ================================================================ the menu: shared */
+.qp-subs-menu-body {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  text-align: left;
+}
+.qp-subs-page {
+  display: flex;
+  flex-direction: column;
+}
+.qp-subs-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 10px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+.qp-subs-row:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.qp-subs-row > svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.qp-subs-row[aria-checked='true'] {
+  font-weight: 600;
+}
+/* The mark of the chosen row: a straight bar (an inset shadow bends with the row's corners). */
+.qp-subs-row[aria-checked='true']::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--yt);
+}
+.qp-subs-label {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  flex: 1;
+  min-width: 0;
+}
+.qp-subs-l1 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.qp-subs-kind {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  opacity: 0.85;
+}
+.qp-subs-name {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.qp-subs-pill {
+  flex: none;
+  padding: 0 5px;
+  border-radius: var(--r-xs);
+  background: var(--surface-3);
+  color: var(--text-2);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 16px;
+}
+/* Line 2: the language's own name, the label, "by <name>", the date. On a narrow row the label
+   gives way first, then the language's own name; "by <name>" goes last. */
+.qp-subs-l2 {
+  display: flex;
+  gap: 4px;
+  min-width: 0;
+  padding-left: 24px;
+  font-size: 12px;
+  font-weight: 400;
+  white-space: nowrap;
+  opacity: 0.72;
+}
+.qp-subs-l2 > * {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.qp-subs-l2 > * + *::before {
+  content: '· ';
+}
+.qp-subs-userlabel {
+  flex: 0 1000 auto;
+}
+.qp-subs-autonym {
+  flex: 0 100 auto;
+}
+.qp-subs-by,
+.qp-subs-date {
+  flex: 0 1 auto;
+}
+.qp-subs-note {
+  flex: 0 1 auto;
+  max-width: 45%;
+  font-size: 11.5px;
+  font-weight: 400;
+  text-align: right;
+  opacity: 0.75;
+}
+.qp-subs-failed {
+  opacity: 0.6;
+}
+.qp-subs-spin {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  animation: spin 0.9s linear infinite;
+}
+.qp-subs-head {
+  padding: 8px 10px 4px;
+  font-size: 11.5px;
+  font-weight: 700;
+  opacity: 0.7;
+}
+.qp-subs-sep {
+  height: 1px;
+  margin: 4px 6px;
+  background: currentColor;
+  opacity: 0.14;
+}
+.qp-subs-grow {
+  flex: 1;
+}
+.qp-subs-value {
+  font-size: 12px;
+  opacity: 0.7;
+}
+.qp-subs-filter {
+  /* Stays at the top while the list scrolls under it. */
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  flex: none;
+  height: 32px;
+  margin: 2px 4px 6px;
+  padding: 0 10px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+}
+.qp-subs-more {
+  font-weight: 600;
+}
+.qp-subs-timing {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 8px 4px;
+}
+.qp-subs-offset {
+  min-width: 64px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  text-align: center;
+}
+.qp-subs-opt {
+  min-width: 44px;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.qp-subs-opt[aria-checked='true'] {
+  border-color: #fff;
+  background: #fff;
+  color: #111;
+  font-weight: 700;
+}
+.qp-subs-hint {
+  margin: 4px 10px 8px;
+  font-size: 12.5px;
+  opacity: 0.8;
+}
+.qp-subs-choice {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px 10px;
+}
+.qp-subs-choice-label {
+  font-size: 12px;
+  opacity: 0.75;
+}
+.qp-subs-choice-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.qp-subs-samplebox {
+  display: flex;
+  justify-content: center;
+  margin: 8px 10px 6px;
+  padding: 16px 8px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #4a5a70, #1b2230);
+}
+.qp-subs-samplebox .qp-subs-sample {
+  position: static;
+  transform: none;
+  max-width: 100%;
+  font-size: calc(var(--qp-subs-scale, 1) * 16px);
+}
+.qp-subs-help {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 0;
+  padding: 4px 10px 8px;
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+.qp-subs-help dt {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.qp-subs-help dd {
+  margin: 0;
+}
+.qp-subs-help svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+
+/* ================================================================ the popover (wide mouse players) */
+/* Its own class, not .qp-menu: the touch CSS turns every .qp-menu into a grid. */
+.qp-subs-menu {
+  position: absolute;
+  right: 0;
+  bottom: 46px;
+  z-index: 3;
+  width: 320px;
+  max-width: calc(100cqw - 24px);
+  display: flex;
+  flex-direction: column;
+  border-radius: 12px;
+  background: rgba(16, 18, 26, 0.95);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  color: #fff;
+  cursor: default;
+  pointer-events: auto;
+  animation: pop-in 140ms var(--ease-out);
+}
+.qp-subs-menu .qp-subs-menu-body {
+  padding: 6px;
+}
+.qp-subs-menu .qp-subs-filter {
+  background: #1f2230;
+}
+.qp-subs-menu .qp-subs-row:is(:hover, :focus-visible) {
+  background: rgba(255, 255, 255, 0.1);
+  outline: none;
+}
+.qp-subs-menu .qp-subs-opt:is(:hover, :focus-visible) {
+  border-color: rgba(255, 255, 255, 0.6);
+  outline: none;
+}
+:root[data-ui-theme='lite'] .qp-subs-menu {
+  border-radius: 4px;
+  background: #282828;
+  backdrop-filter: none;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+:root[data-ui-theme='lite'] .qp-subs-filter {
+  border-radius: 4px;
+}
+:root[data-ui-theme='lite'] .qp-subs-menu .qp-subs-filter {
+  background: #1f1f1f;
+}
+
+/* ================================================================ the sheet (touch, narrow players) */
+/* Portalled to the full-screen element while there is one, else the body (useLayerRoot). */
+.qp-subs-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  background: var(--overlay, rgba(0, 0, 0, 0.5));
+  animation: fade-in 140ms var(--ease-out);
+}
+.qp-subs-sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 151;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 560px;
+  max-height: 70vh;
+  margin: 0 auto;
+  padding-bottom: env(safe-area-inset-bottom);
+  border-radius: var(--r-lg) var(--r-lg) 0 0;
+  background: var(--surface-1);
+  box-shadow: var(--shadow-3);
+  color: var(--text-1);
+  animation: fade-up 180ms var(--ease-out);
+}
+@media (orientation: landscape) {
+  .qp-subs-sheet {
+    max-height: 85vh;
+  }
+}
+.qp-subs-sheet .qp-subs-menu-body {
+  flex: 1 1 auto;
+  padding: 8px 8px 12px;
+}
+.qp-subs-sheet .qp-subs-row {
+  min-height: 48px;
+  font-size: 15px;
+}
+.qp-subs-sheet .qp-subs-row:is(:hover, :focus-visible) {
+  background: var(--surface-2);
+  outline: none;
+}
+.qp-subs-sheet .qp-subs-row[aria-checked='true']::before {
+  background: var(--accent);
+}
+.qp-subs-sheet .qp-subs-l2 {
+  font-size: 13px;
+  color: var(--text-2);
+  opacity: 1;
+}
+.qp-subs-sheet .qp-subs-opt {
+  min-height: 44px;
+  border-color: var(--border-strong);
+  font-size: 14px;
+}
+.qp-subs-sheet .qp-subs-opt[aria-checked='true'] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--text-on-accent);
+}
+.qp-subs-sheet .qp-subs-filter {
+  height: 44px;
+  border-color: var(--border-strong);
+  background: var(--surface-2);
+  font-size: 15px;
+}
+:root[data-ui-theme='lite'] .qp-subs-sheet {
+  border-radius: 8px 8px 0 0;
+}
+
+/* ================================================================ Settings → Subtitles */
+.subs-settings-sample {
+  max-width: 420px;
+}
+.subs-settings-sample .qp-subs-samplebox {
+  margin: 0;
+}

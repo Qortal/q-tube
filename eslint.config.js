@@ -24,5 +24,39 @@ export default tseslint.config(
         { allowConstantExport: true },
       ],
     },
+  },
+  // Verbatim ports of Subscreen's data code: keep its source as is (see PORT-NOTES.md).
+  {
+    files: ['src/qt/lib/subscreen/**/*.ts'],
+    rules: {
+      'no-useless-assignment': 'off',
+      'no-useless-escape': 'off',
+      '@typescript-eslint/no-unused-vars': 'off',
+    },
+  },
+  // The port is heavy: outside it and screen mode, load it only through the lazy facade
+  // (src/qt/lib/subscreen.ts). Types, constants, hash and ratingFormat stay importable.
+  {
+    files: ['**/*.{ts,tsx}'],
+    ignores: ['src/qt/lib/subscreen/**', 'src/qt/screen/**'],
+    rules: {
+      '@typescript-eslint/no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: [
+                '**/subscreen/utils/*',
+                '!**/subscreen/utils/hash',
+                '!**/subscreen/utils/ratingFormat',
+              ],
+              allowTypeImports: true,
+              message:
+                'The Subscreen port is loaded lazily: use the facade in src/qt/lib/subscreen.ts (or import type).',
+            },
+          ],
+        },
+      ],
+    },
   }
 );

@@ -1,0 +1,161 @@
+/* The icons of the categories and genres (lib/categoryArt.ts): the same drawings, painted by each
+   look in its own way. A look sets the colours of the parts; --ci-cut is what a line across a full
+   shape is cut out in. */
+.cat-ico {
+  --ci-w: 1.6px;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  vertical-align: -4px;
+  overflow: visible;
+  fill: none;
+  fill-rule: evenodd;
+  stroke-width: var(--ci-w);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ci-b {
+  fill: var(--ci-body);
+  stroke: var(--ci-line);
+}
+.ci-s {
+  fill: var(--ci-second);
+  stroke: var(--ci-second-line, var(--ci-line));
+}
+.ci-a {
+  fill: var(--ci-accent);
+  stroke: var(--ci-accent-line, var(--ci-accent));
+}
+.ci-l {
+  stroke: var(--ci-line);
+}
+.ci-e {
+  stroke: var(--ci-accent-line, var(--ci-accent));
+}
+.ci-d {
+  stroke: var(--ci-detail);
+}
+.ci-p {
+  fill: var(--ci-detail);
+}
+.ci-d.ci-on {
+  stroke: var(--ci-cut);
+}
+.ci-p.ci-on {
+  fill: var(--ci-cut);
+}
+.ci-flat {
+  stroke: none;
+}
+.badge .cat-ico {
+  width: 16px;
+  height: 16px;
+}
+.cat-row-ico .cat-ico {
+  width: 22px;
+  height: 22px;
+}
+
+/* Lite: flat and solid, a second grey behind, the red on top. */
+:root[data-ui-theme='lite'] .cat-ico {
+  --ci-w: 1px;
+  --ci-line: color-mix(in srgb, var(--text-1) 88%, var(--bg));
+  --ci-body: var(--ci-line);
+  --ci-second: color-mix(in srgb, var(--text-1) 48%, var(--bg));
+  --ci-second-line: var(--ci-second);
+  --ci-accent: var(--accent);
+  --ci-detail: var(--bg);
+  --ci-cut: var(--bg);
+}
+/* On white the shapes are black, and the red on them a little lighter. */
+:root[data-ui-theme='lite'][data-theme='light'] .cat-ico {
+  --ci-line: var(--text-1);
+  --ci-accent: color-mix(in srgb, var(--accent) 78%, #fff);
+}
+:root[data-ui-theme='lite'] .cat-ico :is(.ci-l, .ci-e) {
+  stroke-width: 2px;
+}
+:root[data-ui-theme='lite'] .cat-ico .ci-d {
+  stroke-width: 1.5px;
+}
+
+/* Hub 3.0: glass, with the light on it from the top left. */
+:root[data-ui-theme='hub30'] .cat-ico {
+  --ci-w: 1.4px;
+  --ci-line: color-mix(in srgb, var(--accent) 72%, var(--text-1));
+  --ci-body: url(#ci-glass) color-mix(in srgb, var(--accent) 26%, transparent);
+  --ci-second: color-mix(in srgb, var(--accent) 16%, transparent);
+  --ci-accent: url(#ci-lamp) color-mix(in srgb, var(--accent) 60%, #fff);
+  --ci-accent-line: var(--accent);
+  --ci-detail: var(--ci-line);
+  --ci-cut: color-mix(in srgb, var(--accent) 45%, var(--bg));
+}
+.ci-light {
+  position: absolute;
+  pointer-events: none;
+}
+.ci-glass-1 {
+  stop-color: var(--accent);
+  stop-opacity: 0.5;
+}
+.ci-glass-2 {
+  stop-color: var(--accent);
+  stop-opacity: 0.06;
+}
+.ci-lamp-1 {
+  stop-color: color-mix(in srgb, var(--accent) 12%, #fff);
+}
+.ci-lamp-2 {
+  stop-color: var(--accent);
+}
+
+/* Hub 2.0: two tones of one colour. */
+:root[data-ui-theme='hub20'] .cat-ico {
+  --ci-w: 1.7px;
+  --ci-ink: var(--accent);
+  --ci-line: var(--ci-ink);
+  --ci-body: color-mix(in srgb, var(--ci-ink) 28%, transparent);
+  --ci-second: color-mix(in srgb, var(--ci-ink) 12%, transparent);
+  --ci-accent: var(--ci-ink);
+  --ci-detail: var(--ci-ink);
+  --ci-cut: var(--bg);
+}
+
+/* Black: fine lines, and one spot of colour. */
+:root[data-ui-theme='black'] .cat-ico {
+  --ci-line: color-mix(in srgb, currentColor 35%, var(--text-1));
+  --ci-body: none;
+  --ci-second: none;
+  --ci-accent: var(--accent);
+  --ci-detail: var(--ci-line);
+  --ci-cut: var(--bg);
+}
+
+/* White: ink on paper, with a light wash. */
+:root[data-ui-theme='white'] .cat-ico {
+  --ci-w: 1.5px;
+  --ci-cut: var(--bg);
+  --ci-line: color-mix(in srgb, currentColor 35%, var(--text-1));
+  --ci-body: var(--ci-cut);
+  --ci-second: color-mix(in srgb, var(--ci-line) 18%, var(--ci-cut));
+  --ci-accent: var(--ci-line);
+  --ci-detail: var(--ci-line);
+}
+
+/* A chosen chip in these looks has the page's colours turned round. */
+:root:not([data-ui-theme='lite']) .chip[aria-pressed='true'] .cat-ico {
+  --ci-line: currentColor;
+  --ci-cut: var(--text-1);
+}
+:root[data-ui-theme='hub30'] .chip[aria-pressed='true'] .cat-ico {
+  --ci-line: color-mix(in srgb, var(--accent) 45%, var(--bg));
+  --ci-accent: var(--ci-line);
+  --ci-accent-line: var(--ci-line);
+}
+:root[data-ui-theme='hub20'] .chip[aria-pressed='true'] .cat-ico {
+  --ci-ink: color-mix(in srgb, var(--accent) 45%, var(--bg));
+  --ci-line: var(--ci-ink);
+}
+:root[data-ui-theme='black'] .chip[aria-pressed='true'] .cat-ico {
+  --ci-cut: var(--bg);
+}

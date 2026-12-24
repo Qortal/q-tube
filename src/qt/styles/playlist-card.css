@@ -1,0 +1,121 @@
+/* Playlist cards (Home, a channel's Playlists tab, search): the picture drawn whole over a blurred
+   copy of itself, a stack with the count on the right, "Play all" on hover. Theme tokens only. */
+.pl-thumb {
+  isolation: isolate;
+}
+.pl-thumb .pl-blur,
+.pl-thumb .pl-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.pl-thumb .pl-blur {
+  z-index: 0;
+  object-fit: cover;
+  filter: blur(18px) brightness(0.6);
+  transform: scale(1.2);
+}
+.vcard:hover .pl-thumb .pl-blur {
+  transform: scale(1.2);
+}
+.pl-thumb .pl-img {
+  z-index: 1;
+  object-fit: contain;
+}
+.vcard:hover .pl-thumb .pl-img {
+  transform: none;
+}
+.pl-thumb .pl-wait {
+  position: absolute;
+  inset: 0;
+  border-radius: 0;
+}
+.pl-thumb .fallback {
+  background: linear-gradient(135deg, var(--surface-3), var(--surface-2));
+}
+
+/* The stack: the right third, the count over a darkened strip, like a pile of videos. */
+.pl-stack {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  width: 34%;
+  min-width: 84px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px;
+  text-align: center;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.25;
+  background: rgba(0, 0, 0, 0.62);
+  backdrop-filter: blur(4px);
+}
+.pl-stack svg {
+  width: 20px;
+  height: 20px;
+}
+.pl-stack-wait {
+  display: block;
+  width: 70%;
+  height: 10px;
+  border-radius: 5px;
+  opacity: 0.5;
+}
+
+/* "Play all" over the picture on hover (computers). */
+.pl-play {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: rgba(0, 0, 0, 0.55);
+  opacity: 0;
+  transition: opacity var(--t) var(--ease);
+  pointer-events: none;
+}
+.pl-play svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+@media (hover: hover) and (pointer: fine) {
+  .vcard.pl-card:hover .pl-play,
+  .vcard.pl-card:focus-visible .pl-play {
+    opacity: 1;
+  }
+}
+.pl-card.is-skeleton {
+  pointer-events: none;
+  animation: none;
+}
+
+/* Looks */
+:root[data-ui-theme='lite'] .pl-thumb {
+  border-radius: var(--r-sm);
+}
+:root[data-ui-theme='black'] .pl-stack,
+:root[data-ui-theme='white'] .pl-stack {
+  backdrop-filter: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pl-play {
+    transition: none;
+  }
+}

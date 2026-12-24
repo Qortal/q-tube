@@ -1,0 +1,264 @@
+/* Genres of older titles (pages/OlderGenres.tsx): your titles from before genres stood alone, each
+   with what to pick from, and a bar at the foot to publish what was picked. */
+
+/* On your own channel page: how many titles are left, and the way here. */
+.og-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  margin-top: 10px;
+  padding: 8px 8px 8px 12px;
+  border-radius: var(--r);
+  background: var(--accent-softer);
+  color: var(--text-1);
+  font-size: 13px;
+  text-decoration: none;
+}
+.og-left:hover {
+  background: var(--accent-soft);
+}
+.og-left svg {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  color: var(--accent-text);
+}
+.og-head .nameswitch-pill {
+  flex: none;
+}
+.older-genres > .banner {
+  margin-bottom: 14px;
+}
+.og-count {
+  margin-left: 3px;
+  opacity: 0.7;
+  font-variant-numeric: tabular-nums;
+}
+.og-old {
+  margin-bottom: 14px;
+}
+.og-only {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.og-unknown {
+  margin: 14px 2px 0;
+  color: var(--text-2);
+  font-size: 13px;
+}
+.og-list ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* The same for every title shown. */
+.og-all {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  min-height: 57px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-2);
+}
+.og-all > span {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.og-all > small {
+  margin-left: auto;
+  color: var(--text-2);
+  font-size: 12.5px;
+}
+/* A title: its picture, what it is, and what to pick from. */
+.og-row {
+  display: grid;
+  grid-template-columns: 128px minmax(0, 1fr) fit-content(440px);
+  align-items: center;
+  gap: 4px 16px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.og-row:last-child {
+  border-bottom: 0;
+}
+.og-row.picked {
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+.og-pic {
+  display: block;
+  width: 128px;
+  aspect-ratio: 16 / 9;
+}
+.og-pic .vthumb {
+  border-radius: var(--r-sm);
+}
+.og-about {
+  min-width: 0;
+}
+.og-title {
+  color: var(--text-1);
+  font-size: 14.5px;
+  font-weight: 620;
+  line-height: 1.35;
+}
+.og-was,
+.og-hint {
+  margin: 3px 0 0;
+  color: var(--text-2);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+.og-hint {
+  display: flex;
+  gap: 5px;
+}
+.og-hint svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin-top: 1.5px;
+  color: var(--warning);
+}
+.og-problem svg {
+  color: var(--danger);
+}
+.og-asked svg {
+  color: var(--text-2);
+}
+.og-picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+.og-row .og-picks {
+  justify-content: flex-end;
+}
+.og-picks .chip:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.og-more svg {
+  width: 14px;
+  height: 14px;
+}
+.og-wait {
+  justify-self: end;
+}
+/* Stays at the foot of the page while the list scrolls. */
+.og-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0 0;
+  padding: 12px 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-lg);
+  background: var(--surface-2);
+  box-shadow: var(--shadow-3);
+}
+.og-bar b,
+.og-bar small {
+  display: block;
+}
+.og-bar b {
+  font-size: 14.5px;
+}
+.og-bar small {
+  margin-top: 1px;
+  color: var(--text-2);
+  font-size: 12.5px;
+}
+.og-bar .progress {
+  margin-top: 8px;
+}
+/* Beside the mini player, or above it where there is no room for both (MiniPlayer.tsx measures it). */
+@media (min-width: 1101px) {
+  :root[data-mini] .og-bar {
+    margin-right: 402px;
+  }
+}
+@media (max-width: 1100px) {
+  :root[data-mini]:not(.kb-open) .og-bar {
+    bottom: calc(var(--qt-mini-clear, 0px) + 10px);
+  }
+}
+
+@media (max-width: 760px) {
+  /* As wide as the buttons under it. */
+  .channel-hero > .grow > .og-left {
+    grid-column: 1 / -1;
+    width: auto;
+    margin-top: 14px;
+    padding-block: 10px;
+  }
+  .og-left > :last-child {
+    margin-left: auto;
+  }
+  .og-row {
+    grid-template-columns: 104px minmax(0, 1fr);
+    align-items: start;
+    gap: 10px 12px;
+    padding: 12px;
+  }
+  .og-pic {
+    width: 104px;
+  }
+  .og-row .og-picks {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+  }
+  .og-picks .chip {
+    height: 38px;
+  }
+  .og-wait {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+  .og-all {
+    padding: 10px 12px;
+  }
+  .og-all > span {
+    flex: 1 1 100%;
+  }
+  .og-all > small {
+    display: none;
+  }
+  .og-bar {
+    flex-wrap: wrap;
+    gap: 10px 8px;
+    margin: 12px -4px 0;
+    padding: 10px 12px;
+  }
+  /* The page ends above the buttons at the foot of the window. */
+  :root[data-mini]:not(.kb-open) .og-bar {
+    bottom: calc(
+      var(--qt-mini-clear, 0px) - 52px - env(safe-area-inset-bottom)
+    );
+  }
+  .og-bar > .grow {
+    flex: 1 1 100%;
+  }
+  .og-bar > .btn {
+    flex: 1 1 0;
+    height: 42px;
+  }
+  .og-bar.ended > .grow {
+    padding-right: 36px;
+  }
+  .og-bar > .icon-btn {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+  }
+}

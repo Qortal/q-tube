@@ -1,0 +1,2194 @@
+/* ================================================================ Q-Tube section */
+.qtube-nav {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: -28px -32px 24px;
+  padding: 10px 32px;
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  backdrop-filter: saturate(1.4) blur(14px);
+  border-bottom: 1px solid var(--border);
+  view-transition-name: qtube-nav;
+}
+.qtube.full .qtube-nav {
+  position: relative;
+  top: 0;
+  margin: 0;
+}
+.qtube.full {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.qtube.full .qtube-body {
+  flex: 1;
+  min-height: 0;
+}
+.qtube-tabs {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex: 1;
+  min-width: 0;
+}
+.qtube-tabs::-webkit-scrollbar {
+  display: none;
+}
+.qtube-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 11px;
+  color: var(--text-2);
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none !important;
+  transition: background var(--t) var(--ease), color var(--t) var(--ease);
+}
+.qtube-tab svg {
+  width: 16px;
+  height: 16px;
+}
+.qtube-tab:hover {
+  background: var(--surface-2);
+  color: var(--text-1);
+}
+.qtube-tab.active {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+.qtube-tab .count {
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--surface-3);
+  color: var(--text-2);
+  font-size: 11px;
+  line-height: 18px;
+  text-align: center;
+}
+.exports-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-1);
+  color: var(--text-2);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.exports-btn svg {
+  width: 15px;
+  height: 15px;
+}
+.exports-btn.busy {
+  color: var(--accent-text);
+  border-color: color-mix(in srgb, var(--accent) 50%, transparent);
+}
+.exports-btn.busy svg {
+  animation: bob 1.2s var(--ease) infinite;
+}
+@keyframes bob {
+  50% {
+    transform: translateY(2px);
+  }
+}
+.exports-menu {
+  width: 320px;
+  max-width: 80vw;
+  padding: 4px;
+}
+.exports-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  border-radius: 10px;
+}
+.exports-item + .exports-item {
+  border-top: 1px solid var(--border);
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 0 14px;
+}
+.section-head svg {
+  width: 18px;
+  height: 18px;
+  color: var(--accent-text);
+}
+.section-head h2,
+.shelf-head h2 {
+  min-width: 0;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+/* A row's title that opens its full page (components/ShelfLink.tsx): the heading's own text with
+   a chevron; the padding stands out into the margin, so the text stays in line with the row. */
+.shelf-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  max-width: calc(100% + 12px);
+  padding: 4px 6px;
+  margin: -4px -6px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  line-height: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background var(--t) var(--ease);
+}
+.shelf-link:hover {
+  background: var(--surface-2);
+  color: inherit;
+  text-decoration: none;
+}
+/* One line: a title too long for its row (a phone) ends in "…", the chevron right after it. */
+.shelf-link-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Also over `.section-head svg`, which gives the heading's icons the accent. */
+.shelf-link .shelf-link-chev {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--text-3);
+  transition:
+    transform var(--t) var(--ease),
+    color var(--t) var(--ease);
+}
+.shelf-link:hover .shelf-link-chev {
+  color: var(--text-1);
+  transform: translateX(2px);
+}
+:root[data-motion='reduced'] .shelf-link:hover .shelf-link-chev {
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .shelf-link:hover .shelf-link-chev {
+    transform: none;
+  }
+}
+/* A finger needs a taller target. */
+@media (hover: none), (pointer: coarse) {
+  .shelf-link {
+    min-height: 36px;
+  }
+}
+
+/* The full page of a Home row (pages/Sections.tsx): its title with the row's icon. */
+.section-page-head {
+  align-items: center;
+}
+.section-page-head h1 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.section-page-icon {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+.section-page-icon svg {
+  width: 20px;
+  height: 20px;
+}
+.section-page-head .sl-head-icon {
+  width: 36px;
+  height: 36px;
+}
+.section-page-head .sl-head-icon svg {
+  width: 19px;
+  height: 19px;
+}
+/* Its own Back only where the top bar has none: wide screens with a mouse (app.css .topbar-back).
+   There the head stays at the top while the page scrolls (as Lite's toolbar does), so Back is
+   always at hand on the long pages. Its padding stands out into the page's (layout.css .page);
+   `top` hides part of it once it sticks. */
+.section-back {
+  display: none;
+}
+@media (min-width: 761px) and (hover: hover) and (pointer: fine) {
+  .section-back {
+    display: inline-grid;
+  }
+  .section-page-head {
+    position: sticky;
+    top: -16px;
+    z-index: 10;
+    margin: -28px -32px 12px;
+    padding: 28px 32px 12px;
+    background: color-mix(in srgb, var(--bg) 94%, transparent);
+    backdrop-filter: saturate(1.4) blur(14px);
+  }
+  /* A line under it once the page scrolls under it (where the browser can tell). */
+  @supports (animation-timeline: scroll()) {
+    .section-page-head {
+      animation: section-head-stuck linear both;
+      animation-timeline: scroll(nearest block);
+      animation-range: 0 24px;
+    }
+  }
+}
+@media (min-width: 761px) and (max-width: 1100px) and (hover: hover) and (pointer: fine) {
+  .section-page-head {
+    top: -10px;
+    margin: -22px -22px 12px;
+    padding: 22px 22px 12px;
+  }
+}
+@keyframes section-head-stuck {
+  from {
+    box-shadow: 0 1px 0 transparent;
+  }
+  to {
+    box-shadow: 0 1px 0 var(--border);
+  }
+}
+/* Phones: the head's small buttons (History, Quick Rev, Info) go on the title's row, on the right,
+   where the title leaves room for them (the line under it wraps, so it does not count); after a
+   long or large title, on a row of their own, still on the right. */
+@media (max-width: 760px) {
+  .section-page-head {
+    align-items: flex-start;
+  }
+  .section-page-head .titles {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .section-page-head .titles p {
+    contain: inline-size;
+  }
+  .section-page-head .actions {
+    margin-inline-start: auto;
+  }
+}
+.cat-chips {
+  margin-bottom: 22px;
+}
+/* Phones: Home's feed heading on one line, the sort switch full width under it (as in Lite). */
+@media (max-width: 760px) {
+  .qtube-home .section-head {
+    flex-wrap: wrap;
+    gap: 8px 10px;
+  }
+  .qtube-home .section-head > h2 {
+    flex: 1 1 auto;
+  }
+  .qtube-home .section-head > .segmented {
+    flex: 1 1 100%;
+  }
+  /* Four modes across a phone: each on one line, with a little less room around it. */
+  .qtube-home .section-head > .segmented button {
+    flex: 1 1 0;
+    justify-content: center;
+    gap: 5px;
+    padding: 0 8px;
+    white-space: nowrap;
+  }
+}
+/* The narrowest phones (under 375 px) show the modes' words without their icons. */
+@media (max-width: 374px) {
+  .qtube-home .section-head > .segmented button svg {
+    display: none;
+  }
+}
+
+/* ---------------------------------------------------------------- shelves */
+.shelf {
+  margin-bottom: 30px;
+  animation: fade-up var(--t-slow) var(--ease-out) both;
+}
+.shelf-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.shelf-head > svg {
+  width: 18px;
+  height: 18px;
+  color: var(--accent-text);
+}
+/* The arrows only with a mouse, as on the Revs, Super Likes and Movies rows: a finger swipes the
+   row, and on a phone the title keeps its room. */
+.shelf-arrows {
+  display: none;
+  gap: 4px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .shelf-arrows {
+    display: inline-flex;
+  }
+}
+.shelf-track {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(240px, 280px);
+  gap: 16px;
+  overflow-x: auto;
+  /* Room for a card's focus frame; the first card stays in line with the title. */
+  padding: 4px 4px 10px;
+  margin-inline: -4px;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 4px;
+  scrollbar-width: none;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.shelf-track::-webkit-scrollbar {
+  display: none;
+}
+.shelf-track.fade-end {
+  mask-image: linear-gradient(to right, #000 88%, transparent);
+}
+.shelf-track.fade-start {
+  mask-image: linear-gradient(to right, transparent, #000 12%);
+}
+.shelf-track.fade-start.fade-end {
+  mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
+}
+.shelf-item {
+  position: relative;
+  scroll-snap-align: start;
+  min-width: 0;
+}
+.skeleton-card {
+  aspect-ratio: 16 / 9;
+  border-radius: 14px;
+  background: linear-gradient(90deg, var(--skeleton-a), var(--skeleton-b), var(--skeleton-a));
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite;
+}
+.library-remove {
+  position: absolute !important;
+  top: 8px;
+  right: 8px;
+  z-index: 3;
+  opacity: 0;
+  transition: opacity var(--t);
+}
+.library-item:hover .library-remove {
+  opacity: 1;
+}
+.library-remove {
+  background: rgba(0, 0, 0, 0.7) !important;
+  color: #fff !important;
+}
+
+/* how far you got */
+.vthumb .watched {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.28);
+  z-index: 2;
+}
+.vthumb .watched i {
+  display: block;
+  height: 100%;
+  background: var(--yt);
+}
+
+/* rendering shortcut for long grids: off-screen cards cost almost nothing */
+.video-grid > .vcard {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 290px;
+}
+
+/* ---------------------------------------------------------------- following */
+.followed-strip {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  overflow-x: auto;
+  /* Room for the rings and the focus frame. */
+  padding: 6px 6px 14px;
+  margin: -2px -4px 8px;
+  scroll-padding-inline: 6px;
+  scrollbar-width: thin;
+}
+.followed-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 76px;
+  flex: none;
+  color: var(--text-2);
+  font-size: 12px;
+  text-decoration: none !important;
+  transition: transform var(--t) var(--ease-out);
+}
+.followed-chip:hover {
+  transform: translateY(-2px);
+  color: var(--text-1);
+}
+.followed-chip span {
+  max-width: 100%;
+}
+.followed-filter {
+  flex: none;
+  width: 200px;
+}
+/* Subscriptions page: the filter and "All N" come before the channels (pages/Feed.tsx SubsChannels). */
+.toolbar.followed-tools {
+  flex-wrap: nowrap;
+  margin-bottom: 10px;
+}
+.toolbar.followed-tools .followed-filter {
+  flex: 1 1 auto;
+  width: auto;
+  max-width: 340px;
+  min-width: 0;
+}
+.toolbar.followed-tools > .btn {
+  flex: none;
+}
+.followed-strip.all {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  gap: 14px 8px;
+  overflow: visible;
+}
+.followed-strip.all .followed-chip {
+  width: auto;
+  min-width: 0;
+}
+.followed-more {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.followed-more .followed-more-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text-1);
+  font-size: 13px;
+  font-weight: 700;
+}
+.followed-none {
+  margin: 0 0 14px;
+  font-size: 13.5px;
+}
+/* While the order is worked out: places as tall as the channels, so nothing under them moves. */
+.followed-ghost {
+  pointer-events: none;
+}
+.followed-ghost-face {
+  width: 48px;
+  height: 48px;
+  flex: none;
+}
+.followed-ghost-name {
+  display: inline-block;
+  width: 52px;
+  height: 10px;
+  vertical-align: middle;
+}
+@media (max-width: 760px) {
+  .toolbar.followed-tools .followed-filter {
+    max-width: none;
+  }
+}
+.name-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 14px;
+}
+.name-grid .name-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 14px;
+  text-align: center;
+}
+.name-grid .name-card a {
+  max-width: 100%;
+  font-weight: 700;
+  color: inherit;
+  text-decoration: none;
+}
+
+/* ---------------------------------------------------------------- channel */
+.channel-banner {
+  height: 130px;
+  margin-bottom: -64px;
+  border-radius: 22px;
+  background: var(--surface-2);
+}
+/* A shade of the look's accent per channel (`--bn-mix`, nameBanner in format.ts), no rainbow. */
+@supports (background: color-mix(in oklab, red, blue)) {
+  .channel-banner {
+    background: linear-gradient(
+      135deg,
+      color-mix(in oklab, var(--accent) var(--bn-mix, 28%), var(--surface-2)),
+      color-mix(in oklab, var(--accent) calc(var(--bn-mix, 28%) / 2), var(--surface-1))
+    );
+  }
+}
+.channel-hero {
+  backdrop-filter: blur(10px);
+  background: color-mix(in srgb, var(--surface-1) 88%, transparent);
+}
+.channel-about {
+  margin: 10px 0 0;
+  max-width: 760px;
+  white-space: pre-wrap;
+  /* A long link with no spaces wraps instead of running out of the header. */
+  overflow-wrap: anywhere;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--text-2);
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.channel-about.open {
+  display: block;
+  -webkit-line-clamp: unset;
+  overflow: visible;
+}
+.channel-about-more {
+  margin: 4px 0 0 -10px;
+}
+/* Between phone and computer width: with no room left for the name and the owner line, the buttons go
+   on a line of their own. */
+@media (min-width: 761px) {
+  .channel-hero {
+    flex-wrap: wrap;
+  }
+  .channel-hero > .grow {
+    flex: 1 1 260px;
+  }
+}
+/* Phones, every look: avatar beside the name and owner line; the description and the buttons
+   use the full width under them (the name column alone is too narrow to read in). */
+@media (max-width: 760px) {
+  .channel-banner {
+    height: 84px;
+    margin-bottom: -44px;
+    border-radius: 16px;
+  }
+  .channel-hero {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 0 14px;
+    padding: 16px;
+    margin-bottom: 16px;
+    border-radius: 16px;
+  }
+  .channel-hero > .avatar {
+    grid-row: 1 / span 2;
+    width: 64px !important;
+    height: 64px !important;
+    font-size: 24px !important;
+  }
+  .channel-hero > .grow {
+    display: contents;
+  }
+  .channel-hero > .grow > * {
+    grid-column: 2;
+  }
+  .channel-hero > .grow > :first-child {
+    align-self: end;
+  }
+  .channel-hero > .grow > :nth-child(2) {
+    align-self: start;
+  }
+  .channel-hero > .grow > .channel-about,
+  .channel-hero > .grow > .channel-about-more {
+    grid-column: 1 / -1;
+  }
+  .channel-hero > .grow > .channel-about {
+    margin-top: 12px;
+  }
+  .channel-hero > .grow > .channel-about-more {
+    justify-self: start;
+  }
+  /* The buttons fill the row; with no Subscribe (a hidden channel) the ⋯ alone sits at its right. */
+  .channel-hero > .row {
+    grid-column: 1 / -1;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    margin-top: 14px;
+  }
+  .channel-hero > .row > .btn {
+    flex: 1 1 0;
+  }
+  .channel-hero h1 {
+    font-size: 20px;
+  }
+}
+/* Phones held sideways (wide but short): the wide header, smaller, so the videos stay in view. */
+@media (min-width: 761px) and (max-height: 500px) {
+  .channel-banner {
+    height: 72px;
+    margin-bottom: -36px;
+    border-radius: 16px;
+  }
+  .channel-hero {
+    gap: 16px;
+    padding: 16px 20px;
+    margin-bottom: 16px;
+  }
+  .channel-hero > .avatar {
+    width: 64px !important;
+    height: 64px !important;
+    font-size: 24px !important;
+  }
+  .channel-hero h1 {
+    font-size: 22px;
+  }
+}
+
+/* ---------------------------------------------------------------- watch page */
+.watch2 {
+  /* The watch page is a full-width page (no .page padding): its own room here. */
+  max-width: 1760px;
+  margin: 0 auto;
+  padding: 24px 28px 48px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  /* The tall Up next column must not stretch the player's row. */
+  grid-template-rows: auto 1fr;
+  grid-template-areas: 'player side' 'main side';
+  gap: 0 28px;
+  align-items: start;
+}
+.watch2.theater {
+  grid-template-areas: 'player player' 'main side';
+}
+.watch-player {
+  grid-area: player;
+  min-width: 0;
+}
+.watch-main {
+  grid-area: main;
+  min-width: 0;
+}
+.watch-side {
+  grid-area: side;
+  min-width: 0;
+}
+.watch2:not(.theater) .watch-side {
+  grid-row: 1 / span 2;
+}
+.watch2.theater .watch-side {
+  margin-top: 18px;
+}
+.watch-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.watch-actions .btn.on {
+  color: var(--accent-text);
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  background: var(--accent-soft);
+}
+.watch-bar .channel {
+  min-width: 0;
+  text-decoration: none !important;
+}
+.description {
+  cursor: default;
+}
+.description.collapsed {
+  cursor: pointer;
+}
+.side-sep {
+  margin: 10px 0 2px;
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+.side-item {
+  border-radius: 12px;
+  padding: 4px;
+  margin: -4px;
+  transition: background var(--t) var(--ease);
+}
+.side-item:hover {
+  background: var(--surface-2);
+}
+@media (max-width: 1180px) {
+  .watch2,
+  .watch2.theater {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'player' 'main' 'side';
+  }
+  .watch2:not(.theater) .watch-side {
+    grid-row: auto;
+  }
+  .watch-side {
+    margin-top: 26px;
+  }
+}
+
+/* ---------------------------------------------------------------- the player */
+.qplayer {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  max-height: 74vh;
+  width: 100%;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #000;
+  box-shadow: var(--shadow-2);
+  color: #fff;
+  user-select: none;
+  isolation: isolate;
+  /* The up-next card sizes its poster by the player's width (16:9, so a width is a height). */
+  container-type: inline-size;
+  container-name: qp;
+}
+.qplayer.theater {
+  max-height: 78vh;
+  border-radius: 14px;
+}
+.qplayer.full {
+  max-height: none;
+  border-radius: 0;
+  aspect-ratio: auto;
+}
+/* Full screen across videos (QPlayer.tsx): full screen goes on the Shell's .page, which stays
+   mounted while autoplay next, Next and playlists swap the player, so only the player shows in
+   it. :root keeps these above the looks' own .watch2 rules. */
+:root .page:fullscreen {
+  overflow: hidden;
+  padding: 0;
+  background: #000;
+}
+:root .page:fullscreen .watch2 {
+  display: block;
+  max-width: none;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+:root .page:fullscreen .watch-main,
+:root .page:fullscreen .watch-side {
+  display: none;
+}
+:root .page:fullscreen .watch-player {
+  height: 100%;
+}
+:root .page:fullscreen .watch-player .qplayer {
+  height: 100%;
+  max-height: none;
+  aspect-ratio: auto;
+  border-radius: 0;
+  box-shadow: none;
+}
+/* Messages over the full-screen video (ui.tsx puts them in the full-screen element): top right,
+   clear of the way out at the top left and of the controls, up-next card and resume chip below. */
+:root[data-ui-theme] .page:fullscreen > .toasts {
+  top: max(16px, env(safe-area-inset-top));
+  right: max(16px, env(safe-area-inset-right));
+  bottom: auto;
+  left: auto;
+  width: min(380px, calc(100% - 96px));
+}
+/* Keep the edge controls clear of a camera cutout or rounded corners where the host reports them. */
+.qplayer.full .qp-controls {
+  padding-left: max(20px, env(safe-area-inset-left));
+  padding-right: max(20px, env(safe-area-inset-right));
+}
+.qplayer.full .qp-resume {
+  left: max(16px, env(safe-area-inset-left));
+}
+.qplayer.full .qp-upnext {
+  right: max(16px, env(safe-area-inset-right));
+}
+.qplayer.idle {
+  cursor: none;
+}
+.qplayer video {
+  width: 100%;
+  height: 100%;
+  display: block;
+  background: #000;
+}
+/* Full screen on a phone, spread with two fingers (QPlayer.tsx): the picture fills the screen. */
+.qplayer.full.fill video {
+  object-fit: cover;
+}
+.qp-cover {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background-size: cover;
+  background-position: center;
+}
+.qp-cover::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.8));
+  backdrop-filter: blur(2px);
+}
+.qp-cover-inner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 20px;
+  text-align: center;
+}
+.qp-cover-text {
+  font-weight: 600;
+  max-width: 460px;
+}
+.qp-cover-icon {
+  width: 40px;
+  height: 40px;
+}
+.qp-bigplay {
+  width: 78px;
+  height: 78px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  backdrop-filter: blur(8px);
+  cursor: pointer;
+  transition: transform var(--t) var(--ease-out), background var(--t);
+}
+.qp-bigplay:hover {
+  transform: scale(1.07);
+  background: rgba(255, 255, 255, 0.24);
+}
+.qp-bigplay svg {
+  width: 32px;
+  height: 32px;
+  margin-left: 4px;
+}
+.qp-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.qp-chip svg {
+  width: 15px;
+  height: 15px;
+}
+.qp-chip.primary {
+  background: #fff;
+  color: #111;
+  border-color: #fff;
+}
+.qp-spinner {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.qp-spinner svg {
+  width: 46px;
+  height: 46px;
+  animation: spin 0.9s linear infinite;
+  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.5));
+}
+/* A wait for data: hidden for its first 350 ms, then shown at once (opacity only, so Reduce motion
+   changes nothing). Most seeks within what is loaded end before that. */
+.qp-spinner.late {
+  opacity: 0;
+  animation: qp-late 0s 350ms forwards;
+}
+@keyframes qp-late {
+  to {
+    opacity: 1;
+  }
+}
+.qp-flash {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 16px 18px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+  animation: qp-flash 650ms var(--ease-out) forwards;
+}
+.qp-flash svg {
+  width: 30px;
+  height: 30px;
+}
+.qp-flash span {
+  font-size: 12px;
+  font-weight: 700;
+}
+@keyframes qp-flash {
+  from {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0.85);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.25);
+  }
+}
+.qp-resume {
+  position: absolute;
+  left: 16px;
+  bottom: 74px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px 6px 14px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.72);
+  font-size: 13px;
+  animation: fade-up var(--t) var(--ease-out);
+}
+.qp-resume button {
+  border: none;
+  border-radius: 999px;
+  padding: 4px 10px;
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+.qp-upnext {
+  position: absolute;
+  right: 16px;
+  bottom: 74px;
+  width: min(340px, calc(100% - 32px));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: rgba(10, 12, 18, 0.86);
+  backdrop-filter: blur(10px);
+  animation: fade-up var(--t) var(--ease-out);
+}
+.qp-upnext-title {
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1.35;
+}
+/* The card is always dark: its "Up next in N" stays light in every look and scheme. */
+.qp-upnext .faint {
+  color: rgba(255, 255, 255, 0.72);
+}
+/* With the next video's poster: the poster on the left, the text and buttons beside it. */
+.qp-upnext.has-thumb {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 12px;
+  width: min(480px, calc(100% - 32px));
+}
+.qp-upnext-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+.qp-upnext-thumb {
+  flex: none;
+  width: 160px;
+  height: 90px;
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.08);
+  cursor: pointer;
+}
+.qp-upnext-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.qp-upnext-label {
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.86);
+}
+/* The count in Play now: only where a label takes the "Up next in N" line (below). */
+.qp-upnext-count {
+  display: none;
+}
+/* Smaller players: a phone's (up to 480 px wide), one under about 180 px tall (320 px wide at
+   16:9) and none under about 150 px (267 px wide), where the card alone fills the picture. */
+@container qp (max-width: 480px) {
+  .qp-upnext-thumb {
+    width: 112px;
+    height: 63px;
+    border-radius: 6px;
+  }
+  /* Room for Play now and Cancel beside the poster: a wider card, slimmer buttons, and no icon
+     on Play now (the poster plays too). */
+  .qp-upnext.has-thumb {
+    left: 8px;
+    right: 8px;
+    width: auto;
+  }
+  /* Full screen too: the same margin on both sides, clear of a cutout where the host reports one. */
+  .qplayer.full .qp-upnext.has-thumb {
+    left: max(8px, env(safe-area-inset-left));
+    right: max(8px, env(safe-area-inset-right));
+  }
+  .qp-upnext.has-thumb .qp-chip {
+    flex: none;
+    padding: 0 12px;
+    white-space: nowrap;
+  }
+  .qp-upnext.has-thumb .qp-chip svg {
+    display: none;
+  }
+  /* A label ("Picked by …") has no room for a line of its own above the controls of a phone's
+     player: it takes the "Up next in N" line, and the count moves into Play now. Full screen
+     has the room, so there it keeps its own line. */
+  .qplayer:not(.full) .qp-upnext.has-label .qp-upnext-head {
+    display: none;
+  }
+  .qplayer:not(.full) .qp-upnext.has-label .qp-upnext-count {
+    display: inline;
+  }
+}
+@container qp (max-width: 320px) {
+  .qp-upnext-thumb {
+    width: 96px;
+    height: 54px;
+  }
+  /* Beside the smaller poster: slimmer buttons, so Play now with its count and Cancel still fit. */
+  .qp-upnext.has-thumb .row {
+    gap: 6px;
+  }
+  .qp-upnext.has-thumb .qp-chip {
+    padding: 0 8px;
+  }
+}
+@container qp (max-width: 267px) {
+  .qp-upnext-thumb {
+    display: none;
+  }
+}
+/* A phone held sideways (full screen or not): a short picture, so the small poster. */
+@media (max-height: 420px) and (orientation: landscape) {
+  .qp-upnext-thumb {
+    width: 96px;
+    height: 54px;
+    border-radius: 6px;
+  }
+}
+/* Title strip at the top of a full-screen player (and of a phone's landscape view,
+   player-touch.css): what is playing and the way out. It shows with the controls, and stays
+   over the loading and error screens. The strip lets taps through; only its button takes them. */
+.qp-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: none;
+  align-items: center;
+  gap: 6px;
+  padding: max(6px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 28px max(12px, env(safe-area-inset-left));
+  background: linear-gradient(rgba(0, 0, 0, 0.75), transparent);
+  opacity: 0;
+  transition: opacity 220ms var(--ease);
+  pointer-events: none;
+}
+.qplayer.full .qp-top {
+  display: flex;
+}
+.qp-top.show {
+  opacity: 1;
+}
+.qp-top.show .qp-btn {
+  pointer-events: auto;
+}
+.qp-top .qp-btn {
+  flex-shrink: 0;
+  margin-left: -6px;
+}
+.qp-top-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+.qp-top-title {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.qp-top-sub {
+  font-size: 13px;
+  line-height: 1.3;
+  opacity: 0.85;
+}
+.qp-controls {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 44px 14px 8px;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.82), rgba(0, 0, 0, 0.35) 60%, transparent);
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 220ms var(--ease), transform 220ms var(--ease);
+  pointer-events: none;
+}
+.qp-controls.show {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+.qp-bar {
+  position: relative;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  touch-action: none;
+}
+.qp-track {
+  position: relative;
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.24);
+  overflow: hidden;
+  transition: height 120ms var(--ease);
+}
+.qp-bar:hover .qp-track,
+.qp-bar.dragging .qp-track {
+  height: 6px;
+}
+.qp-buffer,
+.qp-played,
+.qp-hoverfill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+}
+.qp-buffer {
+  background: rgba(255, 255, 255, 0.38);
+}
+.qp-hoverfill {
+  background: rgba(255, 255, 255, 0.22);
+}
+.qp-played {
+  background: var(--yt);
+  z-index: 1;
+}
+.qp-handle {
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border-radius: 50%;
+  background: var(--yt);
+  box-shadow: 0 0 0 3px rgba(255, 59, 92, 0.25);
+  transform: scale(0);
+  transition: transform 120ms var(--ease-out);
+  z-index: 2;
+}
+.qp-bar:hover .qp-handle,
+.qp-bar.dragging .qp-handle {
+  transform: scale(1);
+}
+.qp-preview {
+  position: absolute;
+  bottom: 22px;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+}
+.qp-preview img {
+  width: 140px;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+  background: #000;
+}
+.qp-preview span,
+.qp-preview .qp-preview-chap {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.8);
+  font-size: 12px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.qp-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+}
+.qp-btn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+  transition: background var(--t);
+}
+.qp-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+.qp-btn svg {
+  width: 21px;
+  height: 21px;
+}
+.qp-btn.on {
+  color: #ffd0d8;
+}
+.qp-rate {
+  font-size: 12.5px;
+}
+.qp-volume {
+  display: flex;
+  align-items: center;
+}
+.qp-volume input {
+  width: 0;
+  opacity: 0;
+  height: 4px;
+  margin: 0;
+  appearance: none;
+  border-radius: 999px;
+  background: linear-gradient(to right, #fff var(--v, 100%), rgba(255, 255, 255, 0.3) var(--v, 100%));
+  transition: width 200ms var(--ease), opacity 200ms var(--ease), margin 200ms var(--ease);
+  cursor: pointer;
+}
+.qp-volume:hover input,
+.qp-volume input:focus-visible {
+  width: 80px;
+  opacity: 1;
+  margin: 0 8px 0 2px;
+}
+.qp-volume input::-webkit-slider-thumb {
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #fff;
+}
+/* A button: a click switches it to the time left and back (QPlayer.tsx). The padding is taken
+   back by the margins, so the row keeps its widths. */
+.qp-time {
+  margin: 0 -4px 0 2px;
+  padding: 4px;
+  border: none;
+  border-radius: 6px;
+  background: none;
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .qp-time:hover {
+    background: rgba(255, 255, 255, 0.14);
+  }
+}
+.qp-time .faint {
+  /* Readable over a bright frame too. */
+  color: rgba(255, 255, 255, 0.82);
+}
+.qp-speed {
+  position: relative;
+}
+.qp-menu {
+  position: absolute;
+  right: 0;
+  bottom: 46px;
+  min-width: 130px;
+  display: flex;
+  flex-direction: column;
+  /* A short player caps the height (QPlayer.tsx): the rest scrolls instead of being cut off. */
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 6px;
+  border-radius: 12px;
+  background: rgba(16, 18, 26, 0.94);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  animation: pop-in 140ms var(--ease-out);
+}
+.qp-menu button {
+  border: none;
+  background: transparent;
+  color: #fff;
+  text-align: left;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.qp-menu button:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+.qp-menu button[aria-checked='true'] {
+  color: var(--yt);
+  font-weight: 700;
+}
+/* The total length shows on phones too; only the narrowest screens drop it (an hour or more,
+   "1:02:45 / 1:49:15", needs about 390 px beside five buttons). */
+@media (max-width: 359px) {
+  .qp-time .faint {
+    display: none;
+  }
+}
+@media (max-width: 389px) {
+  .qp-time.long .faint {
+    display: none;
+  }
+}
+@media (max-width: 640px) {
+  .qp-btn {
+    width: 34px;
+  }
+  /* No room on a phone: theater means nothing there, and picture-in-picture is in the system controls. */
+  .qp-btn.qp-wide-only {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  /* Phone: the player edge to edge, the text under it with the usual margins. */
+  .watch2 {
+    padding: 0 0 32px;
+  }
+  .watch-player .qplayer {
+    border-radius: 0;
+  }
+  .watch-main,
+  .watch-side {
+    padding: 0 16px;
+  }
+}
+
+/* ---------------------------------------------------------------- likes and Super Likes */
+.like-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-1);
+  overflow: hidden;
+}
+.like-pill.loading {
+  opacity: 0.7;
+}
+.like-pill button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 100%;
+  padding: 0 14px;
+  border: none;
+  background: transparent;
+  color: var(--text-1);
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background var(--t);
+}
+.like-pill button:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+.like-pill button:disabled {
+  cursor: default;
+  color: var(--text-2);
+}
+.like-pill button svg {
+  width: 17px;
+  height: 17px;
+}
+.like-pill button.on {
+  color: var(--accent-text);
+}
+.like-pill button.on svg {
+  fill: currentColor;
+}
+.like-pill i {
+  width: 1px;
+  height: 20px;
+  background: var(--border);
+}
+.like-pill svg.pop {
+  animation: like-pop 380ms var(--ease-out);
+}
+@keyframes like-pop {
+  40% {
+    transform: scale(1.35) rotate(-8deg);
+  }
+}
+.superlike-btn svg {
+  color: #ff4f8b;
+}
+.superlike-btn.appear {
+  animation: sl-appear 360ms var(--ease-out);
+}
+@keyframes sl-appear {
+  from {
+    opacity: 0;
+    transform: translateX(-10px) scale(0.92);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .superlike-btn.appear {
+    animation: none;
+  }
+}
+.superlike-amounts {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+.superlike-amounts > button,
+.superlike-custom {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 4px;
+  height: 48px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text-1);
+  font-size: 17px;
+  font-weight: 750;
+  cursor: pointer;
+  padding: 12px 6px 0;
+}
+.superlike-amounts small {
+  font-size: 10.5px;
+  font-weight: 650;
+  color: var(--text-3);
+}
+.superlike-amounts > button[aria-checked='true'] {
+  border-color: #ff4f8b;
+  background: color-mix(in srgb, #ff4f8b 14%, transparent);
+}
+.superlike-custom {
+  padding: 0 8px;
+  align-items: center;
+  cursor: text;
+}
+.superlike-custom input {
+  width: 100%;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: right;
+  outline: none;
+}
+/* Super Like amounts: the unit never squeezes the field; the field's label shows on phones only. */
+.superlike-custom small {
+  flex: none;
+}
+/* The whole field shows the focus, not a second ring around the number inside it. */
+.superlike-custom:focus-within {
+  border-color: var(--accent);
+  box-shadow: var(--focus);
+}
+.superlike-custom input:focus-visible {
+  box-shadow: none;
+}
+.superlike-custom-label {
+  display: none;
+}
+/* Phones: four presets (unit under the number), the amount field on its own full-width row. */
+@media (max-width: 600px) {
+  .superlike-amounts {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .superlike-amounts > button {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    padding: 0 4px;
+    line-height: 1.15;
+  }
+  .superlike-custom {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+    gap: 8px;
+    padding: 0 14px;
+  }
+  .superlike-custom-label {
+    display: block;
+    flex: none;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-2);
+  }
+  .superlike-custom input {
+    flex: 1;
+    min-width: 6ch;
+  }
+}
+.superlikes {
+  container: superlikes / inline-size;
+  margin-top: 22px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  border: 1px solid color-mix(in srgb, #ff4f8b 35%, var(--border));
+  background: linear-gradient(135deg, color-mix(in srgb, #ff4f8b 9%, var(--surface-1)), var(--surface-1) 70%);
+  animation: fade-up var(--t-slow) var(--ease-out);
+}
+.superlikes-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  font-size: 14px;
+}
+/* On a narrow screen the total goes under the count, whole, instead of both breaking up. */
+.superlikes-head b {
+  white-space: nowrap;
+}
+@container superlikes (max-width: 420px) {
+  .superlikes-head > .faint {
+    flex-basis: 100%;
+  }
+  .superlikes-dot {
+    display: none;
+  }
+}
+.superlikes-head svg {
+  width: 17px;
+  height: 17px;
+  color: #ff4f8b;
+}
+/* Columns by the block's width, each at least about 255px: one on a phone, two beside a video,
+   more only when it is wide. */
+.superlikes-list {
+  --cols: 1;
+  --sl-gap: 10px;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: var(--sl-gap);
+  align-items: start;
+  margin: 12px 0 8px;
+}
+@container superlikes (min-width: 520px) {
+  .superlikes-list {
+    --cols: 2;
+  }
+}
+@container superlikes (min-width: 800px) {
+  .superlikes-list {
+    --cols: 3;
+  }
+}
+@container superlikes (min-width: 1080px) {
+  .superlikes-list {
+    --cols: 4;
+  }
+}
+/* Packed (lib/useMasonry.ts): each card right under the one above it in its column, in the
+   column that was shortest when its turn came, so a short card beside a tall one leaves no hole. */
+.superlikes-list.is-packed {
+  display: block;
+  position: relative;
+}
+.superlikes-list.is-packed > .superlike {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc((100% - (var(--cols) - 1) * var(--sl-gap)) / var(--cols));
+}
+.superlike {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: 'who amount' 'text text' 'time reply' 'answers answers';
+  gap: 6px 10px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+}
+.superlike-who {
+  grid-area: who;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none !important;
+}
+.superlike-amount {
+  grid-area: amount;
+  align-self: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #ff4f8b;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 750;
+}
+.superlike-text {
+  grid-area: text;
+  font-size: 13.5px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.superlike-time {
+  grid-area: time;
+  align-self: center;
+  font-size: 11.5px;
+}
+.superlike-reply.comment-actions {
+  grid-area: reply;
+  margin: 0;
+}
+.superlike-answers {
+  grid-area: answers;
+  min-width: 0;
+}
+.superlike-answers .replies {
+  margin-top: 8px;
+}
+/* From a channel you hid: only the answers under it show. */
+.superlike-muted {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  margin: 0;
+}
+
+/* ---------------------------------------------------------------- comments */
+.comments {
+  margin-top: 26px;
+}
+.comments h3 {
+  margin-bottom: 14px;
+  font-size: 17px;
+}
+.comments h3 svg {
+  width: 18px;
+  height: 18px;
+}
+.composer {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.composer .textarea {
+  resize: none;
+  min-height: 0;
+  transition: height var(--t) var(--ease);
+}
+.composer.small {
+  margin-top: 10px;
+}
+.composer-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 12px;
+  flex-wrap: wrap;
+  animation: fade-in var(--t);
+}
+.comment-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-top: 22px;
+}
+.comment {
+  display: flex;
+  gap: 12px;
+  animation: fade-up var(--t) var(--ease-out) both;
+}
+.comment-avatar {
+  flex: none;
+}
+.comment-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 12.5px;
+}
+.comment-name {
+  font-weight: 700;
+  color: var(--text-1);
+  text-decoration: none !important;
+}
+.comment-name.owner {
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--surface-3);
+}
+.comment-text {
+  margin-top: 3px;
+  font-size: 14px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.comment-actions {
+  display: flex;
+  gap: 4px;
+  margin-top: 4px;
+}
+.comment-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 10px;
+  margin-left: -10px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-2);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.comment-actions button + button {
+  margin-left: 0;
+}
+.comment-actions button:hover {
+  background: var(--surface-2);
+  color: var(--text-1);
+}
+.comment-actions svg {
+  width: 14px;
+  height: 14px;
+}
+.replies {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 12px;
+  padding-left: 4px;
+  border-left: 2px solid var(--border);
+}
+.comment.reply {
+  padding-left: 12px;
+}
+
+/* ---------------------------------------------------------------- library */
+.library-day {
+  margin-bottom: 26px;
+}
+.library-day h3 {
+  margin-bottom: 12px;
+  font-size: 15px;
+  color: var(--text-2);
+}
+.library-item {
+  position: relative;
+  min-width: 0;
+}
+.downloads {
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  background: var(--surface-1);
+  overflow: hidden;
+}
+.download-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  animation: fade-in var(--t);
+}
+.download-row + .download-row {
+  border-top: 1px solid var(--border);
+}
+.download-row.active {
+  background: var(--accent-softer);
+}
+.download-row .progress {
+  margin: 6px 0 4px;
+}
+.download-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+.download-icon svg {
+  width: 19px;
+  height: 19px;
+}
+
+/* ---------------------------------------------------------------- mini player */
+.mini-player {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 60;
+  width: 400px;
+  max-width: calc(100vw - 32px);
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-3);
+  animation: mini-in 320ms var(--ease-out);
+  view-transition-name: mini-player;
+}
+@keyframes mini-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.96);
+  }
+}
+.mini-video {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: #000;
+}
+.mini-video video {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.mini-meta {
+  display: flex;
+  flex-direction: column;
+  /* Buttons default to flex-start, which lets a long title run past the edge
+     instead of ending in an ellipsis. */
+  align-items: stretch;
+  gap: 2px;
+  width: 100%;
+  padding: 10px 14px 12px;
+  border: none;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  font-size: 13px;
+}
+/* Mini player on phones (and short landscape phones): a slim bar with the picture,
+   title, play/pause and close (its controls: mini-player.css). A tap on the title opens the video.
+   It sits under the top bar, the bottom nav and its menus, and under the open drawer
+   and its scrim (z-index 20 / 25 / 30), so it never hides them. */
+@media (max-width: 760px),
+  (max-height: 500px) and (pointer: coarse),
+  (max-height: 500px) and (hover: none) {
+  :root .mini-player {
+    z-index: 19;
+    display: flex;
+    align-items: stretch;
+    left: max(8px, env(safe-area-inset-left));
+    right: max(8px, env(safe-area-inset-right));
+    width: auto;
+    max-width: none;
+    height: 64px;
+    border-radius: 12px;
+  }
+  :root .mini-player .mini-video {
+    position: static;
+    flex: none;
+    height: 100%;
+    aspect-ratio: 16 / 9;
+    cursor: pointer;
+  }
+  :root .mini-player .mini-video video {
+    object-fit: cover;
+  }
+  :root .mini-player .mini-meta {
+    flex: 1;
+    min-width: 0;
+    width: auto;
+    justify-content: center;
+    gap: 1px;
+    padding: 0 98px 0 12px;
+    line-height: 1.35;
+  }
+}
+/* Landscape phones: no full-width bar, a short one in the corner. */
+@media (max-height: 500px) and (pointer: coarse),
+  (max-height: 500px) and (hover: none) {
+  :root .mini-player {
+    left: auto;
+    right: max(12px, env(safe-area-inset-right));
+    bottom: max(12px, env(safe-area-inset-bottom));
+    width: min(400px, 50vw);
+  }
+}
+/* Room under the last cards so the mini player bar never hides them for good. The page's
+   own bottom padding plus the strip the bar covers above the bottom nav. */
+@media (max-width: 760px) {
+  :root .shell:has(> .mini-player:not([data-pip])) .page:not(.full) {
+    padding-bottom: 116px;
+  }
+  :root[data-ui-theme='lite'] .shell:has(> .mini-player:not([data-pip])) .page:not(.full) {
+    padding-bottom: 96px;
+  }
+}
+@media (min-width: 761px) and (max-height: 500px) and (pointer: coarse),
+  (min-width: 761px) and (max-height: 500px) and (hover: none) {
+  :root .shell:has(> .mini-player:not([data-pip])) .page:not(.full) {
+    padding-bottom: 104px;
+  }
+}
+
+/* ---------------------------------------------------------------- page transitions */
+.sidebar {
+  view-transition-name: sidebar;
+}
+.topbar {
+  view-transition-name: topbar;
+}
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root) {
+    animation: vt-out 150ms var(--ease) both;
+  }
+  ::view-transition-new(root) {
+    animation: vt-in 280ms var(--ease-out) both;
+  }
+  ::view-transition-group(qt-active) {
+    animation-duration: 380ms;
+    animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+    z-index: 50;
+  }
+  ::view-transition-old(qt-active),
+  ::view-transition-new(qt-active) {
+    height: 100%;
+    object-fit: cover;
+    overflow: hidden;
+    border-radius: 16px;
+  }
+}
+@keyframes vt-out {
+  to {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+@keyframes vt-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* ---------------------------------------------------------------- timestamps and chapters */
+.ts-link {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--accent-text, var(--accent));
+  font-weight: 600;
+  cursor: pointer;
+}
+.ts-link:hover {
+  text-decoration: underline;
+}
+.qp-chap {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  margin-left: -1.5px;
+  background: rgba(0, 0, 0, 0.65);
+  pointer-events: none;
+}
+.qp-chap-on {
+  /* The chapter under the pointer (QPlayer.tsx): a band a little taller than the track, behind it,
+     so the track shows brighter there; the dark ticks stay as the gaps. */
+  position: absolute;
+  top: 50%;
+  height: 10px;
+  margin-top: -5px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.3);
+  pointer-events: none;
+}
+/* The chapter playing: a button that opens the list of chapters, above it. */
+.qp-chapters {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  max-width: 34%;
+  margin-left: 4px;
+}
+.qp-chapter {
+  min-width: 0;
+  padding: 4px;
+  border: none;
+  border-radius: 6px;
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+  text-align: left;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .qp-chapter:hover {
+    background: rgba(255, 255, 255, 0.14);
+  }
+}
+.qp-chapter::before {
+  content: '· ';
+}
+.qplayer .qp-chap-menu {
+  left: 0;
+  right: auto;
+  width: max-content;
+  min-width: 160px;
+  max-width: 360px;
+  /* Over the seek bar's played line and knob, like the speed menu. */
+  z-index: 3;
+}
+.qplayer .qp-chap-menu > button {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  min-width: 0;
+  flex-shrink: 0;
+}
+.qp-chap-at {
+  flex-shrink: 0;
+  min-width: 3.2em;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.75;
+}
+.qp-chap-menu button[aria-checked='true'] .qp-chap-at {
+  opacity: 1;
+}
+.qp-preview-chap {
+  display: block;
+  max-width: 140px;
+  font-size: 12px;
+}
+/* Narrow players have no room in the row: the chapter sits on one line just above the seek bar
+   (out of the way while scrubbing, when the preview shows it). */
+@media (max-width: 640px) {
+  .qp-row {
+    position: relative;
+  }
+  /* No box of its own: the line and the list are placed in the row. */
+  .qp-chapters {
+    display: contents;
+  }
+  .qp-chapter {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: calc(100% + 22px);
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    border-radius: 0;
+    font-size: 12.5px;
+    font-weight: 600;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+    pointer-events: none;
+  }
+  .qp-chapter::before {
+    content: none;
+  }
+  .qp-bar.dragging ~ .qp-row .qp-chapter {
+    visibility: hidden;
+  }
+}
+.watch2.no-side {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'player' 'main';
+  max-width: 1280px;
+}
+.watch2.no-side .watch-side {
+  display: none;
+}

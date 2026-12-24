@@ -1,0 +1,803 @@
+/* Loading: the player's "fetching from QDN" screen (components/QdnLoader.tsx)
+   and the card placeholders, each in the current look's own style.
+   Only transforms and opacity move, so it stays smooth on slow phones.
+   With less motion (the app setting or the system one) everything holds
+   still and the progress shows as it is. */
+
+/* ================================================================ shared */
+
+/* The loader draws its own shade over the poster. */
+:root[data-ui-theme] .qp-cover.qp-cover-loading::before {
+  content: none;
+}
+
+.qdl {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  container-type: size;
+  color: #fff;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+.qdl-scrim,
+.qdl-tiles,
+.qdl-sweep,
+.qdl-vignette {
+  position: absolute;
+  inset: 0;
+}
+.qdl-center {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  max-width: min(520px, 100%);
+  padding: 12px 16px;
+}
+.qdl p {
+  margin: 0;
+}
+.qdl i {
+  display: block;
+}
+/* Pieces that were already in: shown as they are, without the arrival. */
+.qdl i.still,
+.qdl i.still::after {
+  animation: none !important;
+}
+.qdl-status {
+  font-weight: 600;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+.qdl-meta {
+  line-height: 1.3;
+}
+.qdl-num {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  line-height: 1;
+}
+.qdl-num small {
+  font-size: 0.46em;
+  margin: 0.14em 0 0 0.06em;
+}
+.qdl-icon {
+  width: 1em;
+  height: 1em;
+}
+
+@keyframes qdl-rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes qdl-pass {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/* ================================================================ Q-Tube Premium (hub30)
+   The poster comes together tile by tile as pieces arrive (a 16 × 9
+   mosaic over the frame), around a glowing ring with the percentage. */
+
+.qdl-hub30 {
+  --qdl-hi: var(--accent);
+  --qdl-glass: rgba(14, 15, 20, 0.82);
+  --qdl-seam: rgba(132, 175, 240, 0.07);
+  --qdl-vig: rgba(10, 11, 15, 0.72);
+  --qdl-dim: rgba(8, 9, 12, 0.3);
+  --qdl-ink: rgb(244, 247, 251);
+  --qdl-sub: rgba(244, 247, 251, 0.68);
+  --orb: clamp(64px, 36cqh, 132px);
+  color: var(--qdl-ink);
+}
+:root[data-theme='light'] .qdl-hub30 {
+  --qdl-glass: rgba(246, 242, 234, 0.86);
+  --qdl-seam: rgba(42, 86, 165, 0.08);
+  --qdl-vig: rgba(246, 242, 234, 0.84);
+  --qdl-dim: rgba(246, 242, 234, 0.16);
+  --qdl-ink: rgba(21, 26, 35, 0.94);
+  --qdl-sub: #4a525e;
+}
+.qdl-hub30[data-phase='missing'] {
+  --qdl-hi: var(--warning);
+}
+
+.qdl-tiles {
+  display: grid;
+  grid-template-columns: repeat(16, 1fr);
+  grid-template-rows: repeat(9, 1fr);
+}
+.qdl-tiles i {
+  position: relative;
+  background: var(--qdl-glass);
+  box-shadow: inset 0 0 0 0.5px var(--qdl-seam);
+}
+/* A piece that has arrived: flashes, shrinks and lets the poster through. */
+.qdl-tiles i.on {
+  opacity: 0;
+  animation: qdl-h30-piece 0.9s var(--ease-out) var(--d, 0ms) both;
+}
+.qdl-tiles i.on::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: color-mix(in srgb, var(--qdl-hi) 70%, transparent);
+  animation: qdl-h30-flash 0.9s ease-out var(--d, 0ms) both;
+}
+@keyframes qdl-h30-piece {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  35% {
+    opacity: 1;
+    transform: scale(0.94);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+@keyframes qdl-h30-flash {
+  0% {
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.6;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.qdl-hub30[data-phase='missing'] .qdl-tiles i:not(.on) {
+  box-shadow: inset 0 0 0 0.5px
+    color-mix(in srgb, var(--warning) 30%, transparent);
+}
+
+/* A soft light passing over the tiles while the wait is open-ended. */
+.qdl-hub30 .qdl-sweep {
+  display: none;
+  background: linear-gradient(
+    100deg,
+    transparent 30%,
+    color-mix(in srgb, var(--qdl-hi) 12%, transparent) 50%,
+    transparent 70%
+  );
+  animation: qdl-pass 2.6s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+}
+.qdl-hub30[data-known='false'] .qdl-sweep,
+.qdl-hub30[data-phase='build'] .qdl-sweep {
+  display: block;
+}
+.qdl-hub30 .qdl-scrim {
+  background: var(--qdl-dim);
+}
+.qdl-hub30 .qdl-vignette {
+  inset: auto;
+  left: 50%;
+  top: 50%;
+  width: min(100%, 620px);
+  height: min(130%, 440px);
+  transform: translate(-50%, -50%);
+  background: radial-gradient(closest-side, var(--qdl-vig) 35%, transparent);
+}
+
+.qdl-hub30 .qdl-center {
+  gap: clamp(6px, 3cqh, 14px);
+}
+.qdl-hub30 .qdl-orb {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--orb);
+  height: var(--orb);
+  margin-bottom: 2px;
+}
+.qdl-hub30 .qdl-halo {
+  position: absolute;
+  inset: -22%;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--qdl-hi) 30%, transparent),
+    transparent
+  );
+  animation: qdl-breathe 2.8s ease-in-out infinite alternate;
+}
+@keyframes qdl-breathe {
+  from {
+    opacity: 0.45;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}
+.qdl-hub30 .qdl-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform: rotate(-90deg);
+  filter: drop-shadow(
+    0 0 4px color-mix(in srgb, var(--qdl-hi) 70%, transparent)
+  );
+}
+.qdl-hub30 .qdl-ring circle {
+  fill: none;
+  stroke-width: 3.2;
+}
+.qdl-hub30 .qdl-ring .track {
+  stroke: color-mix(in srgb, var(--qdl-hi) 20%, transparent);
+}
+.qdl-hub30 .qdl-ring .fill {
+  stroke: var(--qdl-hi);
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.6s var(--ease-out);
+}
+/* Nothing yet: no dot from the round line end. */
+.qdl-hub30 .qdl-ring .none {
+  opacity: 0;
+}
+.qdl-hub30 .qdl-comet {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(
+    transparent 0 60%,
+    color-mix(in srgb, var(--qdl-hi) 80%, #fff) 100%
+  );
+  -webkit-mask: radial-gradient(farthest-side, transparent 91%, #000 92.5%);
+  mask: radial-gradient(farthest-side, transparent 91%, #000 92.5%);
+  opacity: 0.3;
+  animation: qdl-rotate 1.8s linear infinite;
+}
+.qdl-hub30[data-known='false'] .qdl-comet,
+.qdl-hub30[data-phase='build'] .qdl-comet {
+  opacity: 1;
+  animation-duration: 1.2s;
+}
+.qdl-hub30 .qdl-num {
+  font-size: calc(var(--orb) * 0.3);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  text-shadow: 0 1px 12px var(--qdl-vig);
+}
+.qdl-hub30 .qdl-num .qdl-icon {
+  width: 0.95em;
+  height: 0.95em;
+  color: var(--qdl-hi);
+  stroke-width: 1.6;
+}
+.qdl-hub30 .qdl-status {
+  font-size: clamp(13px, 4.4cqh, 17px);
+  letter-spacing: -0.01em;
+  text-shadow: 0 1px 10px var(--qdl-vig);
+}
+.qdl-hub30 .qdl-meta {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: clamp(11.5px, 3.4cqh, 13px);
+  font-weight: 500;
+  color: var(--qdl-sub);
+  background: color-mix(in srgb, var(--qdl-glass) 70%, transparent);
+  box-shadow: inset 0 0 0 1px var(--qdl-seam);
+}
+
+/* ================================================================ Q-Tube Classic (hub20)
+   Material: a thin circular progress, the status, and a row of dots for
+   the pieces. No glow. */
+
+.qdl-hub20 {
+  --qdl-hi: var(--accent);
+  --orb: clamp(44px, 22cqh, 60px);
+}
+:root[data-theme='light'] .qdl-hub20 {
+  --qdl-hi: color-mix(in srgb, var(--accent) 55%, #fff);
+}
+:root .qdl-hub20[data-phase='missing'] {
+  --qdl-hi: var(--warning);
+}
+.qdl-hub20 .qdl-scrim {
+  background: rgba(0, 0, 0, 0.6);
+}
+.qdl-hub20 .qdl-center {
+  gap: clamp(6px, 3cqh, 12px);
+}
+.qdl-hub20 .qdl-orb {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--orb);
+  height: var(--orb);
+}
+.qdl-hub20 .qdl-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+.qdl-hub20 .qdl-ring circle {
+  fill: none;
+  stroke-width: 3.6;
+}
+.qdl-hub20 .qdl-ring .track {
+  stroke: rgba(255, 255, 255, 0.16);
+}
+.qdl-hub20 .qdl-ring .fill {
+  stroke: var(--qdl-hi);
+  transition: stroke-dashoffset 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+/* Open-ended wait: a quarter arc turning, like Material's spinner. */
+.qdl-hub20[data-known='false'] .qdl-ring,
+.qdl-hub20[data-phase='build'] .qdl-ring {
+  animation: qdl-h20-spin 1.4s linear infinite;
+}
+.qdl-hub20[data-known='false'] .qdl-ring .fill,
+.qdl-hub20[data-phase='build'] .qdl-ring .fill {
+  stroke-dashoffset: 72;
+  stroke-linecap: round;
+}
+@keyframes qdl-h20-spin {
+  from {
+    transform: rotate(-90deg);
+  }
+  to {
+    transform: rotate(270deg);
+  }
+}
+.qdl-hub20 .qdl-num {
+  font-size: calc(var(--orb) * 0.24);
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.87);
+}
+.qdl-hub20 .qdl-status {
+  font-size: clamp(13px, 4.2cqh, 15px);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+.qdl-hub20 .qdl-dots {
+  --dot: clamp(5px, 2.6cqh, 7px);
+  display: grid;
+  grid-template-columns: repeat(var(--cols), var(--dot));
+  gap: calc(var(--dot) * 0.75);
+}
+.qdl-hub20[data-known='false'] .qdl-dots {
+  visibility: hidden;
+}
+.qdl-hub20 .qdl-dots i {
+  width: var(--dot);
+  height: var(--dot);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.22);
+}
+.qdl-hub20 .qdl-dots i.on {
+  background: var(--qdl-hi);
+  animation: qdl-h20-dot 0.3s cubic-bezier(0.4, 0, 0.2, 1) var(--d, 0ms) both;
+}
+@keyframes qdl-h20-dot {
+  from {
+    transform: scale(0.3);
+    opacity: 0.4;
+  }
+}
+.qdl-hub20 .qdl-meta {
+  font-size: 12px;
+  letter-spacing: 0.03em;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+/* ================================================================ Black (OLED)
+   Almost all black: a dial of hairline ticks that light up as pieces
+   arrive, the percentage in thin type. Few lit pixels. */
+
+.qdl-black {
+  --qdl-hi: var(--accent);
+  --dial: clamp(72px, 40cqh, 128px);
+  color: var(--text-1, #e7e9ea);
+}
+.qdl-black[data-phase='missing'] {
+  --qdl-hi: var(--warning);
+}
+.qdl-black .qdl-scrim {
+  background: rgba(0, 0, 0, 0.88);
+}
+.qdl-black .qdl-center {
+  gap: clamp(8px, 3.4cqh, 14px);
+}
+.qdl-black .qdl-dial {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--dial);
+  height: var(--dial);
+}
+.qdl-black .qdl-dial i {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 2px;
+  height: calc(var(--dial) * 0.09);
+  margin-left: -1px;
+  border-radius: 1px;
+  background: #2f3336;
+  transform-origin: 1px calc(var(--dial) / 2);
+  transform: rotate(var(--a, 0deg));
+}
+.qdl-black .qdl-dial i.on {
+  background: var(--qdl-hi);
+  animation: qdl-blk-tick 0.45s ease-out var(--d, 0ms) both;
+}
+@keyframes qdl-blk-tick {
+  from {
+    opacity: 0.15;
+  }
+}
+.qdl-black[data-phase='missing'] .qdl-dial i:not(.on) {
+  background: color-mix(in srgb, var(--warning) 35%, #000);
+}
+/* One bright tick running round while the wait is open-ended. */
+.qdl-black .qdl-orbit {
+  position: absolute;
+  inset: 0;
+  display: none;
+  animation: qdl-rotate 1.2s linear infinite;
+}
+.qdl-black .qdl-orbit::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 2px;
+  height: calc(var(--dial) * 0.09);
+  margin-left: -1px;
+  border-radius: 1px;
+  background: var(--qdl-hi);
+  box-shadow: 0 0 6px var(--qdl-hi);
+}
+.qdl-black[data-known='false'] .qdl-orbit,
+.qdl-black[data-phase='build'] .qdl-orbit {
+  display: block;
+}
+.qdl-black[data-phase='build'] .qdl-orbit::before {
+  background: #fff;
+}
+.qdl-black .qdl-num {
+  font-size: calc(var(--dial) * 0.22);
+  font-weight: 300;
+  letter-spacing: 0.01em;
+}
+.qdl-black .qdl-num .qdl-icon {
+  width: 0.9em;
+  height: 0.9em;
+  color: var(--text-2, #8b9096);
+  stroke-width: 1.4;
+}
+.qdl-black .qdl-status {
+  font-size: clamp(13px, 4.2cqh, 15px);
+  font-weight: 500;
+}
+.qdl-black .qdl-meta {
+  font-size: 13px;
+  color: var(--text-2, #8b9096);
+}
+
+/* ================================================================ White, Lite
+   A grid of small squares that fill in, scattered, as pieces arrive.
+   White: light paper over the poster, squares in ink. Lite: the flat dark
+   shade of its player, squares in red (the look's accent). */
+
+.qdl-white,
+.qdl-lite {
+  --cell: clamp(5px, 3cqh, 10px);
+}
+.qdl-white {
+  --qdl-shade: rgba(255, 255, 255, 0.88);
+  --qdl-fg: #111;
+  --qdl-fg-2: #5f6b76;
+  --qdl-empty: rgba(17, 17, 17, 0.1);
+  --qdl-empty-wait: rgba(17, 17, 17, 0.14);
+  --qdl-light: rgba(255, 255, 255, 0.85);
+  --qdl-missing: var(--danger);
+  color: var(--qdl-fg);
+}
+.qdl-lite {
+  --qdl-shade: rgba(0, 0, 0, 0.72);
+  --qdl-fg: #fff;
+  --qdl-fg-2: rgba(255, 255, 255, 0.72);
+  --qdl-empty: rgba(255, 255, 255, 0.16);
+  --qdl-empty-wait: rgba(255, 255, 255, 0.2);
+  --qdl-light: rgba(255, 255, 255, 0.5);
+  --qdl-missing: color-mix(in srgb, var(--warning) 70%, transparent);
+}
+:is(.qdl-white, .qdl-lite) .qdl-scrim {
+  background: var(--qdl-shade);
+}
+:is(.qdl-white, .qdl-lite) .qdl-center {
+  gap: clamp(8px, 3.6cqh, 16px);
+}
+:is(.qdl-white, .qdl-lite) .qdl-status {
+  font-size: clamp(13.5px, 4.4cqh, 16px);
+  letter-spacing: -0.01em;
+}
+.qdl-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), var(--cell));
+  gap: calc(var(--cell) * 0.35);
+  overflow: hidden;
+}
+.qdl-grid i {
+  width: var(--cell);
+  height: var(--cell);
+  border-radius: 1px;
+  background: var(--qdl-empty);
+}
+.qdl-grid i.on {
+  background: var(--accent);
+  animation: qdl-ink 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) var(--d, 0ms) both;
+}
+@keyframes qdl-ink {
+  from {
+    transform: scale(0);
+  }
+}
+.qdl[data-phase='missing'] .qdl-grid i:not(.on) {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--qdl-missing);
+}
+/* Nothing to count yet / putting the file together: a light pass over the grid. */
+.qdl-grid::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  display: none;
+  background: linear-gradient(
+    90deg,
+    transparent 20%,
+    var(--qdl-light) 50%,
+    transparent 80%
+  );
+  animation: qdl-pass 1.8s ease-in-out infinite;
+}
+.qdl[data-known='false'] .qdl-grid::after,
+.qdl[data-phase='build'] .qdl-grid::after {
+  display: block;
+}
+.qdl[data-known='false'] .qdl-grid i {
+  background: var(--qdl-empty-wait);
+}
+:is(.qdl-white, .qdl-lite) .qdl-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 6px;
+  font-size: 12.5px;
+  color: var(--qdl-fg-2);
+}
+:is(.qdl-white, .qdl-lite) .qdl-meta b {
+  font-weight: 600;
+  color: var(--qdl-fg);
+}
+:is(.qdl-white, .qdl-lite) .qdl-meta b + span::before {
+  content: '·';
+  margin-right: 6px;
+}
+
+/* ================================================================ small frames */
+
+/* A phone in portrait (about 200 px tall): tighter. */
+@container (max-height: 230px) {
+  .qdl-center {
+    padding: 8px 12px;
+  }
+  .qdl-hub30 .qdl-meta {
+    padding: 2px 8px;
+  }
+}
+/* Very small (the player in a narrow column): the status only. */
+@container (max-height: 150px) {
+  .qdl-meta,
+  .qdl-hub20 .qdl-dots,
+  .qdl-grid {
+    display: none;
+  }
+}
+
+/* ================================================================ card placeholders
+   Lite keeps its flat pulse (lite.css). The other looks get a
+   light layer of their own on top of a flat block. */
+
+:root[data-ui-theme='hub30'] .skeleton,
+:root[data-ui-theme='hub30'] .skeleton-card,
+:root[data-ui-theme='hub20'] .skeleton,
+:root[data-ui-theme='hub20'] .skeleton-card,
+:root[data-ui-theme='black'] .skeleton,
+:root[data-ui-theme='black'] .skeleton-card,
+:root[data-ui-theme='white'] .skeleton,
+:root[data-ui-theme='white'] .skeleton-card {
+  position: relative;
+  overflow: hidden;
+  background: var(--skeleton-a);
+  animation: none;
+}
+:root[data-ui-theme='hub30'] .skeleton::after,
+:root[data-ui-theme='hub30'] .skeleton-card::after,
+:root[data-ui-theme='hub20'] .skeleton::after,
+:root[data-ui-theme='hub20'] .skeleton-card::after,
+:root[data-ui-theme='black'] .skeleton::after,
+:root[data-ui-theme='black'] .skeleton-card::after,
+:root[data-ui-theme='white'] .skeleton::after,
+:root[data-ui-theme='white'] .skeleton-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+/* Premium: a slanted sheen with a hint of the accent, then a pause. */
+:root[data-ui-theme='hub30'] .skeleton::after,
+:root[data-ui-theme='hub30'] .skeleton-card::after {
+  background: linear-gradient(
+    105deg,
+    transparent 30%,
+    var(--skeleton-b) 46%,
+    color-mix(in srgb, var(--accent) 9%, transparent) 54%,
+    transparent 70%
+  );
+  transform: translateX(-100%);
+  animation: qdl-sheen 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+@keyframes qdl-sheen {
+  0% {
+    transform: translateX(-100%);
+  }
+  60%,
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+/* Classic: Material's wave. */
+:root[data-ui-theme='hub20'] .skeleton,
+:root[data-ui-theme='hub20'] .skeleton-card {
+  background: var(--skeleton-b);
+}
+:root[data-ui-theme='hub20'] .skeleton::after,
+:root[data-ui-theme='hub20'] .skeleton-card::after {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.07),
+    transparent
+  );
+  transform: translateX(-100%);
+  animation: qdl-wave 1.6s linear 0.5s infinite;
+}
+:root[data-ui-theme='hub20'][data-theme='light'] .skeleton::after,
+:root[data-ui-theme='hub20'][data-theme='light'] .skeleton-card::after {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(0, 0, 0, 0.045),
+    transparent
+  );
+}
+@keyframes qdl-wave {
+  0% {
+    transform: translateX(-100%);
+  }
+  50%,
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+/* Black: no light moving over the black, only a hairline edge that breathes. */
+:root[data-ui-theme='black'] .skeleton::after,
+:root[data-ui-theme='black'] .skeleton-card::after {
+  box-shadow: inset 0 0 0 1px var(--border);
+  opacity: 0.6;
+  animation: qdl-edge 2.4s ease-in-out infinite alternate;
+}
+@keyframes qdl-edge {
+  from {
+    opacity: 0.25;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* White: a soft fade that ripples across the grid, card after card. */
+:root[data-ui-theme='white'] .skeleton::after,
+:root[data-ui-theme='white'] .skeleton-card::after {
+  background: var(--skeleton-a);
+  opacity: 0;
+  animation: qdl-ripple 2s ease-in-out infinite;
+}
+@keyframes qdl-ripple {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  45% {
+    opacity: 1;
+  }
+}
+:root[data-ui-theme='white'] .vcard:nth-child(6n + 2) .skeleton::after,
+:root[data-ui-theme='white'] .skeleton-card:nth-child(6n + 2)::after {
+  animation-delay: 0.12s;
+}
+:root[data-ui-theme='white'] .vcard:nth-child(6n + 3) .skeleton::after,
+:root[data-ui-theme='white'] .skeleton-card:nth-child(6n + 3)::after {
+  animation-delay: 0.24s;
+}
+:root[data-ui-theme='white'] .vcard:nth-child(6n + 4) .skeleton::after,
+:root[data-ui-theme='white'] .skeleton-card:nth-child(6n + 4)::after {
+  animation-delay: 0.36s;
+}
+:root[data-ui-theme='white'] .vcard:nth-child(6n + 5) .skeleton::after,
+:root[data-ui-theme='white'] .skeleton-card:nth-child(6n + 5)::after {
+  animation-delay: 0.48s;
+}
+:root[data-ui-theme='white'] .vcard:nth-child(6n) .skeleton::after,
+:root[data-ui-theme='white'] .skeleton-card:nth-child(6n)::after {
+  animation-delay: 0.6s;
+}
+
+/* ================================================================ less motion
+   Nothing moves: pieces show filled, spinners and passes stop. (The
+   app-wide rule only shortens animations; under the system setting it
+   would leave endless ones running, so they are switched off here.) */
+
+:root[data-motion='reduced'] .qdl *,
+:root[data-motion='reduced'] .qdl *::before,
+:root[data-motion='reduced'] .qdl *::after,
+:root[data-motion='reduced'] .skeleton::after,
+:root[data-motion='reduced'] .skeleton-card::after {
+  animation: none !important;
+  transition: none !important;
+}
+:root[data-motion='reduced'] .qdl-sweep,
+:root[data-motion='reduced'] .qdl-grid::after,
+:root[data-motion='reduced'] .qdl-hub30 .qdl-comet {
+  display: none !important;
+}
+:root[data-motion='reduced'] .qdl-hub20[data-known='false'] .qdl-ring,
+:root[data-motion='reduced'] .qdl-hub20[data-phase='build'] .qdl-ring {
+  transform: rotate(-90deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .qdl *,
+  .qdl *::before,
+  .qdl *::after,
+  .skeleton::after,
+  .skeleton-card::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .qdl-sweep,
+  .qdl-grid::after,
+  .qdl-hub30 .qdl-comet {
+    display: none !important;
+  }
+}

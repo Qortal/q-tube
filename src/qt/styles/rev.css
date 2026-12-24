@@ -1,0 +1,1052 @@
+/* Revs: Torq's short vertical videos. The ring on avatars, the row at the top of
+   Home, the full-screen viewer and the Quick Rev composer. Colours come from the
+   theme tokens; the looks only change depth, corners and the ring below. */
+
+/* ================================================================ tokens */
+:root {
+  --rev-card-w: 108px;
+  --rev-card-r: var(--r);
+  --rev-card-shadow: none;
+  --rev-ring-new: conic-gradient(
+    from 210deg,
+    var(--accent),
+    color-mix(in srgb, var(--accent) 45%, #ffffff),
+    var(--accent-strong, var(--accent)),
+    color-mix(in srgb, var(--accent) 60%, #ffffff),
+    var(--accent)
+  );
+  --rev-ring-seen: 0.5;
+  --rev-ring-glow: none;
+  --rev-ring-spin: rev-ring-spin 14s linear infinite;
+  --rev-unseen: var(--accent);
+  --rev-frame-r: var(--r-lg);
+  --rev-button-bg: rgba(0, 0, 0, 0.42);
+  --rev-button-blur: blur(10px);
+}
+@media (min-width: 761px) {
+  :root {
+    --rev-card-w: 140px;
+  }
+}
+
+/* ================================================================ avatar ring */
+/* Whoever posted a video Rev, wherever their picture shows. `--rev-w` and `--rev-gap` come with the
+   picture's size (Avatar in components/ui.tsx). */
+.avatar.rev-ring {
+  overflow: visible;
+  --rev-w: 2px;
+  --rev-gap: 2px;
+}
+/* A press on it plays their Revs. */
+.avatar.rev-ring[data-rev-of] {
+  cursor: pointer;
+}
+.avatar.rev-ring > img {
+  border-radius: inherit;
+}
+.avatar.rev-ring::before {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * (var(--rev-gap) + var(--rev-w)));
+  border-radius: 50%;
+  background: var(--rev-ring-new);
+  -webkit-mask: radial-gradient(
+    farthest-side,
+    transparent calc(100% - var(--rev-w) - 0.6px),
+    #000 calc(100% - var(--rev-w))
+  );
+  mask: radial-gradient(
+    farthest-side,
+    transparent calc(100% - var(--rev-w) - 0.6px),
+    #000 calc(100% - var(--rev-w))
+  );
+  box-shadow: var(--rev-ring-glow);
+  animation: var(--rev-ring-spin);
+  pointer-events: none;
+}
+/* All of them watched: the same colours, only quieter. */
+.avatar.rev-ring.rev-seen::before {
+  opacity: var(--rev-ring-seen);
+  box-shadow: none;
+  animation: none;
+}
+/* Small pictures, in lists and on cards: the ring goes inside the picture's own place, still and
+   without a glow. The picture gets smaller by it, and what is behind it shows in the gap. */
+.avatar.rev-inside {
+  padding: calc(var(--rev-w) + var(--rev-gap));
+  background-clip: content-box;
+}
+.avatar:where(.rev-inside) {
+  box-shadow: none;
+}
+.avatar.rev-inside > .avatar-wait {
+  inset: calc(var(--rev-w) + var(--rev-gap));
+}
+.avatar.rev-ring.rev-inside::before {
+  inset: 0;
+  box-shadow: none;
+  animation: none;
+}
+/* Pictures that lie over each other: the next one does not show through the gap. */
+:is(.likers-faces, .sl-faces, .note-faces) > .avatar.rev-inside {
+  box-shadow:
+    inset 0 0 0 calc(var(--rev-w) + var(--rev-gap)) var(--rev-under, var(--bg)),
+    0 0 0 2px var(--rev-under, var(--bg));
+}
+.sl-faces {
+  --rev-under: var(--surface-1);
+}
+.note-faces {
+  --rev-under: var(--note-ring, var(--bg));
+}
+.avatar.rev-ring:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: calc(var(--rev-gap) + var(--rev-w) + 2px);
+}
+.avatar.rev-inside:focus-visible {
+  outline-offset: 2px;
+}
+.avatar.rev-ring[data-rev-of]:active {
+  transform: scale(0.96);
+}
+/* The channel header clips what sticks out of it: make room for the ring. */
+.channel-hero > .avatar.rev-ring {
+  margin: calc(var(--rev-gap) + var(--rev-w));
+  margin-right: 0;
+}
+@keyframes rev-ring-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+/* ================================================================ home row */
+.rev-shelf .shelf-head {
+  flex-wrap: nowrap;
+}
+.rev-shelf-sub {
+  color: var(--text-3);
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+.rev-shelf-add svg {
+  width: 16px;
+  height: 16px;
+}
+/* The Revs row put away: the last card of the first row, small pictures of Revs in one thumbnail. */
+.rev-reveal {
+  align-items: stretch;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.rev-reveal .grow,
+.rev-reveal .vtitle {
+  display: block;
+}
+.rev-reveal-pics {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(6, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  gap: 2px;
+}
+.rev-reveal-pics.few {
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: 1fr;
+}
+.rev-reveal-pics > i {
+  position: relative;
+  overflow: hidden;
+  min-width: 0;
+  min-height: 0;
+  background: color-mix(in srgb, var(--accent) 16%, var(--surface-3));
+}
+.rev-reveal-pics > i:nth-child(3n + 2) {
+  background: color-mix(in srgb, var(--accent) 30%, var(--surface-3));
+}
+.rev-reveal-pics > i > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 1;
+  animation: rev-reveal-in 0.3s var(--ease) both;
+}
+@keyframes rev-reveal-in {
+  from {
+    opacity: 0;
+  }
+}
+.rev-reveal-pics::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.12));
+  pointer-events: none;
+}
+.rev-reveal-mark {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: 50%;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 14px 0 11px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.72);
+  color: #fff;
+  font-size: 13.5px;
+  font-weight: 650;
+  white-space: nowrap;
+  translate: -50% -50%;
+  transition: background var(--t-fast);
+}
+.rev-reveal-mark svg {
+  width: 17px;
+  height: 17px;
+}
+.rev-reveal:hover .rev-reveal-mark {
+  background: var(--accent);
+  color: var(--text-on-accent);
+}
+.rev-reveal:focus-visible {
+  outline: none;
+}
+.rev-reveal:focus-visible .rev-reveal-pics {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.rev-reveal-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.rev-reveal-icon svg {
+  width: 18px;
+  height: 18px;
+}
+.rev-pending-note {
+  flex: none;
+  color: var(--text-2);
+}
+.rev-pending-note svg {
+  width: 15px;
+  height: 15px;
+  color: var(--like);
+}
+/* On Home without its Revs row. The button's padding stands out into the margin: its icon is in line with the headings' icons. */
+.rev-pending-alone {
+  display: flex;
+  margin: 0 0 14px -12px;
+}
+/* "From watching Revs": one line for each like or reaction, its mark first. */
+.rev-summary-list {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0;
+  padding: 0;
+  list-style: none;
+}
+.rev-summary-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.rev-summary-mark {
+  flex: none;
+  width: 22px;
+  font-size: 18px;
+  line-height: 1;
+  text-align: center;
+}
+.rev-shelf-nav {
+  display: inline-flex;
+  gap: 2px;
+}
+.rev-track {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: var(--rev-card-w);
+  gap: 10px;
+  overflow-x: auto;
+  /* Room for a card's lift and focus frame; the first card stays in line with the title. */
+  padding: 6px 6px 10px;
+  margin: -2px -6px 0;
+  scroll-snap-type: x proximity;
+  scroll-padding: 0 6px;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+/* Until it is moved: a newer Rev may still come in at the front (RevRow). */
+.rev-track:not([data-moved]) {
+  scroll-snap-type: none;
+}
+.rev-track::-webkit-scrollbar {
+  display: none;
+}
+.rev-track.fade-end {
+  mask-image: linear-gradient(to right, #000 86%, transparent);
+}
+.rev-track.fade-start {
+  mask-image: linear-gradient(to right, transparent, #000 14%);
+}
+.rev-track.fade-start.fade-end {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 10%,
+    #000 90%,
+    transparent
+  );
+}
+.rev-track-item {
+  scroll-snap-align: start;
+  min-width: 0;
+}
+
+/* A Rev card and the counts over it (they are buttons of their own, beside the card's). */
+.rev-card-box {
+  position: relative;
+  transition: transform var(--t) var(--ease-out);
+}
+.rev-card {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  padding: 0;
+  border: none;
+  border-radius: var(--rev-card-r);
+  overflow: hidden;
+  background: var(--surface-3);
+  color: #fff;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: var(--rev-card-shadow);
+  transition:
+    transform var(--t) var(--ease-out),
+    box-shadow var(--t) var(--ease);
+  -webkit-tap-highlight-color: transparent;
+}
+/* A place for a card whose poster is still coming (only before the first cards show). */
+.rev-card-ghost {
+  pointer-events: none;
+  box-shadow: none;
+}
+.rev-card.unseen {
+  outline: 2px solid var(--rev-unseen);
+  outline-offset: 2px;
+}
+.rev-card:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+.rev-card:active {
+  transform: scale(0.98);
+}
+.rev-card-media,
+.rev-card-media > img,
+.rev-card-media > video,
+.rev-card-wait,
+.rev-card-idle,
+.rev-card-shade {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.rev-card-media > img,
+.rev-card-media > video {
+  object-fit: cover;
+  display: block;
+}
+.rev-card-media > video {
+  opacity: 0;
+  transition: opacity var(--t-slow) var(--ease);
+}
+.rev-card-media > video.on {
+  opacity: 1;
+}
+.rev-card-wait {
+  background: linear-gradient(
+    90deg,
+    var(--skeleton-a),
+    var(--skeleton-b),
+    var(--skeleton-a)
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite;
+}
+/* Not fetched yet, or the node is slow to find it: a still block (it fills in when it comes). */
+.rev-card-idle {
+  display: grid;
+  place-items: center;
+  background: var(--skeleton-a);
+  color: var(--text-3);
+}
+.rev-card-idle svg {
+  width: 26px;
+  height: 26px;
+  opacity: 0.5;
+  margin-bottom: 18%;
+}
+.rev-card-shade {
+  background: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.35) 0%,
+    transparent 22%,
+    transparent 58%,
+    rgba(0, 0, 0, 0.72) 100%
+  );
+  pointer-events: none;
+}
+.rev-card-len,
+.rev-card-time {
+  position: absolute;
+  top: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  padding: 3px 5px;
+  border-radius: var(--r-xs);
+  font-variant-numeric: tabular-nums;
+}
+.rev-card-len {
+  right: 6px;
+  background: rgba(0, 0, 0, 0.6);
+}
+.rev-card-time {
+  left: 4px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+/* Likes and replies, above the name. Between and around them, a press is one on the card. */
+.rev-card-counts {
+  position: absolute;
+  left: 4px;
+  bottom: 31px;
+  display: flex;
+  gap: 2px;
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+  pointer-events: none;
+}
+.rev-card-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+/* On the picture's dark shade: white, as the Revs' own buttons (rev-viewer.css), so it shows in
+   every look (the White look's accent is near black), and a dark edge for bright pictures. */
+.rev-card-count:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 0;
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.45);
+}
+.rev-card-counts svg {
+  width: 13px;
+  height: 13px;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.6));
+}
+/* The heart is red, the red made for pictures (tokens.css), filled where you liked the Rev; the
+   numbers stay white. */
+.rev-card-counts svg.lucide-heart {
+  color: var(--like-red-dark);
+}
+.rev-card-counts .on svg {
+  fill: var(--like-red-dark);
+}
+.rev-card-who {
+  position: absolute;
+  left: 7px;
+  right: 7px;
+  bottom: 7px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 12px;
+  font-weight: 600;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+}
+.rev-card-who .avatar {
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.85);
+}
+.rev-card-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* On a channel's page they are all its own. */
+.rev-shelf.of-channel .rev-card-who {
+  display: none;
+}
+@media (hover: hover) {
+  .rev-card-box:hover {
+    transform: translateY(-2px);
+  }
+}
+@media (max-width: 760px) {
+  .rev-shelf-nav {
+    display: none;
+  }
+  /* The title is never cut: what waits for approval goes on a line of its own under it. */
+  .rev-shelf .shelf-head {
+    flex-wrap: wrap;
+    row-gap: 2px;
+  }
+  .rev-shelf .shelf-head > h2 {
+    flex: none;
+  }
+  .rev-shelf .shelf-head .rev-pending-note {
+    order: 1;
+    margin-left: -12px;
+  }
+  .rev-track {
+    gap: 8px;
+  }
+}
+/* Small phones: only the icon of Hide Revs. */
+@media (max-width: 389px) {
+  .rev-shelf .rev-hide span {
+    display: none;
+  }
+}
+
+/* ================================================================ stage */
+.rev-stage-box {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #000;
+}
+.rev-stage {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  overflow: hidden;
+  background-color: #111;
+  user-select: none;
+  -webkit-user-select: none;
+}
+/* The words keep Torq's 1080x1920 sheet, scaled to the stage. */
+.rev-stage-words {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1080px;
+  height: 1920px;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+.rev-stage-words a {
+  pointer-events: auto;
+}
+.rev-stage-backdrop,
+.rev-stage-poster,
+.rev-stage-drawing {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.rev-stage-backdrop {
+  object-fit: cover;
+  transform: scale(1.25);
+}
+.rev-stage-poster {
+  object-fit: cover;
+  transition: opacity 0.25s var(--ease);
+}
+.rev-stage-poster.hidden {
+  opacity: 0;
+}
+.rev-stage-media {
+  position: absolute;
+  pointer-events: none;
+}
+.rev-stage-media > video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+}
+.rev-stage-media > video::-webkit-media-controls {
+  display: none !important;
+}
+.rev-layer {
+  position: absolute;
+  width: max-content;
+  max-width: 940px;
+  transform-origin: center center;
+  pointer-events: none;
+  color: #fff;
+}
+.rev-layer-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.rev-layer-text > span {
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  border-radius: 0.24em;
+}
+.rev-layer-emoji {
+  font-size: 220px;
+  line-height: 1;
+  font-family:
+    'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.25));
+}
+.rev-layer-mention {
+  padding: 0.18em 0.55em;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.5);
+  font:
+    700 64px/1.2 Inter,
+    'Segoe UI',
+    system-ui,
+    sans-serif;
+}
+
+/* ================================================================ round buttons over a video */
+.rev-round {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--rev-button-bg);
+  color: #fff;
+  backdrop-filter: var(--rev-button-blur);
+  -webkit-backdrop-filter: var(--rev-button-blur);
+  cursor: pointer;
+  transition:
+    background var(--t-fast) var(--ease),
+    transform var(--t-fast) var(--ease);
+}
+.rev-round svg {
+  width: 22px;
+  height: 22px;
+}
+.rev-round:hover:not(:disabled) {
+  background: rgba(0, 0, 0, 0.6);
+}
+.rev-round:active:not(:disabled) {
+  transform: scale(0.94);
+}
+.rev-round:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.rev-round:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+/* ================================================================ Quick Rev */
+.qrev-pick > p {
+  margin: 0;
+}
+.qrev-choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 16px 0 8px;
+}
+.qrev-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 22px 12px;
+  border: 1.5px dashed var(--border-strong);
+  border-radius: var(--r-lg);
+  background: var(--surface-2);
+  color: var(--text-1);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    border-color var(--t) var(--ease),
+    background var(--t) var(--ease);
+}
+.qrev-choice svg {
+  width: 28px;
+  height: 28px;
+  color: var(--accent-text, var(--accent));
+}
+.qrev-choice b {
+  font-size: 14.5px;
+}
+.qrev-choice span {
+  font-size: 12px;
+  color: var(--text-3);
+}
+.qrev-choice:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--surface-3);
+}
+.qrev-choice:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+}
+.qrev-choice:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+.qrev-reading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0 4px;
+  color: var(--text-2);
+  font-size: 13px;
+}
+.qrev-edit {
+  display: grid;
+  grid-template-columns: minmax(170px, 240px) 1fr;
+  gap: 20px;
+  align-items: start;
+  margin-bottom: 10px;
+}
+.qrev-preview {
+  position: relative;
+  aspect-ratio: 9 / 16;
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  background: #000;
+  box-shadow: var(--rev-card-shadow);
+}
+.qrev-preview > .rev-stage-box {
+  position: absolute;
+  inset: 0;
+}
+.qrev-sound {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  z-index: 2;
+  width: 36px;
+  height: 36px;
+}
+.qrev-sound svg {
+  width: 18px;
+  height: 18px;
+}
+.qrev-side textarea {
+  min-height: 84px;
+  resize: vertical;
+}
+.qrev-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 0;
+  margin: 2px 0 12px;
+  font-size: 12.5px;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+.qrev-facts span + span::before {
+  content: '·';
+  margin: 0 8px;
+  color: var(--text-3);
+}
+/* Why a recording stopped by itself (at 3:00, or before 100 MB). */
+.qrev-facts + .banner {
+  margin-bottom: 12px;
+}
+.qrev-as {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  color: var(--text-2);
+}
+.qrev-as b {
+  color: var(--text-1);
+}
+.qrev-note {
+  margin: 10px 0 12px;
+  font-size: 12px;
+}
+.qrev-recorder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding-bottom: 6px;
+}
+.qrev-camera {
+  position: relative;
+  width: min(100%, 270px);
+  aspect-ratio: 9 / 16;
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  background: #000;
+}
+.qrev-camera video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.qrev-camera video.mirror {
+  transform: scaleX(-1);
+}
+.qrev-camera-wait {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  color: #fff;
+  font-size: 13px;
+}
+.qrev-rec-time {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+.qrev-rec-time i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ff3b30;
+  animation: rev-blink 1s steps(2, start) infinite;
+}
+.qrev-rec-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  background: var(--accent);
+  transform-origin: left center;
+}
+.qrev-rec-controls {
+  display: grid;
+  grid-template-columns: 44px 68px 44px;
+  align-items: center;
+  justify-items: center;
+  gap: 28px;
+}
+.qrev-recorder .rev-round {
+  background: var(--surface-3);
+  color: var(--text-1);
+  backdrop-filter: none;
+}
+.qrev-rec-btn {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  border: 4px solid var(--text-1);
+  border-radius: 50%;
+  background: transparent;
+  color: #ff3b30;
+  cursor: pointer;
+}
+.qrev-rec-btn svg {
+  width: 46px;
+  height: 46px;
+  fill: currentColor;
+  stroke: none;
+}
+.qrev-rec-btn.on svg {
+  width: 24px;
+  height: 24px;
+}
+.qrev-rec-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.qrev-rec-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+}
+@keyframes rev-blink {
+  to {
+    visibility: hidden;
+  }
+}
+@media (max-width: 600px) {
+  .qrev-edit {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .qrev-preview {
+    width: min(100%, 210px);
+    margin: 0 auto;
+  }
+  .qrev-choices {
+    gap: 10px;
+  }
+  .qrev-choice {
+    padding: 18px 8px;
+  }
+}
+
+/* ================================================================ looks */
+
+/* Lite: flat, square-ish, the accent as a solid ring, nothing spins or glows. */
+:root[data-ui-theme='lite'] {
+  --rev-card-r: 4px;
+  --rev-card-shadow: none;
+  --rev-ring-new: var(--accent);
+  --rev-ring-spin: none;
+  --rev-frame-r: 0;
+  --rev-button-bg: rgba(0, 0, 0, 0.55);
+  --rev-button-blur: none;
+}
+:root[data-ui-theme='lite'] .rev-card-box:hover {
+  transform: none;
+}
+:root[data-ui-theme='lite'] .rev-card.unseen {
+  outline-width: 2px;
+  outline-offset: 1px;
+}
+:root[data-ui-theme='lite'] .rev-card-wait {
+  background: var(--skeleton-b);
+  background-size: auto;
+  animation: lite-pulse 1.1s ease-in-out infinite alternate;
+}
+:root[data-ui-theme='lite'] .rev-card-len {
+  border-radius: 2px;
+  background: rgba(0, 0, 0, 0.8);
+}
+:root[data-ui-theme='lite'] .rev-track {
+  gap: 8px;
+}
+:root[data-ui-theme='lite'] .rev-shelf-sub {
+  display: none;
+}
+:root[data-ui-theme='lite'] .qrev-choice {
+  border-style: solid;
+  border-width: 1px;
+  border-color: var(--border);
+  background: var(--surface-1);
+}
+:root[data-ui-theme='lite'] .qrev-choice:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+:root[data-ui-theme='lite'] .qrev-rec-btn {
+  border-width: 3px;
+}
+
+/* Premium (Hub 3.0): soft depth, a gently turning blue ring with a glow. */
+:root[data-ui-theme='hub30'] {
+  --rev-card-r: 14px;
+  --rev-card-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.55);
+  --rev-ring-glow: 0 0 6px color-mix(in srgb, var(--accent) 55%, transparent);
+  --rev-frame-r: 18px;
+}
+:root[data-ui-theme='hub30'][data-theme='light'] {
+  --rev-card-shadow: 0 10px 22px -12px rgba(40, 34, 24, 0.45);
+}
+:root[data-ui-theme='hub30'] .rev-card-box:hover > .rev-card {
+  box-shadow: 0 16px 30px -14px rgba(0, 0, 0, 0.6);
+}
+
+/* Q-Tube Classic (Hub 2.0): the old red-to-blue brand ring. */
+:root[data-ui-theme='hub20'] {
+  --rev-card-r: 12px;
+  --rev-ring-new: conic-gradient(
+    from 210deg,
+    var(--yt),
+    #8a5cff,
+    var(--q),
+    #8a5cff,
+    var(--yt)
+  );
+  --rev-unseen: var(--q);
+}
+
+/* Black: flat on pure black, a single accent ring. */
+:root[data-ui-theme='black'] {
+  --rev-card-r: 16px;
+  --rev-ring-new: var(--accent);
+  --rev-ring-spin: none;
+}
+
+/* White: flat on white, the near-black accent as the ring. */
+:root[data-ui-theme='white'] {
+  --rev-card-r: 14px;
+  --rev-ring-new: var(--accent);
+  --rev-ring-spin: none;
+  --rev-ring-seen: 0.3;
+  --rev-card-shadow: 0 0 0 1px var(--border);
+}
+
+/* Reduced motion: nothing turns, slides or shimmers. */
+:root[data-motion='reduced'] .avatar.rev-ring::before,
+:root[data-motion='reduced'] .rev-card-wait,
+:root[data-motion='reduced'] .qrev-rec-time i {
+  animation: none;
+}
+:root[data-motion='reduced'] .rev-card-box,
+:root[data-motion='reduced'] .rev-card,
+:root[data-motion='reduced'] .rev-card-media > video,
+:root[data-motion='reduced'] .rev-stage-poster {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .avatar.rev-ring::before,
+  .rev-card-wait,
+  .qrev-rec-time i,
+  :root[data-ui-theme='lite'] .rev-card-wait {
+    animation: none;
+  }
+  .rev-card-box,
+  .rev-card,
+  .rev-card-media > video,
+  .rev-stage-poster {
+    transition: none;
+  }
+}

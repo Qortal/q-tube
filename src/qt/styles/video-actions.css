@@ -1,0 +1,200 @@
+/* The actions of a listed video (components/VideoActions.tsx, opened by lib/longPress.ts): a sheet
+   from the bottom on phones, a popover at the pointer on computers, and the download messages.
+   Theme tokens only, so every look follows in light and dark (lite's menu colour where it has one). */
+
+/* Video items: no callout or link menu on a long press (longPress.ts also turns them off, and the
+   text selection, while a finger is down, before this file has loaded). */
+a[href*='/video/'],
+[data-video] {
+  -webkit-touch-callout: none;
+}
+
+/* ---------------------------------------------------------------- phone sheet */
+.va-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 340;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  background: var(--overlay);
+  animation: fade-in var(--t) var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+.va-sheet {
+  max-height: min(80vh, calc(100% - 48px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px 0 calc(8px + env(safe-area-inset-bottom));
+  border-radius: calc(var(--r-lg) + 4px) calc(var(--r-lg) + 4px) 0 0;
+  background: var(--lite-menu, var(--surface-1));
+  color: var(--text-1);
+  box-shadow: var(--shadow-3);
+  animation: va-sheet-in var(--t-slow) var(--ease-out);
+}
+@keyframes va-sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+.va-grip {
+  width: 36px;
+  height: 4px;
+  margin: 6px auto 8px;
+  border-radius: var(--r-full);
+  background: var(--border-strong);
+}
+
+/* ---------------------------------------------------------------- computer popover */
+.va-pop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 350;
+  width: min(320px, calc(100vw - 16px));
+  max-height: calc(100vh - 16px);
+  overflow-y: auto;
+  padding: 6px;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--border-strong);
+  background: var(--lite-menu, var(--surface-1));
+  color: var(--text-1);
+  box-shadow: var(--shadow-3);
+  animation: pop-in var(--t) var(--ease-out);
+}
+
+/* They take the focus themselves after a long press. */
+.va-sheet:focus-visible,
+.va-pop:focus-visible {
+  outline: none;
+}
+
+/* ---------------------------------------------------------------- header */
+.va-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 6px;
+  padding: 6px 8px 12px;
+  border-bottom: 1px solid var(--border);
+}
+.va-sheet .va-head {
+  padding: 0 16px 12px;
+}
+.va-thumb {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 96px;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--r-sm);
+  background: var(--surface-3);
+  color: var(--text-3);
+}
+.va-thumb.portrait {
+  width: 40px;
+  aspect-ratio: 9 / 16;
+}
+.va-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.va-thumb > svg {
+  width: 22px;
+  height: 22px;
+}
+.va-head-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.va-title {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.va-sub {
+  font-size: 12.5px;
+  color: var(--text-2);
+}
+
+/* ---------------------------------------------------------------- actions */
+.va-list {
+  display: flex;
+  flex-direction: column;
+}
+.va-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 40px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  color: var(--text-1);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+.va-sheet .va-item {
+  gap: 18px;
+  min-height: 52px;
+  padding: 6px 20px;
+  border-radius: 0;
+  font-size: 15px;
+}
+.va-item:hover {
+  background: color-mix(in srgb, var(--text-1) 7%, transparent);
+}
+.va-item:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.va-item > svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--text-2);
+}
+.va-sheet .va-item > svg {
+  width: 22px;
+  height: 22px;
+}
+.va-item.on > svg {
+  color: var(--accent);
+}
+.va-label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.va-note {
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--text-3);
+}
+.va-item[aria-disabled='true'] {
+  color: var(--text-3);
+  cursor: default;
+}
+.va-item[aria-disabled='true']:hover {
+  background: none;
+}
+.va-item[aria-disabled='true'] > svg {
+  color: var(--text-3);
+}
+
+/* A Rev you like, on its Unlike. */
+.va-item svg.va-liked {
+  color: var(--like-red);
+  fill: currentColor;
+}

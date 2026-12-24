@@ -1,0 +1,1043 @@
+/* A person's page (screen/person) and their portrait, which the Movies page's people row and the
+   title page's cast use too. Lazy: loaded with those. Sizes follow the page's own width
+   (container). First what all looks share, with the Hub 3.0 look as the base; then each look. */
+
+/* ---------------------------------------------------------------- portrait */
+
+.prs-portrait {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  overflow: hidden;
+  container: prs-portrait / inline-size;
+  background: linear-gradient(155deg, var(--surface-4), var(--surface-2) 70%);
+  color: var(--text-2);
+  user-select: none;
+}
+.prs-portrait.is-round {
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+.prs-portrait.is-tall {
+  aspect-ratio: 2 / 3;
+  border-radius: inherit;
+}
+.prs-portrait img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* Portraits have the face near the top. */
+  object-position: 50% 22%;
+  opacity: 0;
+  transition: opacity 0.25s var(--ease-out);
+}
+.prs-portrait.has-photo img {
+  opacity: 1;
+}
+/* A thin edge, so a picture with a background like the page's does not melt into it. */
+.prs-portrait::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--border);
+  pointer-events: none;
+}
+.prs-portrait-letters {
+  position: relative;
+  font-size: 34cqw;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.prs-portrait.is-tall .prs-portrait-letters {
+  font-size: 38cqw;
+  font-weight: 700;
+  color: color-mix(in srgb, var(--text-1) 78%, transparent);
+}
+/* Most pictures are there at once: the letters wait a moment instead of flashing. */
+.prs-portrait.is-waiting .prs-portrait-letters,
+.prs-portrait.is-waiting .prs-portrait-art {
+  animation: prs-in 0.25s 0.5s var(--ease-out) backwards;
+}
+.prs-portrait-art {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  animation: prs-in 0.4s var(--ease-out);
+}
+.prs-portrait-art::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--bg) 22%, transparent), color-mix(in srgb, var(--bg) 62%, transparent));
+}
+@keyframes prs-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---------------------------------------------------------------- page */
+
+.prs {
+  container: prs / inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  min-width: 0;
+  padding-bottom: 32px;
+}
+.prs-section {
+  min-width: 0;
+}
+/* The track keeps room below for the hover lift. */
+.prs-known {
+  margin-bottom: -8px;
+}
+.prs-heading {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  color: var(--text-1);
+}
+.prs-count {
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------------------------------------------------------------- head */
+
+.prs-head {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  grid-template-areas:
+    'photo info'
+    'about about';
+  gap: 16px;
+  align-items: start;
+  padding: 18px;
+  border-radius: 22px;
+  border: 1px solid var(--border);
+  background: var(--surface-1);
+  overflow: hidden;
+}
+.prs-back {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+}
+.prs-back > span {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: 50% 30%;
+  opacity: 0.88;
+  animation: prs-in 0.6s var(--ease-out);
+}
+/* The wash is strongest away from the text: whatever the poster, the text reads well. */
+.prs-back::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--surface-1) 70%, transparent), color-mix(in srgb, var(--surface-1) 88%, transparent) 55%);
+}
+.prs-photo {
+  grid-area: photo;
+  border-radius: 14px;
+  box-shadow: var(--shadow-2);
+}
+.prs-info {
+  grid-area: info;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+.prs-name {
+  margin: 0;
+  max-width: 100%;
+  --prs-name: 25px;
+  font-size: calc(var(--prs-name) * var(--prs-fit, 1));
+  font-weight: 750;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  color: var(--text-1);
+  overflow-wrap: break-word;
+}
+.prs-name.is-long {
+  --prs-fit: 0.78;
+}
+.prs-aka {
+  margin: 0;
+  font-size: 13px;
+  color: var(--prs-soft, var(--text-2));
+}
+.prs-info > [hidden] {
+  display: none;
+}
+.prs-roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-height: 24px;
+}
+.prs-role {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: var(--r-full);
+  border: 1px solid var(--border-strong);
+  background: color-mix(in srgb, var(--text-1) 8%, transparent);
+  color: var(--text-1);
+  font-size: 12px;
+  font-weight: 600;
+}
+.prs-role-wait {
+  border-radius: var(--r-full);
+}
+/* The dot between two facts stands before the second one; on a new line it falls in the part cut off. */
+.prs-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  min-height: 20px;
+  margin: 0 0 0 -18px;
+  clip-path: inset(0 0 0 18px);
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--prs-soft, var(--text-2));
+  font-variant-numeric: tabular-nums;
+}
+.prs-facts > * {
+  margin-left: 18px;
+}
+.prs-facts > span {
+  position: relative;
+}
+.prs-facts > span + span::before {
+  content: '·';
+  position: absolute;
+  left: -11px;
+}
+.prs-about {
+  grid-area: about;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.prs-bio {
+  max-width: 76ch;
+}
+.prs-bio-text {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: color-mix(in srgb, var(--text-1) 90%, transparent);
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.prs-bio-text.is-short {
+  display: -webkit-box;
+  -webkit-line-clamp: 5;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.prs-bio-line {
+  margin-bottom: 10.2px;
+}
+.prs-bio-line:last-child {
+  margin-bottom: 35px;
+}
+.prs-by {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 16px;
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--prs-soft, var(--text-2));
+}
+.prs-by a {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+}
+.prs-by a:hover {
+  color: var(--text-1);
+  text-decoration: underline;
+}
+.prs-read {
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--accent-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.prs-read:hover {
+  text-decoration: underline;
+}
+.prs-read:focus-visible,
+.prs-by a:focus-visible {
+  outline: none;
+  border-radius: 4px;
+  box-shadow: var(--focus);
+}
+.prs-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@container prs (max-width: 300px) {
+  .prs-head {
+    grid-template-columns: 88px minmax(0, 1fr);
+    gap: 14px;
+    padding: 14px;
+  }
+  .prs-name {
+    --prs-name: 22px;
+  }
+}
+@container prs (min-width: 560px) {
+  .prs-head {
+    grid-template-columns: 168px minmax(0, 1fr);
+    grid-template-areas:
+      'photo info'
+      'photo about';
+    grid-template-rows: auto 1fr;
+    gap: 14px 26px;
+    padding: 26px;
+  }
+  .prs-photo {
+    border-radius: 16px;
+  }
+  .prs-name {
+    --prs-name: 36px;
+  }
+  .prs-back::after {
+    background: linear-gradient(90deg, color-mix(in srgb, var(--surface-1) 82%, transparent) 45%, color-mix(in srgb, var(--surface-1) 50%, transparent));
+  }
+}
+@container prs (min-width: 900px) {
+  .prs-head {
+    grid-template-columns: 232px minmax(0, 1fr);
+    gap: 16px 36px;
+    padding: 32px;
+    border-radius: 26px;
+  }
+  .prs-photo {
+    border-radius: 18px;
+  }
+  .prs-info {
+    gap: 10px;
+    padding-top: 4px;
+  }
+  .prs-name {
+    --prs-name: 46px;
+    letter-spacing: -0.032em;
+  }
+  .prs-role {
+    height: 28px;
+    padding: 0 12px;
+    font-size: 13px;
+  }
+  .prs-roles {
+    min-height: 28px;
+  }
+  .prs-facts {
+    font-size: 15px;
+  }
+  .prs-bio-text {
+    font-size: 15px;
+  }
+}
+
+/* ---------------------------------------------------------------- titles */
+
+.prs-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  margin-bottom: 14px;
+}
+.prs-films > .prs-heading,
+.prs-known > .prs-heading,
+.prs-with > .prs-heading {
+  margin-bottom: 14px;
+}
+.prs-group + .prs-group {
+  margin-top: 26px;
+}
+.prs-role-heading {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0 0 10px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+.prs-grid .scr-card-art,
+.prs-known .scr-card-art {
+  background: var(--surface-2);
+}
+.prs-art {
+  width: 100%;
+}
+.prs-as {
+  overflow: hidden;
+  font-size: 12px;
+  color: var(--text-3);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.prs-coming {
+  margin: 18px 0 0;
+  font-size: 13px;
+  color: var(--text-3);
+}
+.prs-more {
+  display: flex;
+  width: min(320px, 100%);
+  margin: 22px auto 0;
+}
+.prs-late {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  margin-top: 18px;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  background: var(--surface-1);
+  color: var(--text-2);
+  font-size: 14px;
+}
+.prs-none {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 40px 16px;
+  border: 1px dashed var(--border-strong);
+  border-radius: 18px;
+  color: var(--text-2);
+  text-align: center;
+}
+.prs-none svg {
+  width: 30px;
+  height: 30px;
+  color: var(--text-3);
+}
+.prs-none p {
+  margin: 0;
+}
+
+/* The same height before and after the text is there. The line for a score (few have one) takes no room of its own. */
+.prs-grid .scr-card-meta {
+  min-height: 63px;
+}
+.prs .scr-card .scr-rating:is(.is-empty, .is-none) {
+  display: none;
+}
+
+/* Known for: larger posters. Sideways on phones; on wider pages as many of the best as fit in one row. */
+.prs-known-track .scr-card {
+  width: 150px;
+}
+.prs-known-track .scr-card-title {
+  font-size: 14.5px;
+}
+@media (max-width: 632px) {
+  /* To the edges of the screen, so nothing is cut off in the middle of the page. */
+  .prs-known-track,
+  .prs-with-track {
+    --prs-edge: calc((100vw - 100cqw) / 2);
+    margin-inline: calc(-1 * var(--prs-edge));
+    padding-inline: var(--prs-edge);
+    scroll-padding-inline: var(--prs-edge);
+  }
+}
+@container prs (min-width: 600px) {
+  .prs-known-track {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    margin-inline: 0;
+    padding-inline: 0;
+    overflow: visible;
+  }
+  .prs-known-track .scr-card {
+    width: auto;
+  }
+  .prs-known-track .scr-card:nth-child(n + 5) {
+    display: none;
+  }
+  .prs-grid {
+    grid-template-columns: repeat(auto-fill, minmax(138px, 1fr));
+  }
+}
+@container prs (min-width: 900px) {
+  .prs-known-track {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .prs-known-track .scr-card:nth-child(5) {
+    display: flex;
+  }
+}
+@container prs (min-width: 1180px) {
+  .prs-known-track {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 20px;
+  }
+  .prs-known-track .scr-card:nth-child(6) {
+    display: flex;
+  }
+  .prs-grid {
+    grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+  }
+}
+
+/* One or two titles: each with what there is to say about it. */
+.prs-features {
+  display: grid;
+  gap: 16px;
+}
+@container prs (min-width: 1100px) {
+  .prs-features:has(> :nth-child(2)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.prs-feature {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: 16px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--surface-1);
+}
+.prs-feature-art {
+  display: block;
+  align-self: start;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px var(--border);
+}
+.prs-feature-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+.prs-feature-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+}
+.prs-feature-title a {
+  color: var(--text-1);
+  text-decoration: none;
+}
+.prs-feature-title a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+.prs-feature-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 10px;
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-2);
+}
+.prs-feature-part {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-1);
+}
+.prs-feature-about {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text-2);
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+}
+.prs-feature-play {
+  margin-top: auto;
+  text-decoration: none;
+}
+@container prs (min-width: 560px) {
+  .prs-feature {
+    grid-template-columns: 168px minmax(0, 1fr);
+    gap: 24px;
+    padding: 18px;
+  }
+  .prs-feature-title {
+    font-size: 24px;
+  }
+  .prs-feature-meta {
+    font-size: 14px;
+  }
+  .prs-feature-about {
+    max-width: 70ch;
+  }
+}
+
+/* ---------------------------------------------------------------- often works with */
+
+.prs-with-track {
+  gap: 4px;
+}
+.prs-mate {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  width: 112px;
+  padding: 8px 6px;
+  border-radius: 14px;
+  color: inherit;
+  text-align: center;
+  text-decoration: none;
+  scroll-snap-align: start;
+}
+.prs-mate .prs-portrait {
+  width: 84px;
+  margin-bottom: 6px;
+}
+.prs-mate-name {
+  display: -webkit-box;
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--text-1);
+  overflow-wrap: break-word;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.prs-mate-sub {
+  font-size: 12px;
+  color: var(--text-2);
+}
+.prs-mate:hover .prs-portrait::after,
+.scr-people-card:hover .prs-portrait::after {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.prs-mate:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+}
+@container prs (min-width: 900px) {
+  .prs-with-track {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 8px;
+    margin-inline: 0;
+    padding-inline: 0;
+    overflow: visible;
+  }
+  .prs-mate {
+    width: auto;
+  }
+  .prs-mate .prs-portrait {
+    width: min(104px, 100%);
+  }
+}
+
+/* ---------------------------------------------------------------- nobody by that name */
+
+.prs-nobody {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 56px 16px;
+  text-align: center;
+}
+.prs-nobody > svg {
+  width: 44px;
+  height: 44px;
+  color: var(--text-3);
+}
+.prs-nobody h1 {
+  margin: 6px 0 0;
+  max-width: 100%;
+  font-size: 24px;
+  overflow-wrap: anywhere;
+}
+.prs-nobody p {
+  max-width: 46ch;
+  margin: 0;
+  color: var(--text-2);
+  line-height: 1.5;
+}
+.prs-nobody-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+/* ---------------------------------------------------------------- fingers */
+
+@media (pointer: coarse) {
+  :root .prs.prs .btn,
+  :root .prs.prs .segmented button {
+    min-height: 44px;
+  }
+  :root .prs.prs .segmented button {
+    min-width: 44px;
+  }
+  .prs-read {
+    padding: 13px 0;
+    margin: -8px 0;
+  }
+  .prs-by a {
+    display: inline-block;
+    padding: 13px 0;
+    margin: -13px 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .prs-back > span,
+  .prs-portrait-art,
+  .prs-portrait.is-waiting .prs-portrait-letters,
+  .prs-portrait.is-waiting .prs-portrait-art {
+    animation: none;
+  }
+}
+
+/* ================================================================ Hub 3.0: glass over the wash */
+
+:root[data-ui-theme='hub30'] .prs {
+  --prs-soft: color-mix(in srgb, var(--text-1) 72%, transparent);
+}
+:root[data-ui-theme='hub30'] .prs-head {
+  border-color: var(--border);
+  box-shadow: var(--shadow-1);
+}
+
+/* ================================================================ Classic (Material): a paper card, the wash as its cover */
+
+:root[data-ui-theme='hub20'] .prs-head {
+  border: 0;
+  border-radius: 8px;
+  box-shadow: var(--shadow-2);
+  padding-top: 64px;
+}
+:root[data-ui-theme='hub20'] .prs-back {
+  bottom: auto;
+  height: 116px;
+  background: linear-gradient(120deg, color-mix(in srgb, var(--accent) 34%, var(--surface-2)), var(--surface-3));
+}
+/* The accent shows through, so a grey poster still makes a band with some colour. */
+:root[data-ui-theme='hub20'] .prs-back > span {
+  opacity: 0.8;
+}
+:root[data-ui-theme='hub20'] .prs-back::after {
+  background: linear-gradient(180deg, transparent 40%, color-mix(in srgb, var(--surface-1) 34%, transparent));
+}
+:root[data-ui-theme='hub20'] .prs-photo {
+  border-radius: 8px;
+  box-shadow:
+    0 0 0 4px var(--surface-1),
+    var(--shadow-2);
+}
+:root[data-ui-theme='hub20'] .prs-info {
+  padding-top: 60px;
+}
+:root[data-ui-theme='hub20'] .prs-name {
+  font-weight: 500;
+  letter-spacing: 0;
+}
+:root[data-ui-theme='hub20'] .prs-role {
+  border-color: var(--border-strong);
+  border-radius: 16px;
+  background: none;
+  font-weight: 400;
+}
+:root[data-ui-theme='hub20'] .prs-heading {
+  font-weight: 500;
+  letter-spacing: 0.0025em;
+}
+:root[data-ui-theme='hub20'] .prs-feature {
+  border: 0;
+  border-radius: 8px;
+  box-shadow: var(--shadow-1);
+}
+:root[data-ui-theme='hub20'] .prs-feature-art,
+:root[data-ui-theme='hub20'] .prs-none {
+  border-radius: 6px;
+}
+@container prs (min-width: 560px) {
+  :root[data-ui-theme='hub20'] .prs-head {
+    padding-top: 96px;
+  }
+  :root[data-ui-theme='hub20'] .prs-back {
+    height: 168px;
+  }
+  :root[data-ui-theme='hub20'] .prs-info {
+    padding-top: 82px;
+  }
+}
+
+/* ================================================================ Lite: flat, a round picture, rows on phones */
+
+:root[data-ui-theme='lite'] .prs {
+  gap: 24px;
+}
+:root[data-ui-theme='lite'] .prs-head {
+  padding: 4px 0 20px;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  background: none;
+  align-items: center;
+}
+:root[data-ui-theme='lite'] .prs-head:has(.is-long) {
+  align-items: start;
+}
+:root[data-ui-theme='lite'] .prs-back {
+  display: none;
+}
+:root[data-ui-theme='lite'] .prs-photo {
+  border-radius: 50%;
+  box-shadow: none;
+}
+:root[data-ui-theme='lite'] .prs-portrait.is-tall {
+  aspect-ratio: 1;
+}
+:root[data-ui-theme='lite'] .prs-portrait {
+  background: var(--surface-3);
+}
+:root[data-ui-theme='lite'] .prs-name {
+  --prs-name: 22px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+:root[data-ui-theme='lite'] .prs-roles {
+  gap: 0;
+  min-height: 20px;
+  margin-left: -18px;
+  clip-path: inset(0 0 0 18px);
+}
+:root[data-ui-theme='lite'] .prs-roles > * {
+  margin-left: 18px;
+}
+:root[data-ui-theme='lite'] .prs-role {
+  position: relative;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent-text);
+  font-size: 14px;
+  font-weight: 500;
+}
+:root[data-ui-theme='lite'] .prs-role + .prs-role::before {
+  content: '·';
+  position: absolute;
+  left: -11px;
+  color: var(--text-3);
+}
+:root[data-ui-theme='lite'] .prs-heading {
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+:root[data-ui-theme='lite'] .prs-role-heading {
+  font-weight: 500;
+}
+:root[data-ui-theme='lite'] .prs-feature {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+:root[data-ui-theme='lite'] .prs-feature-art {
+  border-radius: 4px;
+}
+:root[data-ui-theme='lite'] .prs-feature-title {
+  font-weight: 500;
+  letter-spacing: 0;
+}
+:root[data-ui-theme='lite'] .prs-none,
+:root[data-ui-theme='lite'] .prs-late,
+:root[data-ui-theme='lite'] .prs-mate {
+  border-radius: 4px;
+}
+@container prs (max-width: 559px) {
+  :root[data-ui-theme='lite'] .prs-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  :root[data-ui-theme='lite'] .prs-grid .scr-card {
+    display: grid;
+    grid-template-columns: 76px minmax(0, 1fr);
+    gap: 14px;
+    align-items: center;
+  }
+  :root[data-ui-theme='lite'] .prs-grid .scr-card-meta {
+    min-height: 0;
+    gap: 4px;
+    padding: 0;
+  }
+  :root[data-ui-theme='lite'] .prs-grid .scr-card-title {
+    display: -webkit-box;
+    font-size: 15px;
+    font-weight: 500;
+    white-space: normal;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+  :root[data-ui-theme='lite'] .prs-grid :is(.scr-card-sub, .prs-as) {
+    font-size: 13px;
+  }
+  :root[data-ui-theme='lite'] .prs-grid .scr-card-quality {
+    top: 4px;
+    left: 4px;
+    height: 17px;
+    padding: 0 4px;
+    font-size: 10px;
+  }
+}
+@container prs (min-width: 560px) {
+  :root[data-ui-theme='lite'] .prs-head {
+    grid-template-columns: 140px minmax(0, 1fr);
+    align-items: start;
+    gap: 12px 24px;
+    padding-bottom: 24px;
+  }
+  :root[data-ui-theme='lite'] .prs-name {
+    --prs-name: 28px;
+  }
+}
+@container prs (min-width: 900px) {
+  :root[data-ui-theme='lite'] .prs-head {
+    grid-template-columns: 176px minmax(0, 1fr);
+    gap: 12px 32px;
+  }
+  :root[data-ui-theme='lite'] .prs-name {
+    --prs-name: 32px;
+  }
+}
+
+/* ================================================================ Black: hairlines only */
+
+:root[data-ui-theme='black'] .prs {
+  gap: 26px;
+}
+:root[data-ui-theme='black'] .prs-head {
+  padding: 2px 0 22px;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  background: none;
+}
+:root[data-ui-theme='black'] .prs-back {
+  display: none;
+}
+:root[data-ui-theme='black'] .prs-photo {
+  box-shadow: 0 0 0 1px var(--border-strong);
+}
+:root[data-ui-theme='black'] .prs-portrait {
+  background: var(--surface-2);
+}
+:root[data-ui-theme='black'] .prs-name {
+  font-weight: 800;
+}
+:root[data-ui-theme='black'] .prs-role {
+  border-color: var(--border-strong);
+  background: none;
+}
+:root[data-ui-theme='black'] .prs-feature {
+  background: none;
+}
+:root[data-ui-theme='black'] .prs-known {
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--border);
+}
+
+/* ================================================================ White: paper and ink */
+
+:root[data-ui-theme='white'] .prs {
+  gap: 30px;
+}
+:root[data-ui-theme='white'] .prs-head {
+  padding: 2px 0 26px;
+  border: 0;
+  border-bottom: 1px solid var(--text-1);
+  border-radius: 0;
+  background: none;
+}
+:root[data-ui-theme='white'] .prs-back {
+  display: none;
+}
+:root[data-ui-theme='white'] .prs-photo {
+  border-radius: var(--r);
+  box-shadow: none;
+}
+:root[data-ui-theme='white'] .prs-portrait {
+  background: var(--surface-2);
+}
+:root[data-ui-theme='white'] .prs-name {
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+:root[data-ui-theme='white'] .prs-roles {
+  gap: 0 14px;
+}
+:root[data-ui-theme='white'] .prs-role {
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 13px;
+}
+:root[data-ui-theme='white'] .prs-feature {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+}
+:root[data-ui-theme='white'] .prs-feature-art {
+  border-radius: var(--r);
+}

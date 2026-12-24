@@ -1,0 +1,152 @@
+/* Subtitles in the player: the CC button and the lines over the video. Loaded with QPlayer; the
+   menu's own styles (popover, sheet) load with the menu (subtitles-menu.css). */
+
+/* ================================================================ the button */
+/* Rendered twice (QPlayer.tsx); one shows. In the controls row on wide mouse players; at the top
+   right on touch screens and on players up to 540 px wide, where the row has no room (the watch
+   page's player at 1280 px, about 560 px wide, still has). The touch rule goes by "(hover: none), (pointer: coarse)" as in player-touch.css: Samsung's WebView
+   reports hover on a touch screen. */
+.qp-cc-row {
+  position: relative;
+  display: flex;
+}
+.qp-cc-top {
+  display: none;
+  margin-left: auto;
+  flex-shrink: 0;
+  /* Above the up-next card, which fills most of a narrow player at the end of a video. */
+  position: relative;
+  z-index: 3;
+}
+.qp-cc-btn.on::after {
+  content: '';
+  position: absolute;
+  left: 28%;
+  right: 28%;
+  bottom: 5px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--yt);
+}
+@media (hover: none), (pointer: coarse) {
+  .qp-cc-row {
+    display: none;
+  }
+  .qp-cc-top,
+  .qp-top.qp-has-cc {
+    display: flex;
+  }
+  /* Outside full screen the strip carries only the button. */
+  .qplayer:not(.full) .qp-top.qp-has-cc .qp-top-text {
+    display: none;
+  }
+}
+@container qp (max-width: 540px) {
+  .qp-cc-row {
+    display: none;
+  }
+  .qp-cc-top,
+  .qp-top.qp-has-cc {
+    display: flex;
+  }
+  .qplayer:not(.full) .qp-top.qp-has-cc .qp-top-text {
+    display: none;
+  }
+}
+/* A phone held sideways on the watch page keeps its title strip (player-touch.css). */
+@media (orientation: landscape) and (max-height: 500px) and (pointer: coarse),
+  (orientation: landscape) and (max-height: 500px) and (hover: none) {
+  :root[data-watch='side'] .watch-player .qp-top.qp-has-cc .qp-top-text {
+    display: flex;
+  }
+}
+
+/* ================================================================ the lines */
+/* Over the controls' dark fade, which dimmed the lowest line, and under the resume chip, the
+   up-next card, the flash, an open menu and the seek preview. Taps go through to the video. */
+.qplayer :is(.qp-resume, .qp-upnext, .qp-flash) {
+  z-index: 2;
+}
+/* Its own rule: a WebView without :has drops only this one. */
+.qp-controls:has(.qp-menu, .qp-subs-menu, .qp-preview) {
+  z-index: 2;
+}
+.qp-subs {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  bottom: max(4%, 12px);
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 92%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.12em;
+  text-align: center;
+  color: #fff;
+  font-size: calc(var(--qp-subs-scale, 1) * clamp(14px, 1.9vw + 7px, 42px));
+  font-size: calc(var(--qp-subs-scale, 1) * clamp(14px, 1.9cqw + 7px, 42px));
+  font-weight: 500;
+  line-height: 1.3;
+  pointer-events: none;
+  transition: bottom 220ms var(--ease);
+}
+.qp-subs:empty,
+.qp-subs-hidden {
+  display: none;
+}
+.qplayer.full .qp-subs {
+  bottom: calc(max(4%, 12px) + env(safe-area-inset-bottom));
+}
+/* Above the controls while they show (QPlayer.tsx measures them into --qp-ctl-h). */
+.qplayer:not(.idle) .qp-subs {
+  bottom: calc(var(--qp-ctl-h, 80px) + 8px);
+}
+.qplayer .qp-subs.qp-subs-at-top {
+  top: max(4%, 12px);
+  bottom: auto;
+}
+/* Below the full-screen title while it shows. */
+.qplayer.full:not(.idle) .qp-subs.qp-subs-at-top {
+  top: calc(max(6px, env(safe-area-inset-top)) + 52px);
+}
+.qp-subs-cue {
+  display: block;
+  max-width: 100%;
+}
+.qp-subs-left {
+  align-self: flex-start;
+  text-align: left;
+}
+.qp-subs-right {
+  align-self: flex-end;
+  text-align: right;
+}
+.qp-subs-text {
+  padding: 0.1em 0.4em;
+  border-radius: 0.15em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  overflow-wrap: anywhere;
+}
+.qp-subs-line {
+  unicode-bidi: plaintext;
+}
+.qp-subs-bg-box .qp-subs-text {
+  background: rgba(8, 8, 14, 0.78);
+}
+.qp-subs-bg-solid .qp-subs-text {
+  background: #000;
+}
+.qp-subs-bg-outline .qp-subs-text {
+  text-shadow:
+    -1px -1px 0 #000,
+    1px -1px 0 #000,
+    -1px 1px 0 #000,
+    1px 1px 0 #000,
+    0 0 4px #000;
+}
+.qp-subs-yellow {
+  color: #ffe14d;
+}

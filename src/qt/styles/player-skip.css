@@ -1,0 +1,128 @@
+/* Back and forward buttons on the picture (QPlayer.tsx), left and right of the middle. Small and
+   faint, and only with the middle play button: used with a finger, they come and go with it. A
+   mouse has neither (it clicks the video; j and l skip). They keep
+   clear of the middle button and of the round area around it whose taps are its own (--reach,
+   player-taps.css), and look the same in every look: white on see-through black, like that button.
+   --skip: the button. --skip-off: from the player's middle to the button's middle. --skip-low: room
+   kept under them, as under the middle button, which lifts them by half of it. Set on the flash
+   too, which moves aside. */
+.qplayer:not(.by-touch) .qp-skip {
+  display: none;
+}
+.qplayer > :is(.qp-skip, .qp-flash) {
+  --skip: 42px;
+  --skip-off: 112px;
+  --skip-low: 0px;
+}
+@container qp (max-width: 480px) {
+  .qplayer:not(.full) > :is(.qp-skip, .qp-flash) {
+    --skip: 36px;
+    --skip-off: 86px;
+  }
+  .qplayer.by-touch:not(.full) > :is(.qp-skip, .qp-flash) {
+    --skip-low: 32px;
+  }
+}
+@container qp (max-width: 340px) {
+  .qplayer:not(.full) > :is(.qp-skip, .qp-flash) {
+    --skip: 32px;
+    --skip-off: 80px;
+  }
+  .qplayer.by-touch:not(.full) > :is(.qp-skip, .qp-flash) {
+    --skip-low: 48px;
+  }
+}
+.qplayer.full > :is(.qp-skip, .qp-flash),
+:root[data-watch='side'] .qplayer.by-touch > :is(.qp-skip, .qp-flash) {
+  --skip: 50px;
+  --skip-off: 141px;
+}
+
+.qplayer .qp-skip {
+  position: absolute;
+  top: 0;
+  bottom: var(--skip-low);
+  /* Never past the player's edge, however narrow it is. */
+  --skip-x: min(var(--skip-off), 50% - var(--skip) / 2 - 8px);
+  left: calc(50% - var(--skip-x) - var(--skip) / 2);
+  margin: auto 0;
+  display: grid;
+  place-items: center;
+  width: var(--skip);
+  height: var(--skip);
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-full);
+  background: rgba(0, 0, 0, 0.3);
+  color: rgba(255, 255, 255, 0.9);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  /* Hidden, a press goes to the video under it. In step with the middle button (player-taps.css). */
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 220ms var(--ease),
+    background var(--t-fast),
+    visibility 0s linear 220ms;
+}
+.qplayer .qp-skip.ahead {
+  left: calc(50% + var(--skip-x) - var(--skip) / 2);
+}
+.qplayer .qp-skip.show {
+  opacity: 0.85;
+  visibility: visible;
+  pointer-events: auto;
+  transition:
+    opacity 80ms linear,
+    background var(--t-fast);
+}
+.qplayer .qp-skip:active {
+  background: color-mix(in srgb, var(--accent) 70%, rgba(0, 0, 0, 0.7));
+}
+/* Keyboard focus shows the button while the controls are up; when they fade it fades with them,
+   as it can't be clicked then. */
+.qplayer .qp-skip:focus-visible {
+  box-shadow: var(--focus);
+}
+.qplayer:not(.idle) .qp-skip:focus-visible {
+  opacity: 1;
+}
+/* The number sits inside the round arrow. */
+.qplayer .qp-skip > * {
+  grid-area: 1 / 1;
+}
+.qplayer .qp-skip svg {
+  width: 58%;
+  height: 58%;
+  stroke-width: 1.5;
+}
+.qplayer .qp-skip span {
+  font-size: calc(var(--skip) * 0.2);
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+/* Not in a player too small for three buttons side by side, nor with a card in the middle. */
+@container qp (max-width: 280px) {
+  .qplayer .qp-skip {
+    display: none;
+  }
+}
+.qplayer:has(> .qp-upnext) .qp-skip {
+  display: none;
+}
+
+/* A seek's flash, with a finger, shows outside the button on its side, not over it. */
+.qplayer.by-touch:has(> .qp-skip.show) .qp-flash.back {
+  left: max(
+    34px,
+    min(18%, calc(50% - var(--skip-off) - var(--skip) / 2 - 42px))
+  );
+}
+.qplayer.by-touch:has(> .qp-skip.show) .qp-flash.ahead {
+  left: min(
+    calc(100% - 34px),
+    max(82%, calc(50% + var(--skip-off) + var(--skip) / 2 + 42px))
+  );
+}

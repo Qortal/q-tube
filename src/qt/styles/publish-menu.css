@@ -1,0 +1,206 @@
+/* The Publish button's menu (PublishMenu.tsx): four tiles, each kind with its own colour.
+   Loaded with the component, before the app's other styles: the rules name :root[data-ui-theme]
+   where a look styles menus of its own. */
+
+/* The floating box only holds the shade and the panel; the panel is what shows. No transform here:
+   it would tie the shade to the box instead of the screen. */
+:root[data-ui-theme] .menu.publish-menu {
+  min-width: 0;
+  width: min(344px, calc(100vw - 16px));
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  animation: none;
+}
+.publish-shade {
+  display: none;
+}
+.publish-panel {
+  position: relative;
+  padding: 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-lg);
+  background: var(--surface-1);
+  box-shadow: var(--shadow-3);
+  transform-origin: calc(100% - 48px) 0;
+  animation: publish-panel-in var(--t) var(--ease-out);
+}
+@keyframes publish-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.97);
+  }
+}
+.publish-title {
+  padding: 2px 4px 12px;
+  color: var(--text-1);
+  font-size: 14.5px;
+  font-weight: 650;
+  line-height: 1.3;
+}
+.publish-tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.publish-tile {
+  --kind: var(--accent);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  padding: 16px 8px 14px;
+  border: 1px solid transparent;
+  border-radius: var(--r);
+  background: var(--surface-2);
+  color: var(--text-1);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background var(--t-fast),
+    border-color var(--t-fast),
+    transform var(--t-fast) var(--ease-out);
+  animation: publish-tile-in 260ms var(--ease-out) backwards;
+}
+.publish-tile[data-kind='rev'] {
+  --kind: var(--kind-rev);
+  animation-delay: 25ms;
+}
+.publish-tile[data-kind='movie'] {
+  --kind: var(--kind-movie);
+  animation-delay: 50ms;
+}
+.publish-tile[data-kind='series'] {
+  --kind: var(--kind-series);
+  animation-delay: 75ms;
+}
+@keyframes publish-tile-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+  }
+}
+.publish-icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin-bottom: 10px;
+  border-radius: var(--r-full);
+  background: var(--kind);
+  color: #fff;
+  transition: transform var(--t) var(--ease-out);
+}
+.publish-tile[data-kind='video'] .publish-icon {
+  color: var(--text-on-accent);
+}
+.publish-icon svg {
+  width: 25px;
+  height: 25px;
+  /* Two tones: the shape lightly filled inside its outline. */
+  fill: color-mix(in srgb, currentColor 24%, transparent);
+  stroke-width: 1.9;
+}
+.publish-label {
+  font-size: 14.5px;
+  font-weight: 650;
+  line-height: 1.25;
+}
+.publish-hint {
+  margin-top: 2px;
+  color: var(--text-2);
+  font-size: 12px;
+  line-height: 1.3;
+}
+@media (hover: hover) {
+  .publish-tile:hover {
+    border-color: color-mix(in srgb, var(--kind) 55%, transparent);
+    background: color-mix(in srgb, var(--kind) 12%, var(--surface-2));
+  }
+  .publish-tile:hover .publish-icon {
+    transform: scale(1.08);
+  }
+}
+.publish-tile:active {
+  background: color-mix(in srgb, var(--kind) 18%, var(--surface-2));
+  transform: scale(0.97);
+}
+.publish-tile:focus-visible {
+  outline: none;
+  border-color: var(--kind);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--kind) 35%, transparent);
+}
+
+/* Lite: its own menu surface, flatter corners. */
+:root[data-ui-theme='lite'] .publish-panel {
+  border: 0;
+  border-radius: 10px;
+  background: var(--lite-menu);
+}
+:root[data-ui-theme='lite'] .publish-tile {
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--text-1) 6%, transparent);
+}
+
+/* Phones: above the bottom bar, the page dimmed behind it. */
+@media (max-width: 760px) {
+  :root[data-ui-theme] .menu.publish-menu {
+    width: min(420px, calc(100vw - 16px));
+  }
+  .publish-shade {
+    position: fixed;
+    inset: 0;
+    display: block;
+    background: rgba(0, 0, 0, 0.5);
+    animation: fade-in var(--t);
+  }
+  .publish-panel {
+    transform-origin: 50% 100%;
+    animation-name: publish-sheet-in;
+    animation-duration: 240ms;
+  }
+  .publish-title {
+    padding-bottom: 14px;
+    font-size: 16px;
+    text-align: center;
+  }
+  .publish-tile {
+    padding: 18px 8px 16px;
+  }
+  .publish-icon {
+    width: 58px;
+    height: 58px;
+  }
+  .publish-icon svg {
+    width: 28px;
+    height: 28px;
+  }
+  .publish-label {
+    font-size: 15.5px;
+  }
+  .publish-hint {
+    font-size: 12.5px;
+  }
+}
+@keyframes publish-sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.96);
+  }
+}
+/* A phone on its side: four in a row, so the panel fits the height. */
+@media (max-height: 480px) {
+  :root[data-ui-theme] .menu.publish-menu {
+    width: min(560px, calc(100vw - 16px));
+  }
+  .publish-tiles {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .publish-tile {
+    padding: 12px 6px;
+  }
+}

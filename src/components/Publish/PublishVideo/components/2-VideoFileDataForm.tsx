@@ -2,6 +2,7 @@ import { Box } from '@mui/material';
 import React, { useEffect, useState, useRef } from 'react';
 import { FrameExtractor } from '../../../common/FrameExtractor/FrameExtractor.tsx';
 import { usePublishVideo } from '../PublishVideoContext.tsx';
+import { categoryRowSx } from './editorLayout.ts';
 import {
   VideoCategorySelection,
   VideoCoverImage,
@@ -201,13 +202,7 @@ export const VideoFileDataForm: React.FC = () => {
     <>
       {files?.length > 0 && (
         <>
-          <Box
-            sx={{
-              display: 'flex',
-              gap: '20px',
-              alignItems: 'center',
-            }}
-          >
+          <Box sx={categoryRowSx}>
             <VideoCategorySelection />
           </Box>
           

@@ -1,0 +1,315 @@
+/* Adding and managing subtitles (components/subtitles/SubsEdit.tsx, SubsManager.tsx): loaded with
+   the publish windows and the manager. Theme tokens only, so it follows every look. */
+.subs-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+}
+.subs-edit.over {
+  border-color: var(--accent);
+  background: var(--surface-2);
+}
+.subs-edit-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.subs-edit-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.subs-edit-title svg,
+.subs-tray p svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.subs-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.subs-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  min-height: 34px;
+  padding: 4px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--text-1);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.subs-chip svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.subs-chip.on {
+  border-color: var(--accent);
+}
+.subs-chip.bad {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+.subs-chip:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.subs-chip-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.subs-chip-pill {
+  padding: 0 6px;
+  border-radius: 6px;
+  background: var(--surface-3);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 18px;
+}
+.subs-chip-guess {
+  color: var(--text-3);
+  font-size: 11px;
+  white-space: nowrap;
+}
+.subs-chip-arrow {
+  opacity: 0.7;
+  transition: transform var(--t);
+}
+.subs-chip.on .subs-chip-arrow {
+  transform: rotate(180deg);
+}
+.subs-details {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 4px;
+}
+.subs-details .pub-note .btn {
+  flex: none;
+}
+.subs-kinds {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+.subs-kinds legend {
+  margin-bottom: 6px;
+  padding: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+.subs-kind {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  font-size: 13px;
+  cursor: pointer;
+}
+.subs-kind.on {
+  border-color: var(--accent);
+  background: var(--surface-2);
+}
+.subs-kind input {
+  flex: none;
+  accent-color: var(--accent);
+}
+.subs-kind svg {
+  flex: none;
+}
+.subs-kind b,
+.subs-kind small,
+.subs-ads small {
+  display: block;
+}
+.subs-kind b {
+  font-weight: 600;
+}
+.subs-kind small,
+.subs-ads small {
+  color: var(--text-2);
+  font-size: 12px;
+}
+.subs-two {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+}
+.subs-ads {
+  display: flex;
+  gap: 8px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.subs-ads input {
+  margin-top: 3px;
+  accent-color: var(--accent);
+}
+.subs-sample {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: var(--r-lg);
+  background: #000;
+  color: #fff;
+  font-size: 13px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.subs-facts {
+  overflow-wrap: anywhere;
+}
+.subs-remove {
+  align-self: flex-start;
+}
+.subs-tray {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 14px;
+  padding: 12px;
+  border: 1px solid var(--warning, var(--accent));
+  border-radius: var(--r-lg);
+}
+.subs-tray p {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+.subs-tray ul,
+.subs-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.subs-tray li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.subs-tray li > .truncate {
+  flex: 1 1 180px;
+  min-width: 0;
+  font-size: 13px;
+}
+.subs-tray li > .select {
+  flex: 1 1 180px;
+  width: auto;
+  min-width: 0;
+}
+
+/* ================================================================ "Subtitles for …" */
+.subs-manager {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.subs-tabs {
+  display: flex;
+  gap: 6px;
+}
+.subs-tabs button {
+  min-height: 36px;
+  padding: 6px 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-2);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.subs-tabs button[aria-selected='true'] {
+  border-color: var(--accent);
+  background: var(--surface-2);
+  color: var(--text-1);
+}
+.subs-as {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+.subs-item {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+}
+.subs-item-row,
+.subs-item-tools,
+.subs-shift {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.subs-item-name {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+.subs-shift output {
+  min-width: 68px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+@media (hover: none), (pointer: coarse) {
+  .subs-chip,
+  .subs-tabs button,
+  .subs-edit .btn,
+  .subs-item .btn,
+  .subs-tray .icon-btn {
+    min-height: 44px;
+  }
+}
+.pt-ep-subs {
+  gap: 3px;
+  width: auto;
+  min-width: 32px;
+}
+.pt-ep-subs.on {
+  color: var(--accent);
+}
+.pt-ep-subs.bad {
+  color: var(--danger);
+}
+.pt-ep-subs span {
+  font-size: 12px;
+  font-weight: 600;
+}

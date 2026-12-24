@@ -1,0 +1,973 @@
+/* The Rev viewer (components/rev/RevViewer.tsx), laid out as Torq's. On computers the Rev stands in
+   the middle, its buttons beside its foot and the viewer's own at the window's edges; on phones it
+   fills the screen, with its buttons over it. What lies over the video is white in every look; the
+   sheet and the list beside a button take the look's colours. RevViewer.tsx moves the slides and the
+   column itself (transforms only). */
+
+.rev-viewer {
+  --rv-gap: 14px;
+  --rv-col-w: min(
+    calc((100vh - 2 * var(--rv-gap)) * 9 / 16),
+    calc(100vw - 320px)
+  );
+  --rv-safe-top: calc(env(safe-area-inset-top, 0px) + var(--host-top, 0px));
+  --rv-safe-foot: env(safe-area-inset-bottom, 0px);
+  /* The hearts' red (tokens.css): on pictures in either theme. */
+  --rv-like: var(--like-red-dark);
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  overflow: hidden;
+  color: #fff;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+/* They only hold the keys; what is pressed in them shows the focus. */
+:is(.rev-viewer, .rv-sheet-list, .rv-grid):focus-visible {
+  box-shadow: none;
+}
+/* A browser that does not make the page shorter for a phone's keyboard: what is above it. */
+:root.kb-open .rev-viewer {
+  top: var(--vvt, 0px);
+  bottom: auto;
+  height: var(--vvh, 100%);
+}
+/* The page under the open Revs is not drawn: a finger moving them would lay out its layers again on
+   each frame. Its place and scroll stay as they were. */
+:root.revs-cover .shell {
+  visibility: hidden;
+}
+/* A window opened over the Revs (saving the likes given while watching) shows above them. */
+.rev-viewer ~ .modal-backdrop {
+  z-index: 121;
+}
+/* Messages while the Revs are open: at the top, clear of the buttons beside the Rev. */
+:root.revs-open[data-ui-theme] .toasts {
+  top: calc(64px + env(safe-area-inset-top, 0px) + var(--host-top, 0px));
+  right: auto;
+  bottom: auto;
+  left: 50%;
+  width: min(380px, calc(100vw - 24px));
+  transform: translateX(-50%);
+}
+@media (min-width: 761px) {
+  :root.revs-open[data-ui-theme] .toasts {
+    top: 16px;
+  }
+}
+
+/* ================================================================ around the Rev */
+.rv-scrim {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #000;
+}
+.rv-backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(48px) brightness(0.45);
+  transform: scale(1.2);
+}
+.rv-backdrop-in {
+  animation: rv-fade-in 0.45s ease-out;
+}
+@keyframes rv-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+.rv-col {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #000;
+  touch-action: none;
+  will-change: transform;
+}
+.rev-viewer[data-layout='beside'] .rv-col {
+  inset: var(--rv-gap) auto var(--rv-gap) calc(50% - var(--rv-col-w) / 2);
+  width: var(--rv-col-w);
+  border-radius: var(--rev-frame-r);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+}
+.rv-stack {
+  position: absolute;
+  inset: 0;
+  perspective: 1400px;
+}
+
+/* ================================================================ the slides
+   The one on screen over the ones that wait, which stay drawn under it: their first picture is
+   there before their turn. */
+.rv-slide {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  will-change: transform;
+}
+.rv-slide[data-under] {
+  z-index: 2;
+}
+.rv-slide[data-role='on'] {
+  z-index: 3;
+}
+/* The one just left shows under the next one only as a picture. */
+.rv-slide[data-under] > :not(.rv-stage) {
+  visibility: hidden;
+}
+/* Two sides turn: nobody else is seen in the gap behind them. */
+.rev-viewer[data-turning] .rv-slide:not([data-face], [data-role='on']),
+.rev-viewer[data-sheet] .rv-slide:not([data-role='on']) {
+  opacity: 0;
+}
+.rv-stage {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* The Rev steps back a little as its replies rise. */
+.rev-viewer[data-sheet] .rv-slide[data-role='on'] > .rv-stage {
+  transform: translateY(-4%) scale(0.94);
+}
+.rv-shade {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+}
+/* The node is still fetching it: said only after a moment, never on the way from one to the next. */
+.rv-note {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  padding: 24px;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+  pointer-events: none;
+  animation: rv-fade-in 0.3s 0.5s both;
+}
+.rv-note-failed {
+  background: rgba(0, 0, 0, 0.45);
+  font-size: 15px;
+  animation: none;
+}
+:is(.rv-note, .rv-nothing) .spinner {
+  border-color: rgba(255, 255, 255, 0.25);
+  border-top-color: #fff;
+}
+
+/* ================================================================ whose it is */
+.rv-head {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 3;
+  padding: 10px 12px 40px;
+  pointer-events: none;
+  transition: opacity 0.22s ease;
+}
+.rv-head::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(rgba(0, 0, 0, 0.5), transparent);
+  transition: opacity 0.25s ease;
+}
+.rev-viewer[data-layout='over'] .rv-head {
+  padding: calc(8px + var(--rv-safe-top)) 8px 36px;
+}
+.rv-lines {
+  display: flex;
+  gap: 3px;
+  transition: opacity 0.25s ease;
+}
+.rv-lines > i {
+  flex: 1;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.3);
+}
+.rv-lines > i > b {
+  display: block;
+  height: 100%;
+  background: #fff;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+/* Its video is late: the line breathes, after a moment. */
+.rv-lines > i[data-late] {
+  animation: rv-late 1s 0.6s ease-in-out infinite alternate;
+}
+@keyframes rv-late {
+  to {
+    background: rgba(255, 255, 255, 0.62);
+  }
+}
+.rv-head-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  margin-top: 10px;
+}
+.rv-who {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+  transition: opacity 0.25s ease;
+}
+.rv-face,
+.rv-name {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.rv-face {
+  display: grid;
+  flex: none;
+  border-radius: 50%;
+}
+.rv-face > .avatar {
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.85);
+}
+.rv-name {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  text-shadow: inherit;
+  white-space: nowrap;
+}
+.rv-when {
+  flex: none;
+  font-size: 13.5px;
+  opacity: 0.78;
+}
+.rv-head-buttons {
+  display: flex;
+  flex: none;
+  gap: 6px;
+  pointer-events: auto;
+}
+/* Paused to look at it: the lines, the name and the shade step aside. */
+.rv-head[data-clear]::before,
+.rv-head[data-clear] :is(.rv-lines, .rv-who) {
+  opacity: 0;
+}
+.rv-head[data-clear] :is(.rv-face, .rv-name) {
+  pointer-events: none;
+}
+.rev-viewer:is([data-held], [data-pull='down']) .rv-head {
+  opacity: 0;
+}
+
+/* ================================================================ the buttons */
+.rv-round {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--rev-button-bg);
+  color: #fff;
+  cursor: pointer;
+  transition:
+    background var(--t-fast) var(--ease),
+    transform var(--t-fast) var(--ease);
+}
+.rv-head-buttons > .rv-round {
+  width: 40px;
+  height: 40px;
+}
+.rv-round svg {
+  width: 24px;
+  height: 24px;
+}
+.rv-round svg.rv-solid {
+  width: 22px;
+  height: 22px;
+  fill: currentColor;
+}
+.rv-round[data-pop] svg {
+  animation: rv-pop 0.28s ease-out;
+}
+@keyframes rv-pop {
+  from {
+    transform: scale(0.6);
+  }
+  60% {
+    transform: scale(1.15);
+  }
+}
+@media (hover: hover) {
+  .rv-round:hover:not(:disabled) {
+    background: rgba(0, 0, 0, 0.62);
+  }
+}
+.rv-round:active:not(:disabled) {
+  transform: scale(0.92);
+}
+.rv-round:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+/* White over the video, in every look. */
+:is(.rv-round, .rv-act, .rv-face, .rv-name, .rv-unmute):focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+  box-shadow: none;
+}
+.rv-act:focus-visible {
+  outline: none;
+}
+.rv-act:focus-visible .rv-disc {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+/* On computers, around the Rev. */
+.rv-around {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.rv-around > * {
+  pointer-events: auto;
+}
+.rv-corner {
+  position: absolute;
+  top: calc(14px + var(--rv-safe-top));
+  right: 20px;
+  display: flex;
+  gap: 8px;
+}
+.rv-steps {
+  position: absolute;
+  top: 50%;
+  right: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transform: translateY(-50%);
+}
+
+/* Like, replies, share and more: beside the Rev at its foot, or over it on phones. */
+.rv-rail {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+.rv-around > .rv-rail {
+  bottom: var(--rv-gap);
+  left: calc(50% + var(--rv-col-w) / 2 + 14px);
+}
+.rv-slide > .rv-rail {
+  right: 8px;
+  bottom: calc(18px + var(--rv-safe-foot));
+  z-index: 4;
+  transition: opacity 0.22s ease;
+}
+/* They step aside while it is held, pulled down, or its replies are over it. */
+.rev-viewer:is([data-held], [data-pull='down'], [data-sheet])
+  .rv-slide
+  > .rv-rail {
+  opacity: 0;
+  pointer-events: none;
+}
+.rev-viewer[data-sheet] .rv-slide > .rv-rail {
+  transform: translateY(16px);
+  transition:
+    opacity 0.22s ease,
+    transform 0.3s ease;
+}
+.rv-act {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  min-width: 56px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 16px;
+  cursor: pointer;
+}
+.rv-disc {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  transition:
+    background var(--t-fast) var(--ease),
+    transform var(--t-fast) var(--ease);
+}
+.rv-slide > .rv-rail .rv-disc {
+  width: 44px;
+  height: 44px;
+  background: rgba(0, 0, 0, 0.36);
+}
+@media (hover: hover) {
+  .rv-act:hover:not(:disabled) .rv-disc {
+    background: rgba(255, 255, 255, 0.2);
+  }
+  .rv-slide > .rv-rail .rv-act:hover:not(:disabled) .rv-disc {
+    background: rgba(0, 0, 0, 0.5);
+  }
+}
+.rv-act:active:not(:disabled) .rv-disc {
+  transform: scale(0.9);
+}
+.rv-disc svg {
+  width: 25px;
+  height: 25px;
+}
+.rv-act-emoji {
+  font-size: 23px;
+  line-height: 1;
+}
+.rv-act.on .rv-disc {
+  color: var(--rv-like);
+}
+.rv-act.on .rv-disc svg {
+  fill: currentColor;
+  animation: rv-pop 0.28s ease-out;
+}
+/* The Rev's own emoji for a like: in grey tones until you like it. */
+.rv-act:not(.on) .rv-act-emoji {
+  filter: grayscale(0.4);
+  opacity: 0.85;
+}
+.rv-act:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.rv-act-label {
+  min-height: 16px;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+}
+/* A phone on its side is not tall enough for all of it. */
+@media (max-height: 430px) {
+  .rv-slide > .rv-rail {
+    gap: 4px;
+    bottom: calc(8px + var(--rv-safe-foot));
+  }
+  .rv-slide > .rv-rail .rv-disc {
+    width: 40px;
+    height: 40px;
+  }
+  .rv-slide > .rv-rail .rv-act {
+    gap: 1px;
+  }
+}
+
+.rv-unmute,
+.rv-more {
+  position: absolute;
+  left: 50%;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+.rv-unmute {
+  top: 76px;
+  border: 0;
+  background: rgba(255, 255, 255, 0.94);
+  color: #111;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+}
+.rev-viewer[data-layout='over'] .rv-unmute {
+  top: calc(74px + var(--rv-safe-top));
+}
+.rv-unmute svg {
+  width: 18px;
+  height: 18px;
+}
+.rv-more {
+  bottom: calc(24px + var(--rv-safe-foot));
+  background: rgba(0, 0, 0, 0.62);
+  pointer-events: none;
+  animation: rv-fade-in 0.2s ease-out;
+}
+
+/* No Rev to show (yet). */
+.rv-nothing {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  padding: 24px;
+  text-align: center;
+}
+.rv-nothing > svg {
+  width: 40px;
+  height: 40px;
+  opacity: 0.7;
+}
+.rv-nothing :is(h2, p) {
+  margin: 0;
+}
+.rv-nothing h2 {
+  font-size: 18px;
+}
+.rv-nothing p {
+  max-width: 300px;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 14px;
+}
+.rv-nothing > .rv-round {
+  position: absolute;
+  top: calc(8px + var(--rv-safe-top));
+  right: 8px;
+}
+
+/* ================================================================ a double tap's heart */
+.rv-heart {
+  position: absolute;
+  z-index: 6;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.rv-heart > * {
+  position: absolute;
+  display: block;
+}
+.rv-heart-shape,
+.rv-heart-emoji {
+  top: -56px;
+  left: -56px;
+  width: 112px;
+  height: 112px;
+  filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.35));
+  animation: rv-heart 0.95s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+.rv-heart-emoji {
+  font-size: 96px;
+  font-weight: 400;
+  line-height: 112px;
+  text-align: center;
+}
+@keyframes rv-heart {
+  0% {
+    transform: rotate(var(--tilt)) scale(0);
+  }
+  14% {
+    transform: rotate(var(--tilt)) scale(1.3);
+  }
+  26% {
+    transform: rotate(var(--tilt)) scale(0.9);
+  }
+  38% {
+    transform: rotate(var(--tilt)) scale(1.07);
+  }
+  50% {
+    transform: rotate(var(--tilt)) scale(1);
+  }
+  76% {
+    opacity: 1;
+    transform: translateY(-60%) rotate(var(--tilt)) scale(0.92);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-165%) rotate(var(--tilt)) scale(0.5);
+  }
+}
+.rv-heart-ring {
+  top: -60px;
+  left: -60px;
+  width: 120px;
+  height: 120px;
+  border: 3px solid rgba(255, 255, 255, 0.85);
+  border-radius: 50%;
+  animation: rv-heart-ring 0.52s 0.06s ease-out both;
+}
+@keyframes rv-heart-ring {
+  from {
+    opacity: 1;
+    transform: scale(0.3);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+}
+.rv-heart-spark {
+  top: -4.5px;
+  left: -4.5px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  animation: rv-heart-spark 0.56s 0.09s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+@keyframes rv-heart-spark {
+  from {
+    opacity: 1;
+    transform: rotate(var(--angle)) translateY(-16px);
+  }
+  70% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: rotate(var(--angle)) translateY(var(--reach)) scale(0.3);
+  }
+}
+
+/* ================================================================ the sheet */
+.rv-dim {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+.rev-viewer[data-sheet] .rv-dim {
+  opacity: 0.5;
+  pointer-events: auto;
+}
+.rv-sheet {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 8;
+  display: flex;
+  flex-direction: column;
+  height: min(72%, 620px);
+  border-radius: var(--r-xl) var(--r-xl) 0 0;
+  background: var(--lite-menu, var(--surface-1));
+  color: var(--text-1);
+  box-shadow: 0 -14px 40px rgba(0, 0, 0, 0.55);
+  touch-action: none;
+}
+/* Pulled up a little it still covers the foot. */
+.rv-sheet::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  height: 60px;
+  background: inherit;
+}
+.rv-grip {
+  flex: none;
+  padding: 8px 12px 0;
+  border-bottom: 1px solid var(--border);
+  cursor: grab;
+}
+.rv-grip:active {
+  cursor: grabbing;
+}
+.rv-grip > i {
+  display: block;
+  width: 40px;
+  height: 4.5px;
+  margin: 0 auto 6px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--text-1) 28%, transparent);
+}
+.rv-sheet-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-bottom: 8px;
+}
+.rv-tabs {
+  display: flex;
+  flex: 1;
+  gap: 6px;
+  min-width: 0;
+}
+.rv-tabs > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border: 0;
+  border-radius: var(--r-full);
+  background: none;
+  color: var(--text-2);
+  font: inherit;
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  cursor: pointer;
+  transition: transform var(--t-fast) var(--ease);
+}
+:root[data-ui-theme='lite'] .rv-tabs > button {
+  border-radius: var(--r);
+}
+.rv-tabs > button:active {
+  transform: scale(0.95);
+}
+.rv-tabs > button[aria-selected='true'] {
+  background: color-mix(in srgb, var(--text-1) 10%, transparent);
+  color: var(--text-1);
+}
+.rv-tabs > button > span {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.75;
+}
+.rv-sheet .rv-sheet-x {
+  width: 36px;
+  height: 36px;
+}
+.rv-sheet .rv-sheet-x svg {
+  width: 20px;
+  height: 20px;
+}
+.rv-sheet-list {
+  flex: 1;
+  min-height: 0;
+  padding: 6px 0 10px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  touch-action: pan-y;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.rv-sheet-foot {
+  flex: none;
+  padding-bottom: var(--rv-safe-foot);
+  border-top: 1px solid var(--border);
+}
+.rv-quick {
+  position: relative;
+  display: flex;
+  justify-content: space-around;
+  padding: 6px 10px 2px;
+}
+.rv-quick > button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  font-size: 27px;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform var(--t) var(--ease);
+}
+@media (hover: hover) {
+  .rv-quick > button:hover {
+    transform: translateY(-3px) scale(1.12);
+  }
+}
+.rv-quick > button:active {
+  transform: scale(0.86);
+}
+.rv-fly {
+  position: absolute;
+  bottom: 10px;
+  width: 40px;
+  margin-left: -20px;
+  font-size: 30px;
+  line-height: 1.2;
+  text-align: center;
+  pointer-events: none;
+  animation: rv-fly 0.8s ease-out both;
+}
+@keyframes rv-fly {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  15% {
+    opacity: 1;
+    transform: translateY(-14px) scale(1.25);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--drift), -190px) scale(1.7);
+  }
+}
+/* While the keyboard is up the sheet has all the room there is, and the list the most of it. */
+:root.kb-open .rv-sheet {
+  height: min(calc(100% - 12px - var(--rv-safe-top)), 620px);
+}
+:root.kb-open .rv-sheet :is(.rv-quick, .rt-note) {
+  display: none;
+}
+@media (max-height: 430px) {
+  .rv-sheet {
+    height: calc(100% - 8px - var(--rv-safe-top));
+  }
+  .rv-sheet :is(.rv-quick, .rt-note) {
+    display: none;
+  }
+}
+
+/* ================================================================ the list beside a button */
+.rv-peek {
+  position: fixed;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  width: min(320px, calc(100vw - 24px));
+  max-height: min(440px, calc(100vh - 32px));
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-lg);
+  background: var(--lite-menu, var(--surface-1));
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
+  user-select: text;
+  -webkit-user-select: text;
+  animation: rv-peek-in 0.16s ease-out;
+}
+@keyframes rv-peek-in {
+  from {
+    opacity: 0;
+    transform: translateX(-6px);
+  }
+}
+/* The mouse goes over to it across the gap. */
+.rv-peek::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -16px;
+  width: 16px;
+}
+.rv-peek[data-side='left']::before {
+  right: -16px;
+  left: auto;
+}
+.rv-peek-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 10px 11px 14px;
+  border-bottom: 1px solid var(--border);
+}
+.rv-peek-head :is(svg, .rt-heart) {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  font-size: 18px;
+}
+.rv-peek-head > h2 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rv-peek-head > button {
+  flex: none;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: var(--r-full);
+  background: none;
+  color: var(--accent-text, var(--accent));
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.rv-peek-head > button:hover {
+  background: color-mix(in srgb, var(--text-1) 8%, transparent);
+}
+.rv-peek-list {
+  flex: 0 1 auto;
+  min-height: 0;
+  padding: 4px 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.rv-peek > .rt-form,
+.rv-peek > .rt-signin {
+  flex: none;
+  border-top: 1px solid var(--border);
+}
+
+/* ================================================================ reduced motion
+   Everything is at its place at once (tokens.css); a double tap still shows its heart. */
+:root[data-motion='reduced'] :is(.rv-heart-ring, .rv-heart-spark) {
+  display: none;
+}
+:root[data-motion='reduced'] :is(.rv-heart-shape, .rv-heart-emoji) {
+  animation: rv-heart-still 0.95s both !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rv-heart-ring,
+  .rv-heart-spark {
+    display: none;
+  }
+  .rv-heart-shape,
+  .rv-heart-emoji {
+    animation: rv-heart-still 0.95s both !important;
+  }
+}
+@keyframes rv-heart-still {
+  0%,
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}

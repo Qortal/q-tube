@@ -1,0 +1,784 @@
+/* Q-Tube additions on top of the shared design system. */
+
+html,
+body,
+#root {
+  height: 100%;
+}
+body {
+  overflow: hidden;
+}
+
+/* ---------------------------------------------------------------- top bar */
+.topbar-logo {
+  display: none;
+  flex: none;
+}
+.topbar-logo svg {
+  width: 34px;
+  height: 27px;
+  display: block;
+}
+.account-btn {
+  border: 0;
+  padding: 2px;
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+  display: grid;
+}
+.account-btn:hover {
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.99);
+  }
+}
+
+/* ---------------------------------------------------------------- side rail */
+.nav-subs .nav-item .avatar,
+.nav-item .avatar {
+  flex: none;
+}
+.nav-subs {
+  max-height: 46vh;
+  overflow-y: auto;
+}
+/* nav: long channel names end in "…" instead of running under the edge. */
+.nav-item .label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The footer line only fits the full sidebar. */
+.shell.collapsed .sidebar-foot {
+  display: none;
+}
+@media (max-width: 1100px) {
+  .sidebar-foot {
+    display: none;
+  }
+}
+
+/* ---------------------------------------------------------------- bottom nav (phones) */
+.bottom-nav {
+  display: none;
+}
+/* Text for phones only (the pair of .hide-sm): e.g. "Subs" where wide screens say "Subscriptions". */
+.show-sm {
+  display: none !important;
+}
+@media (max-width: 760px) {
+  .topbar {
+    padding: 0 12px;
+    gap: 8px;
+  }
+  .topbar-logo {
+    display: block;
+  }
+  /* The bottom bar has Publish in the middle; one is enough. */
+  .topbar-publish {
+    display: none;
+  }
+  .hide-sm {
+    display: none !important;
+  }
+  .show-sm {
+    display: inline !important;
+  }
+  .bottom-nav {
+    display: flex;
+    flex: none;
+    justify-content: space-around;
+    align-items: center;
+    height: calc(58px + env(safe-area-inset-bottom));
+    padding-bottom: env(safe-area-inset-bottom);
+    border-top: 1px solid var(--border);
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(14px);
+    z-index: 20;
+  }
+  .bn-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-2);
+    text-decoration: none;
+    white-space: nowrap;
+    border: 0;
+    background: transparent;
+    padding: 6px 2px;
+  }
+  .bn-item svg {
+    width: 22px;
+    height: 22px;
+  }
+  .bn-item.active {
+    color: var(--text-1);
+  }
+  .bn-upload {
+    flex: none;
+    width: 46px;
+    height: 34px;
+    border-radius: 12px;
+    background: var(--accent);
+    color: #fff;
+    justify-content: center;
+    margin: 0 6px;
+  }
+  .mini-player {
+    bottom: calc(70px + env(safe-area-inset-bottom)) !important;
+  }
+}
+
+/* ---------------------------------------------------------------- nav: phone top bar, drawer, bars */
+/* A long word (a pasted search, a long name) wraps instead of being cut off. */
+.page-head h1 {
+  overflow-wrap: anywhere;
+}
+/* Back in the top bar on phones only (it takes the menu button's place, see Shell.tsx). The menu
+   button opens the phone drawer, so wide screens (side rail) don't show it either: .icon-btn,
+   loaded after layout.css, used to bring it back there. */
+.topbar-back,
+.topbar .hamburger {
+  display: none;
+}
+@media (max-width: 760px) {
+  .topbar-back,
+  .topbar .hamburger {
+    display: inline-grid;
+  }
+  .topbar .topbar-back + .hamburger {
+    display: none;
+  }
+  /* A phone in the hand has the account at the top of the drawer (Shell.tsx useHand): the menu
+     stays beside Back, so the drawer opens from every page. */
+  @media (hover: none), (pointer: coarse) {
+    .topbar .topbar-back + .hamburger {
+      display: inline-grid;
+    }
+  }
+  /* The closed drawer leaves the Tab order and TalkBack (visibility waits for the slide-out). */
+  .sidebar {
+    visibility: hidden;
+    transition:
+      transform var(--t-slow) var(--ease-out),
+      visibility 0s linear var(--t-slow);
+  }
+  .shell.mobile-open .sidebar {
+    visibility: visible;
+    transition:
+      transform var(--t-slow) var(--ease-out),
+      visibility 0s;
+  }
+  /* One scroll for the whole drawer, not a list scrolling inside it. */
+  .nav-subs {
+    max-height: none;
+    overflow: visible;
+  }
+  /* Messages sit above the bottom bar in every look. */
+  .toasts {
+    left: max(8px, env(safe-area-inset-left));
+    right: max(8px, env(safe-area-inset-right));
+    width: auto;
+    bottom: calc(66px + env(safe-area-inset-bottom));
+  }
+  /* The on-screen keyboard is up (Shell.tsx sets kb-open): the bottom bar makes room, messages
+     drop to the bottom and the mini player steps aside (hidden, so it keeps playing). */
+  :root.kb-open .bottom-nav {
+    display: none;
+  }
+  :root.kb-open[data-ui-theme] .toasts {
+    bottom: calc(8px + env(safe-area-inset-bottom));
+  }
+  :root.kb-open .mini-player {
+    visibility: hidden;
+  }
+}
+/* Touch screens wider than the phone layout (a phone on its side, a tablet) keep the side rail,
+   so no menu button, but Back still stands in for the one the host lacks (GO's leaves the app). */
+@media (min-width: 761px) and (pointer: coarse), (min-width: 761px) and (hover: none) {
+  .topbar-back {
+    display: inline-grid;
+  }
+}
+
+/* ---------------------------------------------------------------- cards */
+.vcard .vavatar {
+  flex: none;
+  display: grid;
+  cursor: pointer;
+}
+.vcard .vname {
+  cursor: pointer;
+}
+.vcard .vname:hover {
+  color: var(--text-1);
+  text-decoration: underline;
+}
+.thumb-save {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 3;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 9px;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.62);
+  backdrop-filter: blur(6px);
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(-2px);
+  transition:
+    opacity var(--t) var(--ease),
+    transform var(--t) var(--ease);
+}
+.thumb-save svg {
+  width: 17px;
+  height: 17px;
+}
+.vcard:hover .thumb-save,
+.thumb-save:focus-visible,
+.thumb-save.on {
+  opacity: 1;
+  transform: none;
+}
+.thumb-save.on {
+  background: var(--accent);
+}
+/* Touch screens: some (Samsung) also report hover, so a hidden button would still take taps.
+   The button is always shown there, so it sits small in the bottom-left corner, clear of the
+   faces and titles at the top of most thumbnails (the length stays bottom right). */
+@media (hover: none), (pointer: coarse) {
+  .thumb-save {
+    top: auto;
+    right: auto;
+    bottom: 8px;
+    left: 8px;
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    opacity: 0.9;
+    transform: none;
+  }
+  .thumb-save svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+.playlist-thumb .fallback svg {
+  width: 40px;
+  height: 40px;
+}
+
+.removable {
+  position: relative;
+}
+.removable .remove-btn {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 4;
+  /* The same size as the Watch later button in the other corner; on touch screens its tap area
+     grows to about 44 px (.icon-btn::after). */
+  width: 32px;
+  height: 32px;
+  min-width: 0;
+  min-height: 0;
+  border-radius: 9px;
+  background: rgba(0, 0, 0, 0.62);
+  color: #fff;
+  opacity: 0;
+  transition: opacity var(--t) var(--ease);
+}
+.removable:hover .remove-btn,
+.removable .remove-btn:focus-visible {
+  opacity: 1;
+}
+/* Touch screens: some (Samsung) also report hover, so a hidden button would still take taps. */
+@media (hover: none), (pointer: coarse) {
+  .removable .remove-btn {
+    opacity: 0.9;
+  }
+}
+.saved-at {
+  font-size: 12px;
+  margin: -4px 0 0 46px;
+}
+.day-head {
+  margin: 4px 0 14px;
+  font-size: 15px;
+  color: var(--text-2);
+}
+/* History and Saved leave out what channels you hid, and say how much. */
+.hidden-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  margin: 0 0 14px;
+  font-size: 13px;
+}
+.hidden-note svg {
+  flex: none;
+  width: 15px;
+  height: 15px;
+}
+.mb-24 {
+  margin-bottom: 24px;
+}
+
+/* ---------------------------------------------------------------- Super Likes on Home */
+.sl-head {
+  align-items: center;
+}
+.sl-head-icon {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #3a2800;
+  background: linear-gradient(135deg, #ffd54f, #f5b300);
+}
+.sl-head-icon svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+.sl-head-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.sl-head-text h2 {
+  line-height: 1.2;
+}
+.sl-head-sub {
+  font-size: 12.5px;
+  color: var(--text-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sl-arrows {
+  display: flex;
+  gap: 4px;
+}
+.sl-explain {
+  max-width: 720px;
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, #f5b300 30%, var(--border));
+  background: color-mix(in srgb, #f5b300 8%, var(--surface-1));
+  color: var(--text-2);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.sl-strip {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  /* Room for a card's lift and focus frame; the first card stays in line with the title. */
+  padding: 4px 4px 10px;
+  margin: -2px -4px 0;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 4px;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+}
+.sl-card {
+  flex: none;
+  width: clamp(236px, 74vw, 300px);
+  display: flex;
+  flex-direction: column;
+  scroll-snap-align: start;
+  overflow: hidden;
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, #f5b300 28%, var(--border));
+  background: var(--surface-1);
+  color: var(--text-1);
+  text-decoration: none;
+  transition:
+    transform var(--t) var(--ease),
+    box-shadow var(--t) var(--ease);
+}
+.sl-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-2);
+}
+.sl-thumb {
+  position: relative;
+}
+.sl-thumb .vthumb {
+  border-radius: 0;
+}
+.sl-thumb-skeleton {
+  aspect-ratio: 16 / 9;
+}
+.sl-badge {
+  position: absolute;
+  z-index: 3;
+  top: 8px;
+  left: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 9px 3px 6px;
+  border-radius: 999px;
+  color: #3a2800;
+  background: linear-gradient(135deg, #ffd54f, #f5b300);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  font-size: 13px;
+  font-weight: 700;
+}
+.sl-badge svg {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+}
+.sl-count {
+  position: absolute;
+  z-index: 3;
+  left: 8px;
+  bottom: 8px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.72);
+  font-size: 12px;
+  font-weight: 600;
+}
+.sl-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  padding: 10px 12px 12px;
+}
+.sl-title {
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.sl-channel {
+  font-size: 12.5px;
+  color: var(--text-3);
+}
+.sl-from {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin-top: 5px;
+  font-size: 12.5px;
+  color: var(--text-2);
+}
+.sl-from b {
+  color: var(--text-1);
+  font-weight: 600;
+}
+.sl-faces {
+  flex: none;
+  display: flex;
+}
+.sl-faces > * {
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--surface-1);
+}
+.sl-faces > * + * {
+  margin-left: -7px;
+}
+/* The room above and below the words is a see-through border, not padding: two lines are kept
+   (.clamp-2) and the overflow is cut at the padding's edge, so padding showed the top of a third. */
+.sl-quote {
+  margin-top: 5px;
+  padding: 0 10px;
+  border: 6px solid transparent;
+  border-inline-width: 0;
+  border-radius: 4px 12px 12px 12px;
+  background: var(--surface-2);
+  color: var(--text-1);
+  font-size: 13px;
+  line-height: 1.4;
+  quotes: '\201C' '\201D';
+}
+/* The Super Likes page (pages/Sections.tsx): the strip's cards in a grid. */
+.sl-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: 16px;
+}
+.sl-grid .sl-card {
+  width: auto;
+}
+@media (pointer: coarse) {
+  .sl-arrows {
+    display: none;
+  }
+  /* Swiped, not dragged: no scrollbar under the strip (older WebViews ignore scrollbar-width). */
+  .sl-strip {
+    scrollbar-width: none;
+  }
+  .sl-strip::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* ---------------------------------------------------------------- playlist queue */
+.queue {
+  padding: 0;
+  overflow: hidden;
+}
+.queue-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+}
+.queue-head > svg {
+  width: 18px;
+  height: 18px;
+  color: var(--accent);
+  flex: none;
+}
+.queue-list {
+  max-height: min(70vh, 640px);
+  overflow-y: auto;
+  padding: 6px;
+}
+.queue-list .side-item {
+  grid-template-columns: 22px 132px 1fr;
+  align-items: center;
+  border-radius: 10px;
+  padding: 6px;
+}
+.queue-list .side-item.current {
+  background: var(--accent-softer);
+}
+.queue-n {
+  font-size: 12px;
+  color: var(--text-3);
+  text-align: center;
+}
+.side-item.current .queue-n {
+  color: var(--accent);
+}
+
+/* ---------------------------------------------------------------- settings */
+.settings-card {
+  padding: 18px 20px;
+}
+.settings-card h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  font-size: 15px;
+}
+.settings-card h3 svg {
+  width: 17px;
+  height: 17px;
+  color: var(--accent);
+}
+.settings-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+}
+/* On phones long controls go under their title. */
+@media (max-width: 640px) {
+  .settings-row {
+    flex-wrap: wrap;
+    gap: 8px 16px;
+  }
+  .settings-row > .grow {
+    flex: 1 1 180px;
+  }
+}
+.settings-card h3 + .settings-row {
+  border-top: 0;
+}
+.settings-title {
+  font-weight: 600;
+}
+.settings-hint {
+  font-size: 12.5px;
+  margin-top: 2px;
+}
+.swatch {
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.2);
+}
+.swatch[aria-pressed='true'] {
+  border-color: var(--surface-1);
+  box-shadow: 0 0 0 2px var(--text-1);
+}
+
+.studio-loading {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  transform: translateX(-50%);
+  z-index: 2000;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-3);
+  font-size: 13px;
+}
+
+/* ---------------------------------------------------------------- settings: looks */
+.look-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 10px;
+  margin: 4px 0 10px;
+}
+.look {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 8px;
+  border-radius: var(--r);
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text-1);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--t-fast), background var(--t-fast);
+}
+.look:hover { border-color: var(--border-strong); }
+.look[aria-checked='true'] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.look-preview {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+  width: 100%;
+  aspect-ratio: 16 / 8;
+  padding: 8px;
+  margin-bottom: 6px;
+  border-radius: var(--r-sm);
+  box-shadow: inset 0 0 0 1px rgba(127, 127, 127, 0.25);
+}
+.look-preview span { border-radius: 4px; }
+.look-preview i {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  width: 30%;
+  height: 7px;
+  border-radius: 999px;
+}
+.look-label { font-weight: 600; }
+.look-hint { font-size: 12px; }
+.changelog summary {
+  cursor: pointer;
+  color: var(--accent-text);
+  font-weight: 600;
+  padding: 6px 0;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+.changelog-entry ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  color: var(--text-2);
+}
+.changelog-entry h4 { margin: 14px 0 0; font-size: 14px; font-weight: 600; }
+.changelog-entry li { margin: 3px 0; }
+.settings-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 820px;
+  margin: 0 auto;
+}
+
+/* ---------------------------------------------------------------- phone tap targets */
+@media (max-width: 760px) {
+  .icon-btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+/* ================================================================ touch screens: bigger taps */
+@media (pointer: coarse) {
+  .btn {
+    min-height: 40px;
+  }
+  .btn-sm {
+    height: auto;
+    min-height: 38px;
+  }
+  .chip {
+    height: auto;
+    min-height: 38px;
+  }
+  .segmented button {
+    min-height: 38px;
+  }
+  .swatch {
+    width: 34px;
+    height: 34px;
+  }
+  :where(.account-btn, .topbar-logo, .icon-btn, .bn-upload, .sync-chip-action) {
+    position: relative;
+  }
+  /* Small round controls keep their look; the area that takes the tap grows to about 44 px. */
+  .account-btn::after,
+  .topbar-logo::after,
+  .icon-btn::after,
+  .bn-upload::after,
+  .thumb-save::after,
+  .sync-chip-action::after {
+    content: '';
+    position: absolute;
+    inset: -6px;
+  }
+}
+/* The last button of the top bar sits at the right edge (the account, or on a phone in the hand the
+   bell, since the account is in the drawer there): its tap area must not make the page scroll sideways. */
+@media (pointer: coarse) {
+  .account-btn::after,
+  .topbar .actions > :last-child::after {
+    right: 0;
+  }
+}
+/* While the mouse drags a sideways row (lib/dragScroll.ts): a grabbing hand, and no text selection. */
+html.qt-dragging,
+html.qt-dragging * {
+  cursor: grabbing !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+}

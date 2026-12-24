@@ -2,8 +2,86 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      // Runs before anything paints: base path under Hub/GO, the look and
+      // light/dark (no flash), frame height, and Hub's one-off query keys.
+      (function () {
+        var root = document.documentElement;
+        var match = location.pathname.match(/^\/render\/(?:APP|WEBSITE)\/[^/]+/i);
+        var base = (window._qdnBase || (match && match[0]) || '').replace(/\/$/, '');
+        if (base) {
+          var tag = document.createElement('base');
+          tag.href = base + '/';
+          document.head.insertBefore(tag, document.head.firstChild);
+        }
+        var params = new URLSearchParams(location.search);
+        // Hub's light/dark: the URL's (remembered), else the remembered one
+        // (a reload after in-app navigation has none), else Core's, else dark.
+        var fromUrl = params.get('theme');
+        var remembered = null;
+        try {
+          remembered = localStorage.getItem('qt.hubMode');
+          if (fromUrl === 'light' || fromUrl === 'dark') localStorage.setItem('qt.hubMode', fromUrl);
+        } catch (e) {}
+        var host =
+          fromUrl === 'light' || fromUrl === 'dark'
+            ? fromUrl
+            : remembered === 'light' || remembered === 'dark'
+              ? remembered
+              : window._qdnTheme;
+        if (host !== 'light' && host !== 'dark') host = 'dark';
+        var ui = 'lite';
+        var pref = 'auto';
+        var list = 'auto';
+        try {
+          var s = JSON.parse(localStorage.getItem('qt.settings') || '{}') || {};
+          // Settings before version 2 had Hub as the default look: the new default replaces it.
+          if (s.ui === 'hub20' || s.ui === 'black' || s.ui === 'white' || (s.ui === 'hub30' && s.v >= 2)) ui = s.ui;
+          if (s.theme === 'light' || s.theme === 'dark') pref = s.theme;
+          if (s.listMode === 'list' || s.listMode === 'grid') list = s.listMode;
+        } catch (e) {}
+        var mode = ui === 'black' ? 'dark' : ui === 'white' ? 'light' : pref === 'auto' ? host : pref;
+        var BG = {
+          lite: { dark: '#181818', light: '#ffffff' },
+          hub30: { dark: '#0e0f14', light: '#eee7dc' },
+          hub20: { dark: '#0c0c10', light: '#f5f7fa' },
+          black: { dark: '#000000', light: '#000000' },
+          white: { dark: '#ffffff', light: '#ffffff' }
+        };
+        var bg = BG[ui][mode];
+        root.setAttribute('data-host-theme', host);
+        root.setAttribute('data-theme', mode);
+        root.setAttribute('data-ui-theme', ui);
+        root.setAttribute('data-list', list);
+        root.style.colorScheme = mode;
+        root.style.background = bg;
+        var framed = false;
+        try {
+          framed = window.parent !== window;
+        } catch (e) {
+          framed = true;
+        }
+        if (framed) root.classList.add('framed');
+        document.addEventListener('DOMContentLoaded', function () {
+          document.body.style.background = bg;
+        });
+        try {
+          var keep = new URLSearchParams();
+          var dropped = false;
+          params.forEach(function (value, key) {
+            if (key === 'theme' || key === 'lang' || key === 'identifier' || key === 'time' || key === 'isManualNavigation') dropped = true;
+            else keep.append(key, value);
+          });
+          if (dropped) {
+            var q = keep.toString();
+            history.replaceState(history.state, '', location.pathname + (q ? '?' + q : '') + location.hash);
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="icon" type="image/x-icon" href="favicon.ico" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark light" />
     <title>Q-Tube</title>
   </head>
   <body>

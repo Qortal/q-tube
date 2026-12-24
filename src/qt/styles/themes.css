@@ -1,0 +1,162 @@
+/* Looks, set by data-ui-theme on <html> (the boot script in index.html sets it
+   before first paint). lite = Q-Tube Lite (the default; its rules are in lite.css), hub30 = Q-Tube Premium (Qortal Hub 3.0), hub20 = Q-Tube Classic,
+   black and white follow the shared Q-Apps-Plus kit. tokens.css holds the
+   fallback values; these override the colours only. */
+
+:root[data-ui-theme] {
+  --font: Inter, 'Segoe UI', ui-sans-serif, system-ui, -apple-system, Roboto, Ubuntu, sans-serif;
+}
+
+/* ---------------------------------------------------------------- Hub 3.0 */
+:root[data-ui-theme='hub30'][data-theme='dark'] {
+  --theme-accent: #84aff0;
+  --theme-accent-strong: #5a8fe0;
+  --theme-on-accent: rgba(10, 18, 30, 0.92);
+  --bg: #0e0f14;
+  --bg-glow-1: rgba(132, 175, 240, 0.08);
+  --bg-glow-2: rgba(132, 175, 240, 0.04);
+  --sidebar: #0e0f14;
+  --surface-1: #1b1d24;
+  --surface-2: #1d1f27;
+  --surface-3: #23262f;
+  --surface-4: #2c2f39;
+  --overlay: rgba(6, 7, 10, 0.64);
+  --glass: rgba(14, 15, 20, 0.88);
+  --border: rgba(152, 155, 167, 0.12);
+  --border-strong: rgba(152, 155, 167, 0.22);
+  --text-1: rgb(244, 247, 251);
+  --text-2: #989ba7;
+  --text-3: #6c6f7b;
+  --success: rgb(94, 176, 73);
+  --danger: rgb(224, 108, 108);
+}
+
+:root[data-ui-theme='hub30'][data-theme='light'] {
+  --theme-accent: #2a56a5;
+  --theme-accent-strong: #234a8f;
+  --theme-on-accent: #ffffff;
+  --bg: #eee7dc;
+  --bg-glow-1: rgba(132, 175, 240, 0.12);
+  --bg-glow-2: rgba(132, 175, 240, 0.08);
+  --sidebar: #e8e0d3;
+  --surface-1: #f6f2ea;
+  --surface-2: #e5dccf;
+  --surface-3: #dcd2c3;
+  --surface-4: #d0c5b4;
+  --overlay: rgba(40, 34, 24, 0.36);
+  --glass: rgba(246, 242, 234, 0.88);
+  --border: rgba(28, 36, 52, 0.12);
+  --border-strong: rgba(28, 36, 52, 0.2);
+  --text-1: rgba(21, 26, 35, 0.94);
+  --text-2: #4a525e;
+  --text-3: #767c86;
+  --skeleton-a: rgba(28, 36, 52, 0.06);
+  --skeleton-b: rgba(28, 36, 52, 0.11);
+  --success: rgb(62, 140, 44);
+  --danger: rgb(158, 43, 43);
+}
+
+/* ---------------------------------------------------------------- Q-Tube Classic (the original look) */
+:root[data-ui-theme='hub20'] {
+  --font: Roboto, 'Segoe UI', ui-sans-serif, system-ui, sans-serif;
+}
+
+:root[data-ui-theme='hub20'][data-theme='dark'] {
+  --theme-accent: #90caf9;
+  --theme-accent-strong: #42a5f5;
+  --theme-on-accent: rgba(0, 0, 0, 0.87);
+  --bg: #0c0c10;
+  --bg-glow-1: transparent;
+  --bg-glow-2: transparent;
+  --sidebar: #0c0c10;
+  --surface-1: #101115;
+  --surface-2: #1c1d22;
+  --surface-3: #2e2e2e;
+  --surface-4: #3a3a3a;
+  --glass: rgba(12, 12, 16, 0.9);
+  --border: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --text-1: #ffffff;
+  --text-2: rgba(255, 255, 255, 0.7);
+  --text-3: rgba(255, 255, 255, 0.5);
+}
+
+:root[data-ui-theme='hub20'][data-theme='light'] {
+  --theme-accent: #1976d2;
+  --theme-accent-strong: #115293;
+  --theme-on-accent: #ffffff;
+  --bg: #f5f7fa;
+  --bg-glow-1: transparent;
+  --bg-glow-2: transparent;
+  --sidebar: #ffffff;
+  --surface-1: #ffffff;
+  --surface-2: #f0f2f5;
+  --surface-3: #e4e7ec;
+  --surface-4: #d8dce3;
+  --glass: rgba(255, 255, 255, 0.9);
+  --border: rgba(0, 0, 0, 0.08);
+  --border-strong: rgba(0, 0, 0, 0.15);
+  --text-1: #1a1a1a;
+  --text-2: rgba(0, 0, 0, 0.62);
+  --text-3: rgba(0, 0, 0, 0.45);
+}
+
+/* ---------------------------------------------------------------- Black */
+:root[data-ui-theme='black'] {
+  --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --theme-accent: #1d9bf0;
+  --theme-accent-strong: #1a8cd8;
+  --theme-on-accent: #ffffff;
+  --bg: #000000;
+  --bg-glow-1: transparent;
+  --bg-glow-2: transparent;
+  --sidebar: #000000;
+  --surface-1: #000000;
+  --surface-2: #16181c;
+  --surface-3: #202327;
+  --surface-4: #2f3336;
+  --overlay: rgba(91, 112, 131, 0.4);
+  --glass: rgba(0, 0, 0, 0.9);
+  --border: #2f3336;
+  --border-strong: #3e4246;
+  --text-1: #e7e9ea;
+  --text-2: #8b9096;
+  --text-3: #6e767d;
+  --success: #00ba7c;
+  --danger: #f4212e;
+  --skeleton-a: rgba(231, 233, 234, 0.05);
+  --skeleton-b: rgba(231, 233, 234, 0.1);
+}
+
+/* ---------------------------------------------------------------- White */
+:root[data-ui-theme='white'] {
+  --theme-accent: #111111;
+  --theme-accent-strong: #000000;
+  --theme-on-accent: #ffffff;
+  --bg: #ffffff;
+  --bg-glow-1: transparent;
+  --bg-glow-2: transparent;
+  --sidebar: #ffffff;
+  --surface-1: #ffffff;
+  --surface-2: #f4f4f4;
+  --surface-3: #ebebeb;
+  --surface-4: #dedede;
+  --overlay: rgba(0, 0, 0, 0.32);
+  --glass: rgba(255, 255, 255, 0.94);
+  --border: #e6e6e6;
+  --border-strong: #d2d2d2;
+  --text-1: #111111;
+  --text-2: #5f6b76;
+  --text-3: #8a939b;
+  --success: #067d52;
+  --danger: #d01268;
+  --skeleton-a: rgba(17, 17, 17, 0.05);
+  --skeleton-b: rgba(17, 17, 17, 0.09);
+}
+
+/* "Theme" accent = the look's own primary colour. */
+:root[data-accent='theme'] {
+  --accent: var(--theme-accent, #84aff0);
+  --accent-strong: var(--theme-accent-strong, #5a8fe0);
+  --text-on-accent: var(--theme-on-accent, #ffffff);
+}

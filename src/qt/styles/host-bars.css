@@ -1,0 +1,39 @@
+/* Qortal GO's top bar over the top of the app (lib/hostBars.ts): while GO lays the frame out
+   partly under its bar, the root has data-host-bars and --host-top says how much of the frame the
+   bar covers. What is at the top makes room: the top bar and the drawer's first row grow upward in
+   their own colour (GO's bar is see-through, so Q-Tube's colour shows behind it), and windows,
+   sheets and the Revs bar start below it. Everywhere else none of this applies. hostBars.ts moves
+   --host-top with GO's bar, in GO's time and curve. */
+
+:root[data-host-bars][data-ui-theme] .topbar,
+:root[data-host-bars][data-ui-theme] :is(.drawer-me, .brand) {
+  height: calc(var(--topbar-h) + var(--host-top, 0px));
+  padding-top: var(--host-top, 0px);
+  /* They move as --host-top does, with GO's bar: reduced motion gives every property a 1 ms
+     transition (tokens.css), which would leave the old height on screen for a frame. */
+  transition-property: none;
+}
+
+/* Windows and sheets: from below GO's bar (their dimmed backdrop too). */
+:root[data-host-bars] :is(.modal-backdrop, .pub-backdrop, .va-backdrop, .likers-backdrop, .qp-subs-backdrop) {
+  top: var(--host-top, 0px);
+}
+:root[data-host-bars].kb-open .modal-backdrop {
+  top: calc(var(--vvt, 0px) + var(--host-top, 0px));
+  height: calc(var(--vvh, 100%) - var(--host-top, 0px));
+}
+:root[data-host-bars] .qt-pull {
+  top: var(--host-top, 0px);
+}
+
+/* A phone on its side on the watch page: the video takes the frame below GO's bar
+   (player-touch.css). */
+@media (orientation: landscape) and (max-height: 500px) and (pointer: coarse),
+  (orientation: landscape) and (max-height: 500px) and (hover: none) {
+  :root[data-host-bars][data-watch='side'] .watch2 {
+    padding-top: var(--host-top, 0px);
+  }
+  :root[data-host-bars][data-watch='side'] .watch-player .qplayer {
+    height: calc(100dvh - var(--host-top, 0px));
+  }
+}

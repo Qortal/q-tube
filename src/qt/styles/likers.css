@@ -1,0 +1,98 @@
+/* Who liked a video: the line under the buttons on phones, the Like button itself, and the parts of a
+   Super Like card that say who sent them (components/Likers.tsx, LikeBar in QSocial.tsx,
+   SuperlikeStrip.tsx). The card and the sheet are in likers-list.css. */
+
+/* "Liked by Tribal and 11 others". */
+.likers-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  max-width: 100%;
+  height: 44px;
+  padding: 0 8px 0 2px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  color: var(--text-2);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.likers-line[data-late] {
+  animation: likers-line-in 0.24s var(--ease);
+}
+@keyframes likers-line-in {
+  from {
+    height: 0;
+    opacity: 0;
+  }
+}
+.likers-line:hover,
+.likers-line:active {
+  color: var(--text-1);
+}
+.likers-faces {
+  display: flex;
+  flex: none;
+}
+/* Each face has a rim of the page's colour, so they read as a stack. */
+.likers-faces .avatar {
+  box-shadow: 0 0 0 2px var(--bg);
+}
+.likers-faces .avatar + .avatar {
+  margin-left: -7px;
+}
+.likers-words {
+  display: flex;
+  min-width: 0;
+  white-space: nowrap;
+}
+.likers-words > :last-child:not(:first-child) {
+  flex: none;
+}
+.likers-words b {
+  font-weight: 600;
+  color: var(--text-1);
+}
+/* Title page: a row of its own under the wrapped buttons. */
+.scr-title-actions .likers-line {
+  flex: 0 0 100%;
+}
+
+/* Like and Dislike can be pressed when they cannot be used (your own video): they say why, and Like
+   still shows who liked. They look like disabled buttons (`.like-pill` twice: ahead of lite.css). */
+:root[data-ui-theme] .like-pill.like-pill > button[aria-disabled='true'] {
+  cursor: default;
+  color: var(--text-2);
+}
+:root[data-ui-theme] .like-pill.like-pill > button.on[aria-disabled='true'] {
+  color: var(--accent-text);
+}
+:root[data-ui-theme] .like-pill.like-pill > button[aria-disabled='true']:hover:not(:disabled) {
+  background: transparent;
+}
+.like-pill > button {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Home's Super Likes: the amount, "2 Super Likes" and the faces open the list. Room around them for the
+   mouse, and for a finger (44 px). */
+.sl-from {
+  position: relative;
+}
+.sl-spot::after {
+  content: '';
+  position: absolute;
+  inset: -4px -6px;
+}
+@media (hover: none), (pointer: coarse) {
+  .sl-spot::after {
+    inset: -11px -8px;
+  }
+}

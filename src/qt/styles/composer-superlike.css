@@ -1,0 +1,250 @@
+/* A comment sent as a Super Like (QSocial.tsx): the switch in the comment box's bar, the amount row
+   and the button that pays, plus the mark on a Super Like just sent. The Super Like pink is the one
+   of the Super Likes block (qtube.css); everything else is theme tokens. */
+:root {
+  --superlike: #ff4f8b;
+  /* Deep enough for white text on it. */
+  --superlike-strong: color-mix(in srgb, #ff4f8b 76%, #000);
+}
+
+/* ---------------------------------------------------------------- the switch */
+.composer-sl-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  height: 30px;
+  padding: 0 8px 0 10px;
+  border-radius: var(--r-full);
+  border: 1px solid var(--border-strong);
+  background: transparent;
+  color: var(--text-2);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), color var(--t-fast);
+}
+.composer-sl-switch[aria-checked='false']:hover:not(:disabled) {
+  background: var(--surface-2);
+  color: var(--text-1);
+}
+.composer-sl-switch:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+}
+.composer-sl-switch:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.composer-sl-switch svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  color: var(--superlike);
+}
+.composer-sl-switch i {
+  position: relative;
+  width: 26px;
+  height: 14px;
+  margin-left: 2px;
+  border-radius: var(--r-full);
+  background: var(--surface-4);
+  flex: none;
+  transition: background var(--t) var(--ease);
+}
+.composer-sl-switch i::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  transition: transform var(--t) var(--ease-out);
+}
+.composer-sl-switch[aria-checked='true'] {
+  border-color: var(--superlike);
+  background: color-mix(in srgb, var(--superlike) 12%, transparent);
+  color: var(--text-1);
+}
+.composer-sl-switch[aria-checked='true'] svg {
+  fill: currentColor;
+}
+.composer-sl-switch[aria-checked='true'] i {
+  background: var(--superlike-strong);
+}
+.composer-sl-switch[aria-checked='true'] i::after {
+  transform: translateX(12px);
+}
+
+/* ---------------------------------------------------------------- while it is on */
+:root .composer.as-superlike .textarea,
+:root .composer.as-superlike .textarea:hover {
+  border-color: color-mix(in srgb, var(--superlike) 55%, var(--border-strong));
+}
+:root .composer.as-superlike .textarea:focus {
+  border-color: var(--superlike);
+  box-shadow: 0 0 0 1px var(--superlike);
+}
+.composer-superlike {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+  animation: fade-in var(--t);
+}
+.composer-superlike .hint {
+  font-size: 12px;
+  color: var(--text-2);
+}
+.superlike-balance {
+  white-space: nowrap;
+}
+/* Always there, so screen readers say what comes up in it; empty it takes no room (the gap above it). */
+.superlike-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.composer-superlike > .superlike-notes:empty {
+  margin-top: -8px;
+}
+/* A paid one that was closed before it was published. */
+.composer-left {
+  margin-bottom: 8px;
+}
+.composer-superlike .banner,
+.composer-left .banner {
+  padding: 9px 12px;
+  gap: 9px;
+  border-radius: var(--r-sm);
+  font-size: 12.5px;
+}
+/* The amounts in one row, also on a phone: the unit stands once, beside the amount field. */
+.composer .superlike-amounts.compact {
+  grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(96px, 2.3fr);
+  gap: 6px;
+  max-width: 440px;
+}
+.composer .superlike-amounts.compact > button,
+.composer .superlike-amounts.compact > .superlike-custom {
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 36px;
+  padding: 0 6px;
+  border-radius: var(--r-sm);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+}
+.composer .superlike-amounts.compact > .superlike-custom {
+  grid-column: auto;
+  padding: 0 9px;
+}
+.composer .superlike-amounts.compact > button small,
+.composer .superlike-amounts.compact .superlike-custom-label {
+  display: none;
+}
+.composer .superlike-amounts.compact .superlike-custom input {
+  flex: 1;
+  min-width: 0;
+}
+.composer .superlike-amounts.compact > button:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+}
+.composer .superlike-amounts.compact > button:disabled,
+.composer .superlike-amounts.compact > .superlike-custom:has(input:disabled) {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* ---------------------------------------------------------------- the button that pays */
+.btn.composer-pay {
+  --btn-bg: var(--superlike-strong);
+  --btn-fg: #fff;
+  --btn-border: transparent;
+  font-variant-numeric: tabular-nums;
+}
+.btn.composer-pay:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--superlike-strong) 90%, #000);
+  border-color: transparent;
+}
+.btn.composer-pay svg {
+  fill: currentColor;
+}
+/* The Lite look takes the focus ring away with the buttons' shadows. */
+:root .composer .composer-bar .btn:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+}
+
+/* Narrow boxes (phones, and beside the Up next list): name and switch on the first line, the
+   buttons on the second, at the right. */
+.composer.can-superlike > .grow {
+  container-type: inline-size;
+}
+@container (max-width: 700px) {
+  .composer-bar.with-superlike {
+    gap: 4px 6px;
+    justify-content: flex-end;
+  }
+  .composer-bar.with-superlike .composer-as {
+    flex: 1 1 0;
+  }
+  .composer-bar.with-superlike > .grow {
+    flex: 0 0 100%;
+    height: 0;
+  }
+}
+/* Phones: room for the whole name (the count shows once it matters) and for long amounts. */
+@container (max-width: 340px) {
+  .composer-bar.with-superlike .composer-count.far {
+    display: none;
+  }
+  .composer-bar.with-superlike .btn {
+    padding: 0 11px;
+  }
+  .as-superlike .composer-bar.with-superlike .composer-time {
+    width: 38px;
+    padding: 0;
+    gap: 0;
+    font-size: 0;
+  }
+}
+@media (pointer: coarse) {
+  .composer-sl-switch {
+    height: 38px;
+    padding: 0 10px 0 12px;
+  }
+  .composer .superlike-amounts.compact > button,
+  .composer .superlike-amounts.compact > .superlike-custom {
+    height: 40px;
+  }
+}
+
+/* ---------------------------------------------------------------- looks */
+:root[data-ui-theme='lite'] .composer-sl-switch {
+  font-weight: 500;
+}
+:root[data-ui-theme='lite'] .composer .superlike-amounts.compact > button,
+:root[data-ui-theme='lite'] .composer .superlike-amounts.compact > .superlike-custom,
+:root[data-ui-theme='lite'] .composer-superlike .banner,
+:root[data-ui-theme='lite'] .composer-left .banner {
+  border-radius: 4px;
+}
+
+/* ---------------------------------------------------------------- a Super Like just sent */
+.superlikes .superlike {
+  transition: box-shadow 600ms var(--ease), background-color 600ms var(--ease);
+}
+.superlikes .superlike.fresh {
+  background-color: color-mix(in srgb, var(--superlike) 12%, var(--surface-1));
+  box-shadow: 0 0 0 2px var(--superlike);
+}

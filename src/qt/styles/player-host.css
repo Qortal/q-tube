@@ -1,0 +1,29 @@
+.player-host { display: contents; }
+.player-garage { display: none; }
+:root .page:fullscreen .player-slot { height: 100%; }
+.player-slot.qt-flying { position: relative; z-index: 30; }
+.mini-spot { width: 100%; height: 100%; }
+:root .mini-player .mini-spot .qplayer { width: 100%; height: 100%; max-height: none; aspect-ratio: auto; border-radius: 0; box-shadow: none; }
+:root .mini-player .mini-spot .qplayer > :not(video, .qp-cover) { display: none !important; }
+:root .mini-player .mini-spot .qp-cover > * { display: none !important; }
+/* The picture on its way in or out, above the bar. */
+:root .mini-player:has(> .mini-video > .qt-flying) { overflow: visible; }
+/* The bar came by a flight, or a finger has moved it: its entry animation must not run again. The
+   mark is set once and never removed; a rule tied to a class that goes away would start it over. */
+:root .mini-player[data-landed] { animation: none; }
+:root .mini-player[data-landed='flight'] :is(.mini-meta, .mini-controls) { animation: qt-bar-in 200ms linear; }
+@keyframes qt-bar-in { from { opacity: 0; } }
+/* Opening: the picture goes up, the bar itself goes. */
+:root .mini-player.qt-leaving { background: transparent; border-color: transparent; box-shadow: none; pointer-events: none; }
+:root .mini-player.qt-leaving .mini-video { background: none; }
+:root .mini-player.qt-leaving :is(.mini-meta, .mini-controls, .mini-progress, .mini-loading) { opacity: 0; animation: none; transition: opacity 100ms linear; }
+.mini-tap { position: absolute; inset: 0; border: 0; padding: 0; background: none; cursor: pointer; }
+@media (max-width: 760px), (max-height: 500px) and (pointer: coarse), (max-height: 500px) and (hover: none) {
+  :root .mini-player .mini-tap { right: auto; width: auto; height: 100%; aspect-ratio: 16 / 9; }
+}
+/* Messages at the bottom go above the mini player, never over it (MiniPlayer.tsx measures it). Not
+   where they sit elsewhere: at the top over Revs or a full-screen video, at the bottom with the
+   keyboard or search open (the bar is hidden then). */
+:root[data-mini]:not(.kb-open, .revs-open, [data-search='open']) .toasts:not(.page:fullscreen > .toasts) {
+  bottom: calc(var(--qt-mini-clear, 0px) + 10px);
+}

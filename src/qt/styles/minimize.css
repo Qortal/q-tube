@@ -1,0 +1,85 @@
+/* Drag the video down to minimize it, and the mini player's loading state and swipes
+   (lib/minimize.ts, components/MiniPlayer.tsx). Transforms and opacity only while a finger moves. */
+
+/* ================================================================ the watch page */
+/* While a drag down can start (phone or tablet layout, page at the top): the page still scrolls
+   up and sideways from the player and two fingers still zoom; a downward move is left to
+   lib/minimize.ts. */
+[data-qt-min='on'] {
+  touch-action: pan-x pan-down pinch-zoom;
+}
+/* The page following the finger, shrinking towards the mini player. */
+.qt-min-drag {
+  transform-origin: 0 0;
+  will-change: transform;
+}
+/* What fades out around the player (Up next, the title, comments). */
+.qt-min-fade {
+  will-change: opacity;
+}
+
+/* ================================================================ the mini player */
+/* Loading: over the picture, shown only when it takes a moment. */
+.mini-loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 2px;
+  background: rgba(0, 0, 0, 0.45);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  text-align: center;
+  pointer-events: none;
+  animation: qt-mini-wait 160ms linear 250ms both;
+}
+.mini-loading.failed {
+  animation: none;
+  padding: 0 6px;
+}
+.mini-loading svg {
+  width: 22px;
+  height: 22px;
+  animation: spin 0.9s linear infinite;
+}
+@keyframes qt-mini-wait {
+  from {
+    opacity: 0;
+  }
+}
+/* The bar follows the finger (its entry animation is off from the first move on: player-host.css). */
+.mini-player.qt-swiping {
+  will-change: transform, opacity;
+}
+
+/* The phone bar (same layouts as qtube.css): the picture is the bar's left end. Swipes belong
+   to lib/minimize.ts; nothing scrolls under the bar. */
+@media (max-width: 760px),
+  (max-height: 500px) and (pointer: coarse),
+  (max-height: 500px) and (hover: none) {
+  :root .mini-player {
+    touch-action: none;
+  }
+  :root .mini-player .mini-loading {
+    right: auto;
+    width: auto;
+    aspect-ratio: 16 / 9;
+  }
+  :root .mini-player .mini-loading svg {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+[data-motion='reduced'] .mini-loading svg {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mini-loading svg {
+    animation: none;
+  }
+}

@@ -1,5 +1,6 @@
+import { useEffect, useRef } from 'react';
 import VideoLibraryIcon from '@mui/icons-material/VideoLibrary';
-import { Box, Modal, useTheme } from '@mui/material';
+import { Modal, useTheme } from '@mui/material';
 import { useSetAtom } from 'jotai';
 import { useAuth } from 'qapp-core';
 
@@ -14,6 +15,12 @@ import { PublishVideoInitializer } from './components/1-PublishVideoInitializer.
 import { VideoFileDataForm } from './components/2-VideoFileDataForm.tsx';
 import { VideoFormActionButtons } from './components/4-VideoFormActionButtons.tsx';
 import { VideoReferenceDataForm } from './components/2-VideoReferenceDataForm.tsx';
+import {
+  DiscardChangesDialog,
+  EditorCloseButton,
+  EditorHeader,
+} from './components/EditorParts.tsx';
+import { editorSheetSx, useCloseGuard } from './components/editorLayout.ts';
 
 import {
   ModalBody,
@@ -26,9 +33,11 @@ import { useVideoPublishingWorkflow } from './useVideoPublishingWorkflow.tsx';
 
 interface PublishVideoProps {
   afterClose?: () => void;
+  /** Open the publish window right away (no menu button). */
+  autoOpen?: boolean;
 }
 
-export const PublishVideo = ({ afterClose }: PublishVideoProps) => {
+export const PublishVideo = ({ afterClose, autoOpen }: PublishVideoProps) => {
   const { t } = useTranslation(['core', 'category']);
   const theme = useTheme();
   const setNotification = useSetAtom(setNotificationAtom);
@@ -37,9 +46,33 @@ export const PublishVideo = ({ afterClose }: PublishVideoProps) => {
   // Initialize the consolidated video publishing workflow
   const workflow = useVideoPublishingWorkflow(setNotification, afterClose);
   const isEditing = false;
+  const opened = useRef(false);
+  useEffect(() => {
+    if (autoOpen && !opened.current) {
+      opened.current = true;
+      workflow.openModal();
+    }
+  }, [autoOpen, workflow]);
+  const wasOpen = useRef(false);
+  useEffect(() => {
+    if (workflow.isOpen) wasOpen.current = true;
+    else if (autoOpen && wasOpen.current) {
+      wasOpen.current = false;
+      afterClose?.();
+    }
+  }, [workflow.isOpen, autoOpen, afterClose]);
+  // A video file or a QDN video was picked, or the playlist step was reached: closing asks first.
+  const dirty =
+    workflow.files.length > 0 ||
+    !workflow.isQortalLinkEmpty ||
+    workflow.step !== 'videos';
+  const { requestClose, modalProps, discardDialog } = useCloseGuard(
+    workflow.onClose,
+    dirty
+  );
   return (
     <>
-      {username && (
+      {username && !autoOpen && (
         <>
           {isEditing ? null : (
             <StyledButton
@@ -69,38 +102,43 @@ export const PublishVideo = ({ afterClose }: PublishVideoProps) => {
 
       <Modal
         open={workflow.isOpen}
+        {...modalProps}
         aria-labelledby="modal-title"
         aria-describedby="modal-description"
       >
         <ModalBody
-          sx={{
-            width: '100%',
-            backgroundColor: 'background.paper',
-          }}
+          sx={[
+            {
+              width: '100%',
+              backgroundColor: 'background.paper',
+            },
+            editorSheetSx,
+          ]}
         >
-          <Box
-            sx={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-            }}
-          >
+          <EditorHeader>
             {isEditing ? (
-              <NewCrowdfundTitle>
+              <NewCrowdfundTitle id="modal-title">
                 {t('core:publish.update_video', {
                   postProcess: 'capitalizeEachFirstChar',
                 })}
               </NewCrowdfundTitle>
             ) : (
-              <NewCrowdfundTitle>
+              <NewCrowdfundTitle id="modal-title">
                 {t('core:publish.publish_videos', {
                   postProcess: 'capitalizeEachFirstChar',
                 })}
               </NewCrowdfundTitle>
             )}
-          </Box>
+            <EditorCloseButton
+              onClick={requestClose}
+              label={t('core:action.close', {
+                postProcess: 'capitalizeFirstChar',
+              })}
+            />
+          </EditorHeader>
 
-          <PublishVideoProvider value={workflow}>
+          {/* Cancel asks first too when something would be lost. */}
+          <PublishVideoProvider value={{ ...workflow, onClose: requestClose }}>
             {workflow.step === 'videos' && (
               <>
                 <PublishVideoInitializer />
@@ -123,6 +161,10 @@ export const PublishVideo = ({ afterClose }: PublishVideoProps) => {
           </PublishVideoProvider>
         </ModalBody>
       </Modal>
+      <DiscardChangesDialog
+        {...discardDialog}
+        message="The videos you picked have not been published and will be dropped."
+      />
     </>
   );
 };

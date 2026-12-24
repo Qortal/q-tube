@@ -1,0 +1,149 @@
+/* Watch next picker (WatchNextPicker.tsx): two numbered slots and a search list. Theme tokens only. */
+.watch-next {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.watch-next-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.watch-next-label {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-1);
+}
+.watch-next-hint {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--text-3);
+}
+.watch-next-slots {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.watch-next-slot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 6px 8px;
+  border-radius: var(--r);
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+}
+.watch-next-slot-empty {
+  border-style: dashed;
+  background: none;
+  font-size: 13px;
+}
+.watch-next-num {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--r-full);
+  background: var(--surface-3);
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 700;
+}
+.watch-next-thumb {
+  flex: none;
+  width: 72px;
+}
+.watch-next-thumb .vthumb {
+  border-radius: var(--r-sm);
+}
+.watch-next-text,
+.watch-next-option .grow {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.watch-next-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-1);
+}
+.watch-next-meta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  color: var(--text-3);
+}
+.watch-next-actions {
+  display: flex;
+  flex: none;
+  gap: 2px;
+}
+.watch-next-combo {
+  position: relative;
+}
+.watch-next-combo > svg {
+  position: absolute;
+  left: 10px;
+  top: 19px;
+  width: 16px;
+  height: 16px;
+  transform: translateY(-50%);
+  color: var(--text-3);
+  pointer-events: none;
+}
+.watch-next-combo .input {
+  width: 100%;
+  padding-left: 34px;
+}
+.watch-next-list {
+  margin-top: 6px;
+  max-height: min(40vh, 300px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px;
+  border-radius: var(--r);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-1);
+  box-shadow: var(--shadow-2);
+}
+.watch-next-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 8px;
+  border-radius: 9px;
+  cursor: pointer;
+}
+.watch-next-option.active {
+  background: var(--surface-2);
+}
+.watch-next-option[aria-disabled='true'] {
+  opacity: 0.6;
+}
+.watch-next-option > svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--text-3);
+}
+.watch-next-empty {
+  padding: 10px 8px;
+  font-size: 13px;
+  color: var(--text-3);
+}
+.watch-next-note {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--warning);
+}

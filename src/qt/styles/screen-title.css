@@ -1,0 +1,758 @@
+/* Screen mode: a movie's or series' page (lazy: loaded with it). A person's page is in screen-person.css.
+   The grid follows Subscreen's title page: stage on top on phones; poster, info and stage side by
+   side from 900px of page width. Sizes are the page's own width (container), not the window's. */
+
+.scr-title {
+  container: scr-title / inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  min-width: 0;
+  padding-bottom: 32px;
+}
+
+/* ---------------------------------------------------------------- the grid */
+
+.scr-title-grid {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  grid-template-areas:
+    'stage stage'
+    'poster info'
+    'actions actions'
+    'rating rating'
+    'desc desc';
+  gap: 14px 16px;
+  align-items: start;
+  min-width: 0;
+}
+.scr-title-stage {
+  grid-area: stage;
+  min-width: 0;
+}
+.scr-title-poster {
+  grid-area: poster;
+  min-width: 0;
+}
+.scr-title-info {
+  grid-area: info;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.scr-title-actions {
+  grid-area: actions;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.scr-title-rating {
+  grid-area: rating;
+  min-width: 0;
+}
+.scr-title-desc {
+  grid-area: desc;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+@container scr-title (min-width: 600px) {
+  .scr-title-grid {
+    grid-template-columns: 128px minmax(0, 1fr);
+    gap: 16px 22px;
+  }
+}
+
+@container scr-title (min-width: 900px) {
+  .scr-title-grid {
+    grid-template-columns: 220px minmax(220px, 0.72fr) minmax(320px, 1.28fr);
+    grid-template-rows: auto auto 1fr auto;
+    grid-template-areas:
+      'poster info stage'
+      'poster actions stage'
+      'poster rating stage'
+      'desc desc desc';
+    gap: 16px 24px;
+  }
+  /* Wide player: the stage across the page, the rest below it. */
+  .scr-title-grid.is-wide {
+    grid-template-rows: auto auto auto 1fr auto;
+    grid-template-areas:
+      'stage stage stage'
+      'poster info info'
+      'poster actions actions'
+      'poster rating rating'
+      'desc desc desc';
+  }
+}
+
+/* ---------------------------------------------------------------- the stage */
+
+.scr-stage {
+  position: relative;
+  min-width: 0;
+}
+/* The stage keeps the page's margins, so on a small phone (360-375 px wide) the player is under
+   200 px tall: a tighter Up next card, or its top edge is cut off. */
+@container qp (max-width: 360px) {
+  .scr-stage .qplayer:not(.full) .qp-upnext {
+    bottom: 76px;
+    padding: 6px 12px;
+  }
+  .scr-stage .qplayer:not(.full) .qp-upnext-body {
+    gap: 4px;
+  }
+  /* Play now with its count and Cancel fit beside the poster. */
+  .scr-stage .qplayer:not(.full) .qp-upnext.has-thumb .row {
+    gap: 6px;
+  }
+  .scr-stage .qplayer:not(.full) .qp-upnext.has-thumb .qp-chip {
+    padding: 0 8px;
+  }
+}
+/* The player here is narrower than on the watch page: with Previous and Next both in its row, the
+   buttons stand closer and only the time played shows, so that the last one is not cut off. */
+@container qp (max-width: 480px) {
+  .scr-stage .qp-row:has([aria-label='Previous video']):has([aria-label='Next video']) {
+    gap: 2px;
+  }
+  .scr-stage .qp-row:has([aria-label='Previous video']):has([aria-label='Next video']) .qp-btn {
+    width: 36px;
+  }
+  .scr-stage .qp-row:has([aria-label='Previous video']):has([aria-label='Next video']) .qp-time .faint {
+    display: none;
+  }
+}
+/* The player sizes itself (16:9, as on the Watch page); the cover and the trailer match it. */
+.scr-stage-cover,
+.scr-stage-trailer {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 74vh;
+  overflow: hidden;
+  border-radius: 18px;
+  background: var(--surface-3);
+  box-shadow: var(--shadow-2);
+}
+.scr-stage-cover {
+  display: grid;
+  place-items: center;
+  /* White on a dark shade in every look, as on the player: the picture behind can be any colour. */
+  color: #fff;
+}
+.scr-stage-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+/* A tall poster is never stretched over the wide stage: blurred and dimmed behind the button. */
+.scr-stage-cover.is-blur .scr-stage-img {
+  inset: -8%;
+  width: 116%;
+  height: 116%;
+  filter: blur(28px) saturate(1.1);
+  opacity: 0.7;
+}
+.scr-stage-shade {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.66) 85%);
+}
+.scr-stage-cover.is-blur .scr-stage-shade,
+.scr-stage-cover.is-none .scr-stage-shade {
+  background: rgba(0, 0, 0, 0.6);
+}
+/* Pointing at the cover with a mouse plays the preview frames, as on video cards; the shade
+   lifts so they show, the button stays. */
+.scr-stage-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 200ms var(--ease);
+  pointer-events: none;
+}
+.scr-stage-frame.show {
+  opacity: 1;
+}
+.scr-stage-shade {
+  transition: opacity var(--t) var(--ease);
+}
+.scr-stage-cover.is-previewing .scr-stage-shade {
+  opacity: 0.45;
+}
+.scr-stage-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  height: 4px;
+  display: flex;
+  gap: 2px;
+}
+.scr-stage-bar i {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.35);
+}
+.scr-stage-bar i.on {
+  background: var(--accent);
+}
+.scr-stage-center {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 16px;
+  text-align: center;
+}
+.scr-stage-play {
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  border: 0;
+  border-radius: var(--r-full);
+  background: var(--accent);
+  color: var(--text-on-accent);
+  box-shadow: var(--shadow-2);
+  cursor: pointer;
+  transition: transform var(--t-fast) var(--ease);
+}
+.scr-stage-play:hover:not(:disabled) {
+  transform: scale(1.06);
+}
+.scr-stage-play:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+.scr-stage-play svg {
+  width: 28px;
+  height: 28px;
+  margin-left: 3px;
+}
+.scr-stage-play .spin {
+  margin-left: 0;
+}
+.scr-stage-label {
+  font-size: 15px;
+  font-weight: 700;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
+}
+.scr-stage-left {
+  font-size: 12.5px;
+  opacity: 0.9;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
+}
+.scr-stage-over {
+  position: absolute;
+  left: 12px;
+  bottom: 14px;
+}
+.scr-stage-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.28);
+}
+.scr-stage-progress i {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+.scr-stage-trailer video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: var(--surface-3);
+}
+.scr-stage-trailer .qp-cover {
+  position: absolute;
+  inset: 0;
+}
+.scr-stage-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: rgba(0, 0, 0, 0.6);
+}
+/* Each look's player frame: the cover and the trailer keep the shape of the player they stand in for. */
+:root[data-ui-theme='lite'] .scr-stage-cover,
+:root[data-ui-theme='lite'] .scr-stage-trailer {
+  border-radius: 0;
+  box-shadow: none;
+}
+:root[data-ui-theme='black'] :is(.scr-stage-cover, .scr-stage-trailer, .scr-stage-play),
+:root[data-ui-theme='white'] :is(.scr-stage-cover, .scr-stage-trailer, .scr-stage-play) {
+  box-shadow: none;
+}
+/* Full screen goes on the Shell's .page (QPlayer.tsx, .page:fullscreen in qtube.css): only the
+   player shows in it, as on the Watch page. */
+/* Twice .page: the Lite look pads the page on phones. */
+:root[data-ui-theme] .page.page:fullscreen {
+  padding: 0;
+}
+:root .page:fullscreen .scr-title > :not(.scr-title-grid),
+:root .page:fullscreen .scr-title-grid > :not(.scr-title-stage) {
+  display: none;
+}
+:root .page:fullscreen :is(.scr-title, .scr-title-grid, .scr-title-stage, .scr-stage) {
+  display: block;
+  height: 100%;
+  padding: 0;
+}
+:root .page:fullscreen .scr-stage .qplayer {
+  height: 100%;
+  max-height: none;
+  aspect-ratio: auto;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* ---------------------------------------------------------------- info */
+
+.scr-title-name {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: var(--text-1);
+  overflow-wrap: anywhere;
+}
+@container scr-title (min-width: 600px) {
+  .scr-title-name {
+    font-size: 26px;
+  }
+}
+@container scr-title (min-width: 900px) {
+  .scr-title-name {
+    font-size: 30px;
+  }
+}
+.scr-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.scr-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: var(--r-full);
+  border: 1px solid var(--border);
+  background: var(--surface-1);
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.scr-tag.is-link {
+  text-decoration: none;
+}
+.scr-tag.is-link:hover {
+  color: var(--text-1);
+  border-color: var(--border-strong);
+}
+.scr-tag.is-accent {
+  border-color: transparent;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+.scr-ep-now-title {
+  font-size: 14.5px;
+  font-weight: 650;
+  color: var(--text-1);
+}
+.scr-publishers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+}
+.scr-publisher {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  max-width: 100%;
+  color: var(--text-2);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.scr-publisher:hover {
+  color: var(--text-1);
+}
+.scr-title-actions .on {
+  color: var(--accent-text);
+  border-color: var(--accent);
+}
+
+/* ---------------------------------------------------------------- rating */
+
+.scr-rate {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  background: var(--surface-1);
+}
+.scr-rate-head {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+.scr-rate-star {
+  align-self: center;
+  width: 20px;
+  height: 20px;
+  flex: none;
+  color: #e4c25a;
+  fill: #c9a227;
+}
+.scr-rate-avg {
+  font-size: 22px;
+  font-weight: 800;
+  color: #e4c25a;
+}
+:root[data-theme='light'] .scr-rate-avg {
+  color: #c9a227;
+}
+.scr-rate-of {
+  color: var(--text-3);
+  font-size: 13px;
+}
+.scr-rate-count,
+.scr-rate-none {
+  color: var(--text-3);
+  font-size: 13px;
+}
+.scr-rate-count {
+  margin-left: 4px;
+}
+.scr-rate-picker {
+  display: flex;
+  gap: 2px;
+  min-width: 0;
+}
+/* Ten stars on one line: they shrink in a narrow column. */
+.scr-rate-pick {
+  display: grid;
+  place-items: center;
+  flex: 1 1 0;
+  min-width: 18px;
+  max-width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--text-3);
+  cursor: pointer;
+}
+.scr-rate-pick svg {
+  width: min(20px, 100%);
+  height: 20px;
+}
+.scr-rate-pick.on {
+  color: #e4c25a;
+}
+.scr-rate-pick.on svg {
+  fill: #c9a227;
+}
+.scr-rate-pick:focus-visible {
+  outline: 2px solid var(--focus);
+}
+.scr-rate-pick[aria-disabled='true'] {
+  cursor: default;
+  opacity: 0.55;
+}
+.scr-rate-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+}
+.scr-rate-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--text-2);
+  font-size: 13px;
+}
+/* With the name it goes out under: one line, a long name is cut. */
+.scr-rate-label:has(.truncate) {
+  white-space: nowrap;
+}
+.scr-rate-label b {
+  color: var(--text-1);
+}
+.scr-rate-hint {
+  margin: 0;
+  font-size: 13px;
+}
+
+/* ---------------------------------------------------------------- description */
+
+.scr-desc {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+}
+.scr-desc-label {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-2);
+}
+.scr-desc-text {
+  max-width: 78ch;
+  color: var(--text-2);
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+/* Folded to whole lines, ending in "…" (DESCRIPTION_LINES in ScreenTitlePage.tsx). */
+.scr-desc.is-folded .scr-desc-text {
+  display: -webkit-box;
+  -webkit-line-clamp: 6;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ---------------------------------------------------------------- sections below */
+
+.scr-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.scr-section .scr-section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 18px;
+  font-weight: 750;
+  color: var(--text-1);
+}
+.scr-section .scr-section-title svg {
+  width: 18px;
+  height: 18px;
+  color: var(--text-3);
+}
+.scr-section .scr-count {
+  font-size: 13px;
+  font-weight: 600;
+}
+.scr-empty-note {
+  margin: 0;
+  font-size: 13px;
+}
+.subs-line-more {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--accent-text);
+  cursor: pointer;
+}
+.subs-line-more:hover {
+  text-decoration: underline;
+}
+.subs-line-more:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+.scr-title-notice {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 720px;
+}
+
+/* episodes */
+.scr-season-chips {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 6px 0;
+  background: var(--bg);
+}
+.scr-season {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  scroll-margin-top: 56px;
+}
+.scr-ep-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  gap: 16px 14px;
+}
+.scr-ep {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+  border-radius: var(--r);
+}
+.scr-ep:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+.scr-ep-thumb {
+  position: relative;
+}
+.scr-ep.is-selected .scr-ep-thumb .vthumb {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.scr-ep-blank {
+  display: grid;
+  place-items: center;
+  color: var(--text-3);
+  background: var(--surface-2);
+}
+.scr-ep-now {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  background: var(--accent);
+  color: var(--text-on-accent);
+}
+.scr-ep-meta {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'code len'
+    'title title';
+  gap: 2px 8px;
+  min-width: 0;
+}
+.scr-ep-code {
+  grid-area: code;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-3);
+}
+.scr-ep.is-selected .scr-ep-code {
+  color: var(--accent-text);
+}
+.scr-ep-len {
+  grid-area: len;
+  font-size: 12px;
+}
+.scr-ep-title {
+  grid-area: title;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--text-1);
+}
+
+/* cast & crew, community */
+.scr-title-lower {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px;
+}
+@container scr-title (min-width: 900px) {
+  .scr-title-lower {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    align-items: start;
+  }
+  /* Beside Cast & crew, the first block on the right starts on the same line: no gap or rule above it. */
+  .scr-title .scr-title-lower > .scr-community > :first-child {
+    margin-top: 0;
+  }
+  .scr-title .scr-title-lower > .scr-community > .comments:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+}
+.scr-cast-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.scr-cast-role {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+.scr-cast-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr));
+  gap: 8px;
+}
+.scr-person-chip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 6px 10px 6px 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-full);
+  background: var(--surface-1);
+  color: var(--text-1);
+  text-decoration: none;
+}
+.scr-person-chip:hover {
+  border-color: var(--border-strong);
+}
+.scr-person-chip:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+}
+.scr-person-chip .prs-portrait {
+  flex: none;
+  width: 40px;
+}
+.scr-person-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.25;
+}
+.scr-person-text span {
+  font-size: 12px;
+}
+.scr-community {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+.scr-related:empty {
+  display: none;
+}

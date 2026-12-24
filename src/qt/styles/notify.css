@@ -1,0 +1,692 @@
+/* Notifications: the bell in the top bar, its page, and the comment it opens at. Tokens only. */
+
+/* ---------------------------------------------------------------- the bell */
+.notify-bell {
+  position: relative;
+}
+.notify-badge {
+  position: absolute;
+  top: 2px;
+  right: 1px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: var(--r-full);
+  background: var(--accent);
+  box-shadow: 0 0 0 2px var(--bg);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 16px;
+  color: var(--text-on-accent);
+  text-align: center;
+  pointer-events: none;
+}
+.notify-bell[aria-current='page'] {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+/* A download going on: a small ring at the bell's foot, filled as far as it is (turning when that
+   is not known). */
+.notify-saving {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  width: 12px;
+  height: 12px;
+  border-radius: var(--r-full);
+  background: conic-gradient(var(--accent) var(--p, 25%), var(--surface-3) 0);
+  box-shadow: 0 0 0 2px var(--bg);
+  -webkit-mask: radial-gradient(circle, transparent 2.5px, #000 3px);
+  mask: radial-gradient(circle, transparent 2.5px, #000 3px);
+  pointer-events: none;
+}
+.notify-saving.spin,
+.note-kind .spin {
+  animation: spin 1s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .notify-saving.spin,
+  .note-kind .spin {
+    animation-duration: 3s;
+  }
+}
+:root[data-ui-theme='lite'] .topbar .notify-saving {
+  box-shadow: 0 0 0 2px var(--lite-bar);
+}
+/* Lite's light app bar is the accent (or a darker one): the ring is white on it. */
+:root[data-ui-theme='lite'][data-theme='light'] .topbar .notify-saving {
+  background: conic-gradient(var(--lite-bar-fg) var(--p, 25%), color-mix(in srgb, var(--lite-bar-fg) 35%, transparent) 0);
+}
+/* Lite's light app bar is the accent itself: the count is a white pill on it. */
+:root[data-ui-theme='lite'] .topbar .notify-badge {
+  box-shadow: 0 0 0 2px var(--lite-bar);
+}
+:root[data-ui-theme='lite'][data-theme='light'] .topbar .notify-badge {
+  background: var(--lite-bar-fg);
+  color: var(--lite-bar);
+}
+
+/* The short list under the bell is open. */
+.topbar .notify-bell[aria-expanded='true'] {
+  background: var(--surface-2);
+  color: var(--text-1);
+}
+:root[data-ui-theme='lite'] .topbar .notify-bell[aria-expanded='true'] {
+  background: var(--lite-bar-hover);
+  color: var(--lite-bar-fg);
+}
+
+/* ---------------------------------------------------------------- the list under the bell (NotifyPanel.tsx)
+   The look's menu (.menu in components.css and lite.css), narrow: its right side in line with the
+   bell's, 380 px wide or the width less a margin each side when that is less (left and width are
+   set by the script, so also on a phone held sideways). --pop-top is the bell's foot; GO's bar adds
+   --host-top, as it does to the top bar. At most 70% of the window high; the list scrolls inside it
+   and not the page under it. */
+:root[data-ui-theme] .menu.notify-pop {
+  display: flex;
+  flex-direction: column;
+  top: calc(var(--pop-top, 64px) + var(--pop-host, 0px));
+  min-width: 0;
+  max-width: calc(100vw - 16px);
+  max-height: min(70vh, calc(100vh - var(--pop-top, 64px) - var(--pop-host, 0px) - 12px));
+  padding: 0;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  --note-ring: var(--surface-1);
+}
+:root[data-ui-theme='lite'] .menu.notify-pop {
+  --note-ring: var(--lite-menu);
+}
+:root[data-host-bars] .notify-pop {
+  --pop-host: var(--host-top, 0px);
+}
+:root[data-motion='reduced'] .notify-pop {
+  animation: none;
+}
+.notify-pop:focus {
+  outline: none;
+}
+.notify-pop-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 8px 8px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.notify-pop-head h2 {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: 0;
+  color: var(--text-1);
+}
+.notify-pop-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 6px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.notify-pop .day-head {
+  margin: 6px 8px;
+  font-size: 13px;
+}
+.notify-pop .note-section + .note-section {
+  margin-top: 4px;
+}
+.notify-pop .save-section {
+  margin-bottom: 4px;
+}
+.notify-pop .save-head {
+  padding-right: 8px;
+}
+.notify-pop .note-row {
+  gap: 10px;
+  padding: 8px 22px 8px 8px;
+}
+.notify-pop .save-row {
+  gap: 12px;
+  padding-right: 32px;
+}
+.notify-pop .save-row.running {
+  padding-right: 8px;
+}
+.notify-pop .save-pic {
+  width: 104px;
+}
+.notify-pop .save-state {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 13px;
+  line-height: 18px;
+}
+/* The rest of the downloads, on the page. */
+.notify-pop .save-more {
+  display: block;
+  margin: 2px 8px 0;
+  font-size: 13px;
+}
+.notify-pop .note-line,
+.notify-pop .note-text {
+  font-size: 13px;
+  line-height: 18px;
+}
+/* Short rows: who and what in three lines at most, what they said in one (the page shows the whole
+   line and two lines of what they said). */
+.notify-pop .note-line {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+.notify-pop .note-text {
+  -webkit-line-clamp: 1;
+}
+.notify-pop .note-meta {
+  font-size: 12px;
+  line-height: 16px;
+}
+/* A Super Like's amount goes under the line, where the three lines cannot cut it off. */
+.notify-pop .note-line .note-qort {
+  display: none;
+}
+.notify-pop .note-meta-qort {
+  display: inline;
+}
+.notify-pop .note-pic {
+  width: 72px;
+}
+.notify-pop .note-dot {
+  right: 8px;
+}
+.notify-pop .banner {
+  margin: 4px 4px 8px;
+}
+/* Smaller than the page's, in every look (Lite's own .empty rules start with :root[data-ui-theme]). */
+:root[data-ui-theme] .notify-pop .empty {
+  gap: 8px;
+  padding: 24px 16px;
+}
+:root[data-ui-theme] .notify-pop .empty .empty-icon {
+  width: 44px;
+  height: 44px;
+  margin-bottom: 2px;
+  border-radius: 14px;
+}
+:root[data-ui-theme] .notify-pop .empty .empty-icon svg {
+  width: 22px;
+  height: 22px;
+}
+:root[data-ui-theme] .notify-pop .empty h3 {
+  font-size: 15px;
+}
+:root[data-ui-theme] .notify-pop .empty p {
+  font-size: 13px;
+}
+.notify-pop-all {
+  display: block;
+  flex: none;
+  width: 100%;
+  height: 44px;
+  border: 0;
+  border-top: 1px solid var(--border);
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent-text);
+  cursor: pointer;
+}
+.notify-pop-all:hover {
+  background: var(--surface-2);
+}
+/* The list cuts off what is outside it: See all's ring is drawn inside it. */
+:root[data-ui-theme] .notify-pop-all:focus-visible {
+  box-shadow: inset var(--focus);
+}
+:root[data-ui-theme='lite'] .notify-pop-all:hover {
+  background: color-mix(in srgb, var(--text-1) 8%, transparent);
+}
+
+/* ---------------------------------------------------------------- the page */
+/* This file loads before layout.css (App.tsx comes first): .page-head's own rules need the extra class. */
+.page-head.notify-head .actions {
+  align-items: center;
+}
+.note-section + .note-section {
+  margin-top: 20px;
+}
+.note-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.note-item {
+  position: relative;
+}
+.note-item + .note-item::before {
+  content: '';
+  position: absolute;
+  inset: 0 10px auto;
+  border-top: 1px solid var(--border);
+}
+.note-row {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 28px 12px 10px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--t-fast);
+}
+div.note-row {
+  cursor: default;
+}
+.note-row.unread {
+  background: var(--accent-softer);
+}
+@media (hover: hover) {
+  button.note-row:hover {
+    background: var(--surface-2);
+  }
+  button.note-row.unread:hover {
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+  }
+}
+.note-row.still {
+  cursor: default;
+}
+.note-faces {
+  position: relative;
+  flex: none;
+  width: 40px;
+  height: 40px;
+}
+/* Two people: the second one down and to the right, over only the first one's corner. */
+.note-faces.two > :first-child {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+.note-faces.two > :nth-child(2) {
+  position: absolute;
+  right: -8px;
+  bottom: -8px;
+  box-shadow: 0 0 0 2px var(--note-ring, var(--bg));
+  border-radius: var(--r-full);
+}
+.note-kind {
+  position: absolute;
+  right: -6px;
+  bottom: -6px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--r-full);
+  background: var(--accent);
+  box-shadow: 0 0 0 2px var(--note-ring, var(--bg));
+  color: var(--text-on-accent);
+}
+.note-faces.two .note-kind {
+  right: auto;
+  left: -6px;
+}
+.note-kind svg {
+  width: 11px;
+  height: 11px;
+}
+.note-main {
+  display: grid;
+  flex: 1;
+  gap: 4px;
+  min-width: 0;
+}
+.note-line {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+.note-line strong {
+  font-weight: 600;
+  color: var(--text-1);
+}
+.note-title-wait {
+  display: inline-block;
+  vertical-align: middle;
+}
+.note-qort {
+  font-weight: 700;
+  color: var(--accent-text);
+}
+/* Its copy under the line, for the list under the bell. */
+.note-meta-qort {
+  display: none;
+}
+.note-gone {
+  color: var(--text-2);
+}
+.note-text {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--text-1);
+  overflow-wrap: anywhere;
+}
+.note-meta {
+  font-size: 12.5px;
+  line-height: 17px;
+  /* --text-3 is too faint on an unread row's tint in the light looks (white: 2.6:1). */
+  color: var(--text-2);
+}
+.note-pic {
+  flex: none;
+  width: 96px;
+}
+.note-pic:empty {
+  display: none;
+}
+.note-pic .vthumb {
+  border-radius: 8px;
+}
+.note-tile {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--text-3);
+}
+.note-tile svg {
+  width: 20px;
+  height: 20px;
+}
+.note-tile.is-rev {
+  overflow: hidden;
+}
+.note-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.note-dot {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  width: 8px;
+  height: 8px;
+  margin-top: -4px;
+  border-radius: var(--r-full);
+  background: var(--accent);
+}
+.note-foot {
+  margin: 20px 0 0;
+  font-size: 13px;
+  color: var(--text-3);
+  text-align: center;
+}
+
+/* ---------------------------------------------------------------- downloads (SaveList.tsx) */
+.save-section {
+  margin-bottom: 20px;
+}
+.save-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.save-head .link-btn {
+  font-size: 13px;
+}
+.save-row {
+  align-items: center;
+  gap: 14px;
+  padding-right: 40px;
+}
+.save-row.running {
+  padding-right: 10px;
+}
+/* The video's picture. While it runs it is dimmer, so the ring over it reads on any picture. */
+.save-pic {
+  position: relative;
+  flex: none;
+  align-self: flex-start;
+  width: 136px;
+}
+.save-pic .vthumb,
+.save-pic .note-tile {
+  border-radius: 10px;
+}
+.save-pic .vthumb img.poster {
+  transition:
+    opacity var(--t),
+    filter var(--t-slow) var(--ease);
+}
+.save-pic.running .vthumb img.poster {
+  filter: brightness(0.55);
+}
+.save-pic.running .note-tile svg {
+  opacity: 0;
+}
+.save-ring {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #fff;
+}
+/* How far is not known: a piece of it goes round. */
+.save-ring.turning > svg:first-child {
+  animation: save-ring-turn 1.1s linear infinite;
+}
+@keyframes save-ring-turn {
+  to {
+    rotate: 360deg;
+  }
+}
+:root[data-motion='reduced'] .save-ring.turning > svg:first-child {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .save-ring.turning > svg:first-child {
+    animation: none;
+  }
+}
+.save-ring > * {
+  grid-area: 1 / 1;
+}
+.save-ring > svg:first-child {
+  width: 42px;
+  height: 42px;
+  fill: rgba(0, 0, 0, 0.45);
+  stroke: rgba(255, 255, 255, 0.28);
+  stroke-width: 3;
+  border-radius: 50%;
+  transform: rotate(-90deg);
+}
+.save-ring .save-ring-on {
+  fill: none;
+  stroke: #fff;
+  stroke-linecap: round;
+  transition: stroke-dashoffset var(--t-slow) var(--ease);
+}
+.save-ring > svg:not(:first-child) {
+  position: relative;
+  width: 17px;
+  height: 17px;
+}
+.save-ring > b {
+  position: relative;
+  font-size: 12.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+[data-held] .save-ring .save-ring-on {
+  stroke: rgba(255, 255, 255, 0.6);
+}
+/* Only the sound is saved: a note in the picture's corner. */
+.save-sound {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.7);
+  color: #fff;
+}
+.save-sound svg {
+  width: 12px;
+  height: 12px;
+}
+.save-pic .note-kind {
+  right: -5px;
+  bottom: -5px;
+}
+.note-kind.is-save-failed {
+  background: var(--danger);
+}
+.note-kind.is-save-cancelled {
+  background: var(--surface-3);
+  color: var(--text-2);
+}
+.note-kind.is-save-saved {
+  background: var(--success);
+}
+/* Handed to the host, which does not say when the file is written. */
+.note-kind.is-save-handed {
+  background: var(--surface-3);
+  color: var(--text-1);
+}
+.save-title strong {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.save-state {
+  font-size: 13.5px;
+  line-height: 19px;
+  color: var(--text-1);
+  overflow-wrap: anywhere;
+}
+.save-state.failed {
+  color: var(--danger);
+}
+/* How far it is, and Cancel at the end of the line. */
+.save-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 20px;
+}
+.save-cancel {
+  flex: none;
+  margin: -8px -6px;
+  padding: 8px 6px;
+  font-size: 13px;
+}
+/* The file's name, whole: it is what to look for in the folder. */
+.save-file {
+  overflow-wrap: anywhere;
+  color: var(--text-1);
+}
+.save-pic.opens,
+.save-title.opens {
+  cursor: pointer;
+}
+button.save-title {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+}
+.save-title.opens:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.save-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+  margin: 1px 0 -5px;
+}
+.save-actions .link-btn {
+  padding: 5px 0;
+  font-size: 13px;
+}
+.save-actions:empty {
+  display: none;
+}
+.save-dismiss {
+  position: absolute;
+  top: 8px;
+  right: 4px;
+}
+
+@media (max-width: 760px) {
+  /* Mark all read sits beside the title when they fit (Lite's smaller title), else under it:
+     "Notifications" is never broken inside the word. */
+  .page-head.notify-head {
+    align-items: flex-start;
+  }
+  .page-head.notify-head .titles {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .page-head.notify-head h1 {
+    overflow-wrap: normal;
+  }
+  .page-head.notify-head .actions {
+    flex: none;
+    flex-wrap: nowrap;
+    margin-left: auto;
+  }
+  .note-row {
+    padding: 12px 22px 12px 8px;
+  }
+  .note-pic {
+    width: 80px;
+  }
+  .note-dot {
+    right: 8px;
+  }
+  .save-row {
+    gap: 12px;
+    padding-right: 36px;
+  }
+  .save-pic {
+    width: 112px;
+  }
+}
+
+/* ---------------------------------------------------------------- the comment a notification opens at */
+.comment.focused,
+.superlike.focused {
+  border-radius: 12px;
+  background: var(--accent-softer);
+  transition: background var(--t-slow);
+}

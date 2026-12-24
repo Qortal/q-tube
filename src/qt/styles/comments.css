@@ -1,0 +1,112 @@
+/* Comments: what is new with the shared threads (the rest is in qtube.css). */
+
+/* A comment kept on the chain itself is larger, in the box and in the list. */
+.comment-text > .on-chain {
+  font-size: 1.25em;
+  line-height: 1.45;
+}
+.composer .textarea {
+  max-height: 50vh;
+  field-sizing: content;
+  transition:
+    font-size 150ms var(--ease),
+    border-color var(--t-fast),
+    box-shadow var(--t),
+    background var(--t-fast);
+}
+.composer.short .textarea {
+  font-size: 1.25em;
+}
+.composer-count.over {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.comment-head {
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+.comment-legacy {
+  align-self: center;
+  padding: 0 6px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  color: var(--text-3);
+  font-size: 10.5px;
+  line-height: 16px;
+}
+/* The app a comment was written in, when it is not Q-Tube (Torq). */
+.comment-app {
+  align-self: center;
+  max-width: 100%;
+  overflow: hidden;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--surface-3);
+  color: var(--text-2);
+  font-size: 10.5px;
+  line-height: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  unicode-bidi: isolate;
+}
+/* One just sent is scrolled to: not flush with the edge of the screen, and on phones above the
+   place of the message that it is posted. */
+.comment {
+  scroll-margin-block: 72px 20px;
+}
+@media (max-width: 760px) {
+  .comment {
+    scroll-margin-bottom: 84px;
+  }
+}
+/* On its way (or a change of it): shown, but not there for others yet. */
+.comment.sending > .grow > :is(.comment-text, .comment-note) {
+  opacity: 0.6;
+}
+.comment-unsent {
+  color: var(--danger);
+  font-weight: 600;
+}
+.comment-note {
+  margin: 4px 0;
+  font-size: 13px;
+}
+.comment-to {
+  margin: 1px 0 0;
+  font-size: 12px;
+}
+.comment-show {
+  padding: 4px 6px;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  cursor: pointer;
+}
+.comment-media-btn {
+  margin-top: 8px;
+}
+.comment-media {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.comment-media img {
+  max-width: min(100%, 420px);
+  max-height: 320px;
+  border-radius: 8px;
+  background: var(--surface-2);
+}
+
+/* On phones answers to answers keep to the column of the first ones. */
+@media (max-width: 560px) {
+  .replies .replies {
+    padding-left: 0;
+    border-left: 0;
+  }
+  .replies .replies > .comment.reply {
+    padding-left: 0;
+  }
+}

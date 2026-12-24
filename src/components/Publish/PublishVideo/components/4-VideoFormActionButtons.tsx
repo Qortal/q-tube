@@ -6,6 +6,7 @@ import {
   FormActionButtonRow,
 } from '../PublishVideo-styles.tsx';
 import { usePublishVideo } from '../PublishVideoContext.tsx';
+import { editorFooterSx } from './editorLayout.ts';
 
 export const VideoFormActionButtons: React.FC = ({}) => {
   const { t } = useTranslation(['core']);
@@ -50,7 +51,7 @@ export const VideoFormActionButtons: React.FC = ({}) => {
     });
 
   return (
-    <FormActionButtonRow>
+    <FormActionButtonRow sx={editorFooterSx}>
       <FormActionButton
         onClick={() => {
           onClose();
@@ -108,6 +109,7 @@ export const VideoFormActionButtons: React.FC = ({}) => {
         ) : (
           <FormActionButton
             variant="contained"
+            sx={{ whiteSpace: 'nowrap' }}
             disabled={
               (publishMethod === 'files' &&
                 (files?.length !== Object.keys(imageExtracts)?.length ||
@@ -147,8 +149,8 @@ export const VideoFormActionButtons: React.FC = ({}) => {
               : ''}
             {((publishMethod === 'files' &&
               (files?.length === 0 ||
-                files?.length === Object.keys(imageExtracts)?.length ||
-                allVideosComplete)) ||
+                (files?.length === Object.keys(imageExtracts)?.length &&
+                  allVideosComplete))) ||
               (publishMethod === 'qortal' &&
                 !isVideoDownloading &&
                 (videoProcessingProgress === 0 || videoProcessingProgress === 100)))

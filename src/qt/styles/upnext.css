@@ -1,0 +1,407 @@
+/* Watch page: endless Up next with the publisher's picks, the playlist header, queue, phone bar
+   and end card, the movie and series extras, and the Watch next window. Theme tokens only.
+   This file loads before components.css and qtube.css: a rule that changes one of theirs (.card,
+   .side-sep, .clamp-2) names both classes, or it would lose to them. */
+
+/* ---------------------------------------------------------------- Up next */
+.watch-player {
+  position: relative;
+}
+
+/* A video its publisher deleted: in the player's place, calm, with the way on. */
+.watch-gone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  aspect-ratio: 16 / 9;
+  max-height: 74vh;
+  width: 100%;
+  padding: 24px;
+  border-radius: 18px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text-2);
+  text-align: center;
+}
+.watch-gone-icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 18px;
+  background: var(--surface-3);
+  color: var(--text-2);
+}
+.watch-gone-icon svg {
+  width: 26px;
+  height: 26px;
+}
+.watch-gone-text {
+  margin: 0;
+  max-width: 420px;
+  color: var(--text-1);
+  font-size: 15px;
+  font-weight: 600;
+}
+.watch-gone-actions {
+  justify-content: center;
+}
+@media (max-width: 760px) {
+  .watch-gone {
+    border-radius: 0;
+    border-width: 0 0 1px;
+  }
+}
+.side-sep.upnext-picked {
+  margin: 0 0 -4px;
+  color: var(--accent-text);
+}
+.side-item.picked .t {
+  color: var(--text-1);
+}
+.upnext-foot {
+  justify-content: center;
+  min-height: 28px;
+}
+.more-videos {
+  margin-top: 22px;
+}
+.more-videos-head {
+  margin-bottom: 12px;
+}
+
+/* ---------------------------------------------------------------- movie and series extras */
+.ws-extras {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+/* Its place while it loads: the buttons after it do not move when it comes. */
+.ws-extras.waiting {
+  visibility: hidden;
+}
+.ws-rating {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  /* As wide as "10 /10 · 99 ratings" from the start, also while it says "Rating…". */
+  min-width: 158px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: var(--r-full);
+  border: 1px solid var(--border);
+  background: var(--surface-1);
+  color: var(--text-2);
+  font-size: 12.5px;
+  text-decoration: none !important;
+  white-space: nowrap;
+  transition: border-color var(--t-fast);
+}
+.ws-rating:hover {
+  border-color: var(--border-strong);
+}
+.ws-rating svg {
+  width: 15px;
+  height: 15px;
+}
+.ws-rating b {
+  color: var(--text-1);
+}
+.ws-link {
+  text-decoration: none !important;
+}
+
+/* ---------------------------------------------------------------- playlist header */
+.pl-queue {
+  margin-bottom: 4px;
+}
+.pl-head {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border-bottom: 1px solid var(--border);
+}
+.pl-head-art {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--r);
+  overflow: hidden;
+  background: var(--surface-3);
+}
+.pl-head-fill,
+.pl-head-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.pl-head-fill {
+  object-fit: cover;
+  filter: blur(18px) saturate(1.2);
+  transform: scale(1.15);
+  opacity: 0.7;
+}
+.pl-head-img {
+  object-fit: contain;
+}
+.pl-head-body {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.pl-head-title {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.3;
+}
+.pl-head-channel {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--text-2);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none !important;
+}
+.pl-head-channel:hover {
+  color: var(--text-1);
+}
+.pl-head-meta {
+  font-size: 12.5px;
+}
+.pl-head-desc {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--text-2);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.pl-head-desc.clamped {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  cursor: pointer;
+}
+.pl-head-more {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-1);
+  font-size: 12.5px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.pl-head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.pl-head-actions .btn.on {
+  color: var(--accent-text);
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  background: var(--accent-soft);
+}
+
+/* ---------------------------------------------------------------- queue */
+.pl-seasons {
+  padding: 8px 10px 0;
+}
+.pl-seasons .chip {
+  height: 28px;
+  padding: 0 11px;
+}
+.side-sep.pl-season {
+  margin: 8px 6px 4px;
+}
+.pl-row + .pl-row {
+  margin-top: 2px;
+}
+.pl-ep {
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: var(--r-xs);
+  background: var(--surface-3);
+  color: var(--text-2);
+  font-size: 11px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------- phone bar (under 1180 px) */
+.pl-bar.card {
+  display: none;
+  padding: 0;
+  overflow: hidden;
+  margin: 12px 0 4px;
+}
+.pl-bar-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 0;
+  background: none;
+  color: var(--text-1);
+  font: inherit;
+  font-size: 13.5px;
+  text-align: left;
+  cursor: pointer;
+}
+.pl-bar-toggle svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  color: var(--text-2);
+}
+.pl-bar-toggle .pl-bar-play {
+  color: var(--accent);
+}
+.pl-bar-panel {
+  border-top: 1px solid var(--border);
+}
+.pl-bar-panel .queue-list {
+  max-height: min(55vh, 520px);
+}
+/* (The side column's panel is not there at this width: NARROW in PlaylistQueue.tsx.) */
+@media (max-width: 1180px) {
+  .pl-bar.card {
+    display: block;
+  }
+  .more-videos {
+    margin-top: 0;
+  }
+}
+
+/* ---------------------------------------------------------------- over the player */
+.pl-skip,
+.pl-end {
+  position: absolute;
+  z-index: 6;
+}
+.pl-skip {
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: calc(100% - 24px);
+  padding: 8px 8px 8px 16px;
+  border-radius: var(--r-full);
+  background: var(--glass);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-2);
+  color: var(--text-1);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.pl-end {
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: var(--overlay);
+  /* The card shrinks with the player, not with the window. */
+  container: plend / size;
+}
+.pl-end-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  justify-items: center;
+  max-width: 420px;
+  padding: 18px 20px;
+  border-radius: var(--r-lg);
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-2);
+  color: var(--text-1);
+  text-align: center;
+}
+.pl-end-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  max-width: 100%;
+}
+.pl-end-from {
+  min-width: 0;
+  max-width: 100%;
+}
+.pl-skip .btn {
+  flex: none;
+}
+.pl-end-title {
+  font-weight: 650;
+  font-size: 15px;
+}
+/* A phone's player (about 205 px tall): one line each, so the card stays inside it. */
+@container plend (max-width: 480px) or (max-height: 260px) {
+  .pl-end-card {
+    gap: 8px;
+    max-width: 100%;
+    max-height: 100%;
+    padding: 12px;
+    overflow: auto;
+  }
+  .pl-end-title.clamp-2 {
+    -webkit-line-clamp: 1;
+    font-size: 14px;
+  }
+  .pl-end-actions {
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+  .pl-end-actions .btn {
+    padding: 0 10px;
+  }
+  .pl-end-actions .btn:not(.pl-end-from) {
+    flex: none;
+  }
+  .pl-end-long {
+    display: none;
+  }
+}
+/* On a phone the player's "Try again" reaches down to the notice's place: it goes to the top. */
+@media (max-width: 640px) {
+  .pl-skip {
+    top: 10px;
+    bottom: auto;
+  }
+}
+
+/* ---------------------------------------------------------------- Watch next window */
+.wn-dialog {
+  display: grid;
+  gap: 12px;
+}
+.wn-dialog-for,
+.wn-dialog-note {
+  margin: 0;
+  font-size: 12.5px;
+}
+.wn-dialog-wait {
+  font-size: 12.5px;
+}
+
+/* ---------------------------------------------------------------- the transcript's button */
+/* Under the description's text (the panel itself loads with it: transcript.css). */
+.description .desc-transcript {
+  margin-top: 12px;
+  white-space: normal;
+}

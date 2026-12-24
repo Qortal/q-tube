@@ -1,0 +1,100 @@
+/* The newest comments on a video, beside its comment count in a list (components/CommentsCard.tsx).
+   It is a likers card (likers-list.css) with a comment in each row: the face and the name open the
+   channel, the text opens the video at the comment. Theme tokens only. */
+.menu.comments-card {
+  width: 304px;
+}
+.comments-card .comments-card-list {
+  max-height: 372px;
+}
+.comments-card-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 6px 10px;
+  border-radius: 9px;
+}
+.comments-card-row:has(.comments-card-text:hover) {
+  background: var(--surface-3);
+}
+.comments-card-face {
+  flex: none;
+  margin-top: 1px;
+  border-radius: var(--r-full);
+}
+.comments-card-body {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.comments-card-head {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+.comments-card-name {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-1);
+  font-weight: 600;
+  text-decoration: none !important;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.comments-card-name:hover {
+  text-decoration: underline !important;
+}
+.comments-card-when {
+  flex: none;
+  color: var(--text-3);
+  font-size: 12px;
+}
+/* One or two lines of what was written. */
+.comments-card-text {
+  display: block;
+  margin-top: 2px;
+  border-radius: 4px;
+  color: var(--text-2);
+  font-size: 13px;
+  line-height: 1.4;
+  text-decoration: none !important;
+}
+.comments-card-text > span {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.comments-card-text:hover {
+  color: var(--text-1);
+}
+.comments-card-text .skeleton {
+  margin: 4px 0;
+}
+.comments-card-none {
+  color: var(--text-3);
+  font-style: italic;
+}
+.comments-card-name:focus-visible,
+.comments-card-text:focus-visible,
+.comments-card-more:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.comments-card-more {
+  display: block;
+  text-decoration: none !important;
+}
+.comments-card-more:hover {
+  color: var(--text-1);
+}
+:root[data-ui-theme='lite'] .comments-card-row {
+  padding: 6px 16px;
+  border-radius: 0;
+}
+:root[data-ui-theme='lite'] .comments-card-row:has(.comments-card-text:hover) {
+  background: color-mix(in srgb, var(--text-1) 8%, transparent);
+}

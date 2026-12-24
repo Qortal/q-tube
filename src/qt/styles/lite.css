@@ -1,0 +1,1580 @@
+/* The Lite look (id 'lite', the default): plain, flat, list-first.
+   A plain Android-style video app: a solid app bar, flat surfaces, small
+   corners, hairline dividers, Roboto, and videos in rows on phones.
+   Everything here is scoped to :root[data-ui-theme='lite'] so the other
+   looks are untouched. Loaded last, after every other stylesheet. */
+
+/* ================================================================ tokens */
+:root[data-ui-theme='lite'] {
+  --font: Roboto, 'Noto Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --r-xs: 2px;
+  --r-sm: 3px;
+  --r: 4px;
+  --r-lg: 4px;
+  --r-xl: 4px;
+
+  --topbar-h: 56px;
+
+  /* Progress bars, the seek bar and "how far you got" follow the accent. */
+  --yt: var(--accent);
+  /* No gradients in this look: the "brand" fill is the accent itself. */
+  --brand-gradient: var(--accent);
+}
+
+:root[data-ui-theme='lite'][data-theme='dark'] {
+  --theme-accent: #e53935;
+  --theme-accent-strong: #c62828;
+  --theme-on-accent: #ffffff;
+  --text-on-accent: #ffffff;
+  --bg: #181818;
+  --bg-glow-1: transparent;
+  --bg-glow-2: transparent;
+  --sidebar: #181818;
+  --surface-1: #212121;
+  --surface-2: #2a2a2a;
+  --surface-3: #333333;
+  --surface-4: #424242;
+  --overlay: rgba(0, 0, 0, 0.6);
+  --glass: #212121;
+  --border: rgba(255, 255, 255, 0.12);
+  --border-strong: rgba(255, 255, 255, 0.2);
+  --text-1: #ffffff;
+  --text-2: #aaaaaa;
+  /* At least 4.5:1 for 12 px text on raised surfaces (#2b2b2b menus), still dimmer than --text-2. */
+  --text-3: #9a9a9a;
+  --success: #4caf50;
+  --success-soft: rgba(76, 175, 80, 0.16);
+  --warning: #ffb300;
+  --warning-soft: rgba(255, 179, 0, 0.14);
+  --danger: #ef5350;
+  --danger-soft: rgba(239, 83, 80, 0.15);
+  --info: #42a5f5;
+  --info-soft: rgba(66, 165, 245, 0.14);
+  --skeleton-a: rgba(255, 255, 255, 0.05);
+  --skeleton-b: rgba(255, 255, 255, 0.09);
+  --shadow-1: none;
+  --shadow-2: 0 1px 3px rgba(0, 0, 0, 0.5);
+  --shadow-3: 0 2px 8px rgba(0, 0, 0, 0.55);
+  --focus: 0 0 0 2px color-mix(in srgb, var(--accent) 70%, transparent);
+
+  /* This look's own parts */
+  --lite-bar: #212121;
+  --lite-bar-fg: #ffffff;
+  --lite-bar-fg-2: rgba(255, 255, 255, 0.7);
+  --lite-bar-hover: rgba(255, 255, 255, 0.08);
+  --lite-field: #121212;
+  --lite-field-fg: #ffffff;
+  --lite-field-hint: #8c8c8c;
+  --lite-field-border: rgba(255, 255, 255, 0.14);
+  --lite-nav: #212121;
+  --lite-menu: #2b2b2b;
+  --lite-snackbar: #323232;
+  --lite-switch-thumb: #bdbdbd;
+  --lite-switch-track: rgba(255, 255, 255, 0.3);
+}
+
+:root[data-ui-theme='lite'][data-theme='light'] {
+  --theme-accent: #cc0000;
+  --theme-accent-strong: #a80000;
+  --theme-on-accent: #ffffff;
+  --text-on-accent: #ffffff;
+  --bg: #ffffff;
+  --bg-glow-1: transparent;
+  --bg-glow-2: transparent;
+  --sidebar: #ffffff;
+  --surface-1: #ffffff;
+  --surface-2: #f2f2f2;
+  --surface-3: #e6e6e6;
+  --surface-4: #d6d6d6;
+  --overlay: rgba(0, 0, 0, 0.4);
+  --glass: #ffffff;
+  --border: rgba(0, 0, 0, 0.1);
+  --border-strong: rgba(0, 0, 0, 0.18);
+  --text-1: #212121;
+  --text-2: #606060;
+  /* At least 4.5:1 on #f2f2f2 (raised surfaces), still lighter than --text-2. */
+  --text-3: #6b6b6b;
+  --success: #2e7d32;
+  --success-soft: rgba(46, 125, 50, 0.1);
+  --warning: #b26a00;
+  --warning-soft: rgba(178, 106, 0, 0.1);
+  --danger: #c62828;
+  --danger-soft: rgba(198, 40, 40, 0.08);
+  --info: #1565c0;
+  --info-soft: rgba(21, 101, 192, 0.08);
+  --skeleton-a: rgba(0, 0, 0, 0.05);
+  --skeleton-b: rgba(0, 0, 0, 0.08);
+  --shadow-1: none;
+  --shadow-2: 0 1px 3px rgba(0, 0, 0, 0.2);
+  --shadow-3: 0 2px 8px rgba(0, 0, 0, 0.22);
+  --focus: 0 0 0 2px color-mix(in srgb, var(--accent) 55%, transparent);
+
+  --lite-bar: #cc0000;
+  --logo: #ffffff;
+  --lite-bar-fg: #ffffff;
+  /* 4.7:1 on the red bar; a little dimmer than the white title. */
+  --lite-bar-fg-2: rgba(255, 255, 255, 0.88);
+  --lite-bar-hover: rgba(255, 255, 255, 0.14);
+  --lite-field: #ffffff;
+  --lite-field-fg: #212121;
+  --lite-field-hint: #757575;
+  --lite-field-border: transparent;
+  --lite-nav: #ffffff;
+  --lite-menu: #ffffff;
+  --lite-snackbar: #323232;
+  --lite-switch-thumb: #fafafa;
+  --lite-switch-track: rgba(0, 0, 0, 0.38);
+}
+
+/* Another accent picked: the light app bar takes it, a little darker so white stays readable. */
+:root[data-ui-theme='lite'][data-theme='light'][data-accent]:not(
+    [data-accent='theme']
+  ) {
+  --lite-bar: color-mix(in srgb, var(--accent) 78%, #000);
+}
+
+/* ================================================================ base */
+:root[data-ui-theme='lite'] body {
+  background: var(--bg);
+  font-feature-settings: normal;
+}
+:root[data-ui-theme='lite'] h1,
+:root[data-ui-theme='lite'] h2,
+:root[data-ui-theme='lite'] h3,
+:root[data-ui-theme='lite'] h4 {
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+/* ================================================================ side drawer */
+:root[data-ui-theme='lite'] .sidebar {
+  background: var(--sidebar);
+  border-right: 1px solid var(--border);
+}
+/* The drawer's head is part of the app bar (one band across the top on wide screens). */
+:root[data-ui-theme='lite'] .brand {
+  background: var(--lite-bar);
+  margin-right: -1px;
+}
+:root[data-ui-theme='lite'] .brand-logo {
+  width: 32px;
+  height: 26px;
+}
+/* On a phone the account takes the brand's place (layout.css .drawer-account), in the bar's colour. */
+:root[data-ui-theme='lite'] .drawer-me {
+  background: var(--lite-bar);
+  color: var(--lite-bar-fg);
+}
+:root[data-ui-theme='lite'] .drawer-me :is(.sub, .chev) {
+  color: var(--lite-bar-fg-2);
+}
+:root[data-ui-theme='lite'] .drawer-signin {
+  --btn-bg: transparent;
+  --btn-fg: var(--lite-bar-fg);
+  --btn-border: var(--lite-bar-fg-2);
+}
+:root[data-ui-theme='lite'] .brand-name {
+  font-size: 19px;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--lite-bar-fg);
+}
+:root[data-ui-theme='lite'] .brand-name b {
+  background: none;
+  color: inherit;
+  -webkit-text-fill-color: currentColor;
+  font-weight: inherit;
+}
+:root[data-ui-theme='lite'] .collapse-btn {
+  top: 15px;
+}
+:root[data-ui-theme='lite'] .nav {
+  padding: 8px 8px 12px;
+}
+:root[data-ui-theme='lite'] .nav-group {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+:root[data-ui-theme='lite'] .nav-group:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+:root[data-ui-theme='lite'] .nav-group-label {
+  padding: 4px 12px 6px;
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  color: var(--text-2);
+}
+:root[data-ui-theme='lite'] .nav-item {
+  height: 40px;
+  margin: 0;
+  border-radius: 4px;
+  gap: 16px;
+  color: var(--text-1);
+  font-size: 14px;
+  font-weight: 500;
+}
+:root[data-ui-theme='lite'] .nav-item svg {
+  color: var(--text-2);
+}
+:root[data-ui-theme='lite'] .nav-item:hover {
+  background: var(--surface-2);
+  color: var(--text-1);
+}
+:root[data-ui-theme='lite'] .nav-item.active {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+:root[data-ui-theme='lite'] .nav-item.active svg {
+  color: inherit;
+}
+:root[data-ui-theme='lite'] .nav-item.active::before {
+  display: none;
+}
+:root[data-ui-theme='lite'] .nav-item .nav-count {
+  border-radius: 2px;
+  font-size: 12px;
+}
+:root[data-ui-theme='lite'] .nav-item .avatar:not(.rev-inside),
+:root[data-ui-theme='lite'] .btn .avatar:not(.rev-inside) {
+  font-size: 12px !important;
+}
+:root[data-ui-theme='lite'] .sidebar-foot,
+:root[data-ui-theme='lite'] .menu .mono {
+  font-size: 12px !important;
+}
+
+/* ================================================================ app bar */
+:root[data-ui-theme='lite'] .topbar {
+  gap: 12px;
+  border-bottom: 0;
+  background: var(--lite-bar);
+  color: var(--lite-bar-fg);
+  backdrop-filter: none;
+}
+:root[data-ui-theme='lite'] .topbar .icon-btn {
+  color: var(--lite-bar-fg);
+}
+:root[data-ui-theme='lite'] .topbar .icon-btn:hover {
+  background: var(--lite-bar-hover);
+  color: var(--lite-bar-fg);
+}
+:root[data-ui-theme='lite'] .topbar .btn {
+  --btn-bg: transparent;
+  --btn-fg: var(--lite-bar-fg);
+  --btn-border: transparent;
+  box-shadow: none;
+}
+:root[data-ui-theme='lite'] .topbar .btn:hover {
+  background: var(--lite-bar-hover);
+  box-shadow: none;
+}
+:root[data-ui-theme='lite'] .account-btn:hover {
+  box-shadow: 0 0 0 2px var(--lite-bar-fg-2);
+}
+
+/* ================================================================ controls */
+:root[data-ui-theme='lite'] .btn {
+  --btn-border: transparent;
+  border-radius: 4px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  box-shadow: none;
+}
+:root[data-ui-theme='lite'] .btn:hover {
+  border-color: var(--btn-border);
+}
+:root[data-ui-theme='lite'] .btn:active {
+  transform: none;
+}
+:root[data-ui-theme='lite'] .btn-primary,
+:root[data-ui-theme='lite'] .btn-primary:hover,
+:root[data-ui-theme='lite'] .btn-brand {
+  box-shadow: none;
+  filter: none;
+}
+/* The flat buttons above still show where the keyboard is. */
+:root[data-ui-theme='lite'] .btn:focus-visible,
+:root[data-ui-theme='lite'] .topbar .btn:focus-visible {
+  box-shadow: var(--focus);
+}
+/* Text buttons ("See all", "Show more") in the accent colour. */
+:root[data-ui-theme='lite'] .btn-ghost {
+  --btn-fg: var(--accent-text);
+}
+:root[data-ui-theme='lite'] .icon-btn {
+  border-radius: 50%;
+}
+:root[data-ui-theme='lite'] .spinner {
+  border-width: 2px;
+}
+
+:root[data-ui-theme='lite'] .input,
+:root[data-ui-theme='lite'] .textarea,
+:root[data-ui-theme='lite'] .select {
+  border-radius: 4px;
+  background-color: var(--surface-1);
+}
+:root[data-ui-theme='lite'] .input:hover,
+:root[data-ui-theme='lite'] .textarea:hover,
+:root[data-ui-theme='lite'] .select:hover {
+  border-color: color-mix(in srgb, var(--text-1) 35%, transparent);
+}
+:root[data-ui-theme='lite'] .input:focus,
+:root[data-ui-theme='lite'] .textarea:focus,
+:root[data-ui-theme='lite'] .select:focus {
+  border-color: var(--accent);
+  background-color: var(--surface-1);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+/* Switch: thin track, round thumb that sits over it. */
+:root[data-ui-theme='lite'] .switch {
+  width: 36px;
+  height: 14px;
+  margin: 0 3px;
+  border-radius: 7px;
+  background: var(--lite-switch-track);
+}
+:root[data-ui-theme='lite'] .switch::after {
+  left: -3px;
+  width: 20px;
+  height: 20px;
+  background: var(--lite-switch-thumb);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+:root[data-ui-theme='lite'] .switch[aria-checked='true'] {
+  background: color-mix(in srgb, var(--accent) 50%, transparent);
+}
+:root[data-ui-theme='lite'] .switch[aria-checked='true']::after {
+  background: var(--accent);
+  transform: translateX(22px);
+}
+/* The tap area: about 40 px tall around the thin track. */
+:root[data-ui-theme='lite'] .switch::before {
+  content: '';
+  position: absolute;
+  inset: -13px -6px;
+}
+:root[data-ui-theme='lite'] .check {
+  border-radius: 2px;
+  border-width: 2px;
+}
+
+/* Segmented: one outlined group, the chosen part tinted. */
+:root[data-ui-theme='lite'] .segmented {
+  gap: 0;
+  padding: 0;
+  border-radius: 4px;
+  border: 1px solid var(--border-strong);
+  background: transparent;
+}
+:root[data-ui-theme='lite'] .segmented button {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 0;
+  font-weight: 500;
+  color: var(--text-2);
+}
+:root[data-ui-theme='lite'] .segmented button + button {
+  border-left: 1px solid var(--border-strong);
+}
+:root[data-ui-theme='lite'] .segmented button:hover {
+  background: var(--surface-2);
+}
+:root[data-ui-theme='lite'] .segmented button[aria-pressed='true'] {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  box-shadow: none;
+}
+
+/* Chips: flat outlined boxes, the chosen one tinted. */
+:root[data-ui-theme='lite'] .chips {
+  gap: 6px;
+}
+:root[data-ui-theme='lite'] .chip {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 4px;
+  border: 1px solid var(--border-strong);
+  background: transparent;
+  color: var(--text-1);
+  font-size: 13px;
+  font-weight: 500;
+}
+:root[data-ui-theme='lite'] .chip:hover {
+  background: var(--surface-2);
+  border-color: var(--border-strong);
+}
+:root[data-ui-theme='lite'] .chip[aria-pressed='true'] {
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  color: var(--accent-text);
+}
+
+:root[data-ui-theme='lite'] .badge {
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 2px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+:root[data-ui-theme='lite'] .status-pill,
+:root[data-ui-theme='lite'] .sync-chip {
+  border-radius: 4px;
+}
+:root[data-ui-theme='lite'] .sync-chip-action {
+  border-radius: 2px;
+}
+:root[data-ui-theme='lite'] .progress {
+  height: 4px;
+  border-radius: 2px;
+}
+:root[data-ui-theme='lite'] .swatch:hover {
+  transform: none;
+}
+
+/* ================================================================ surfaces */
+:root[data-ui-theme='lite'] .card {
+  border-radius: 4px;
+  box-shadow: none;
+}
+:root[data-ui-theme='lite'] .card.interactive:hover {
+  transform: none;
+  box-shadow: none;
+  background: var(--surface-2);
+}
+:root[data-ui-theme='lite'] .menu {
+  padding: 6px 0;
+  border-radius: 4px;
+  border: 0;
+  background: var(--lite-menu);
+  box-shadow: var(--shadow-3);
+}
+:root[data-ui-theme='lite'] .menu-item {
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 0;
+  font-size: 14px;
+}
+:root[data-ui-theme='lite'] .menu-item:hover {
+  background: color-mix(in srgb, var(--text-1) 8%, transparent);
+}
+:root[data-ui-theme='lite'] .menu-sep {
+  margin: 6px 0;
+}
+:root[data-ui-theme='lite'] .modal-backdrop {
+  backdrop-filter: none;
+}
+:root[data-ui-theme='lite'] .modal {
+  border: 0;
+  border-radius: 4px;
+  background: var(--lite-menu);
+  box-shadow: var(--shadow-3);
+}
+:root[data-ui-theme='lite'] .modal-icon {
+  border-radius: 50%;
+}
+/* Messages: a dark bar, the same in both modes. */
+:root[data-ui-theme='lite'] .toast {
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--lite-snackbar);
+  color: #ffffff;
+  backdrop-filter: none;
+  box-shadow: var(--shadow-3);
+}
+:root[data-ui-theme='lite'] .toast .toast-title {
+  font-weight: 500;
+}
+:root[data-ui-theme='lite'] .toast .toast-msg {
+  color: rgba(255, 255, 255, 0.72);
+}
+:root[data-ui-theme='lite'] .toast.success > svg {
+  color: #66bb6a;
+}
+:root[data-ui-theme='lite'] .toast.error > svg {
+  color: #ff8a80;
+}
+:root[data-ui-theme='lite'] .toast.info > svg {
+  color: #64b5f6;
+}
+/* nav: Dismiss on the dark bar (the grey icon colour of the light mode was nearly invisible). */
+:root[data-ui-theme='lite'] .toast .icon-btn {
+  color: rgba(255, 255, 255, 0.8);
+}
+:root[data-ui-theme='lite'] .toast .icon-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+/* nav: the phone sheet keeps its rounded top corners in this look; none with the keyboard up. */
+@media (max-width: 760px) {
+  :root[data-ui-theme='lite'] .modal {
+    border-radius: 8px 8px 0 0;
+  }
+}
+:root.kb-sheet[data-ui-theme='lite'] .modal {
+  border-radius: 0;
+}
+:root[data-ui-theme='lite'] .tooltip {
+  padding: 6px 8px;
+  border-radius: 4px;
+  background: rgba(97, 97, 97, 0.96);
+  color: #ffffff;
+  font-weight: 400;
+  box-shadow: none;
+}
+:root[data-ui-theme='lite'] .banner {
+  border-radius: 4px;
+}
+:root[data-ui-theme='lite'] .empty {
+  gap: 8px;
+  padding: 40px 16px;
+}
+:root[data-ui-theme='lite'] .empty .empty-icon {
+  width: 56px;
+  height: 56px;
+  margin-bottom: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-3);
+}
+:root[data-ui-theme='lite'] .empty .empty-icon svg {
+  width: 44px;
+  height: 44px;
+  stroke-width: 1.5;
+}
+:root[data-ui-theme='lite'] .empty h3 {
+  font-size: 16px;
+}
+:root[data-ui-theme='lite'] .studio-loading {
+  border-radius: 4px;
+  box-shadow: var(--shadow-3);
+}
+
+/* Loading placeholders: a flat block that pulses, no shimmer. */
+:root[data-ui-theme='lite'] .skeleton,
+:root[data-ui-theme='lite'] .skeleton-card {
+  border-radius: 2px;
+  background: var(--skeleton-b);
+  background-size: auto;
+  animation: lite-pulse 1.1s ease-in-out infinite alternate;
+}
+@keyframes lite-pulse {
+  to {
+    opacity: 0.45;
+  }
+}
+
+/* ================================================================ video cards (grid) */
+:root[data-ui-theme='lite'] .video-grid {
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 24px 16px;
+}
+:root[data-ui-theme='lite'] .vcard {
+  gap: 10px;
+}
+:root[data-ui-theme='lite'] .vcard > .skeleton {
+  border-radius: 2px !important;
+}
+:root[data-ui-theme='lite'] .vthumb {
+  border-radius: 2px;
+  box-shadow: none;
+  background: var(--surface-2);
+}
+:root[data-ui-theme='lite'] .vthumb img {
+  transition: opacity var(--t);
+}
+:root[data-ui-theme='lite'] .vcard:hover .vthumb img {
+  transform: none;
+}
+:root[data-ui-theme='lite'] .vthumb img.poster-fill,
+:root[data-ui-theme='lite'] .vcard:hover .vthumb img.poster-fill {
+  filter: blur(10px) brightness(0.5);
+  transform: scale(1.15);
+}
+:root[data-ui-theme='lite'] .vthumb .duration {
+  right: 6px;
+  bottom: 6px;
+  padding: 1px 4px;
+  border-radius: 2px;
+  background: rgba(0, 0, 0, 0.8);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+}
+:root[data-ui-theme='lite'] .vthumb .watched {
+  height: 3px;
+}
+:root[data-ui-theme='lite'] .playlist-thumb {
+  background: var(--surface-3) !important;
+}
+:root[data-ui-theme='lite'] .thumb-save {
+  border-radius: 2px;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: none;
+}
+:root[data-ui-theme='lite'] .thumb-save.on {
+  background: var(--accent);
+}
+/* Touch screens: bottom left, level with the length in the other corner. */
+@media (hover: none), (pointer: coarse) {
+  :root[data-ui-theme='lite'] .thumb-save {
+    bottom: 6px;
+    left: 6px;
+    width: 24px;
+    height: 24px;
+    border-radius: 2px;
+  }
+  /* Small list thumbnails (their own rules below set the top-right place for a mouse). */
+  :root[data-ui-theme='lite']:is([data-list='list'], [data-list='auto'])
+    .video-grid
+    .vthumb
+    .thumb-save {
+    top: auto;
+    right: auto;
+    bottom: 4px;
+    left: 4px;
+    width: 22px;
+    height: 22px;
+  }
+  :root[data-ui-theme='lite']:is([data-list='list'], [data-list='auto'])
+    .video-grid
+    .vthumb
+    .thumb-save
+    svg {
+    width: 13px;
+    height: 13px;
+  }
+}
+/* History / Saved remove button: the same square as Watch later in the other corner. */
+:root[data-ui-theme='lite'] .removable .remove-btn {
+  border-radius: 2px;
+  background: rgba(0, 0, 0, 0.6);
+}
+:root[data-ui-theme='lite'] .vmeta {
+  gap: 12px;
+}
+:root[data-ui-theme='lite'] .vmeta .vtitle {
+  font-size: 14.5px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+:root[data-ui-theme='lite'] .vmeta .vsub {
+  margin-top: 2px;
+  gap: 4px;
+  font-size: 12.5px;
+  color: var(--text-2);
+}
+:root[data-ui-theme='lite'] .vmeta .vsub .dot::before {
+  margin-right: 4px;
+  color: inherit;
+}
+
+/* ---------------------------------------------------------------- shelves */
+:root[data-ui-theme='lite'] .shelf {
+  margin-bottom: 24px;
+}
+:root[data-ui-theme='lite'] .shelf-head {
+  margin-bottom: 8px;
+}
+:root[data-ui-theme='lite'] .section-head h2,
+:root[data-ui-theme='lite'] .shelf-head h2 {
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+/* Row titles that open their page: square corners, a plain chevron; the page heads' icons
+   stand alone, without the round tint. */
+:root[data-ui-theme='lite'] .shelf-link {
+  border-radius: 2px;
+}
+:root[data-ui-theme='lite'] .shelf-link .shelf-link-chev {
+  color: var(--text-2);
+}
+:root[data-ui-theme='lite'] .shelf-link:hover .shelf-link-chev {
+  color: var(--text-1);
+}
+:root[data-ui-theme='lite'] .section-page-icon {
+  width: auto;
+  height: auto;
+  background: none;
+}
+:root[data-ui-theme='lite'] .section-page-icon svg {
+  width: 22px;
+  height: 22px;
+}
+/* Super Likes keeps its gold mark (as on its row), about the size of the other heads' icons. */
+:root[data-ui-theme='lite'] .section-page-head .sl-head-icon {
+  width: 28px;
+  height: 28px;
+}
+:root[data-ui-theme='lite'] .section-page-head .sl-head-icon svg {
+  width: 15px;
+  height: 15px;
+}
+/* The head that stays at the top on wide screens (qtube.css): plain, nothing shows through. */
+@media (min-width: 761px) and (hover: hover) and (pointer: fine) {
+  :root[data-ui-theme='lite'] .section-page-head {
+    background: var(--bg);
+    backdrop-filter: none;
+  }
+}
+:root[data-ui-theme='lite'] .shelf-track {
+  grid-auto-columns: 240px;
+  gap: 12px;
+  padding: 2px 4px 6px;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+/* Rows: nothing fades over the first picture; only the end shows that there is more. */
+:root[data-ui-theme='lite'] :is(.shelf-track, .rev-track, .scr-row-track).fade-start {
+  mask-image: none;
+}
+:root[data-ui-theme='lite'] :is(.rev-track, .scr-row-track).fade-start.fade-end {
+  mask-image: linear-gradient(to right, #000 92%, transparent);
+}
+:root[data-ui-theme='lite'] .sl-card {
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: var(--surface-1);
+}
+:root[data-ui-theme='lite'] .sl-card:hover {
+  transform: none;
+  box-shadow: none;
+  background: var(--surface-2);
+}
+:root[data-ui-theme='lite'] .sl-head-icon,
+:root[data-ui-theme='lite'] .sl-badge {
+  background: #f5b300;
+  box-shadow: none;
+}
+:root[data-ui-theme='lite'] .sl-badge {
+  border-radius: 2px;
+}
+:root[data-ui-theme='lite'] .sl-count,
+:root[data-ui-theme='lite'] .sl-quote {
+  border-radius: 2px;
+}
+:root[data-ui-theme='lite'] .sl-explain {
+  border-radius: 4px;
+  border-color: var(--border);
+  background: var(--surface-1);
+}
+
+/* ================================================================ video rows
+   Thumbnail on the left, title and details on the right. Always with
+   data-list='list'; with data-list='auto' on phones (the block after this one). */
+:root[data-ui-theme='lite'][data-list='list'] .video-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr));
+  gap: 0 24px;
+}
+:root[data-ui-theme='lite'][data-list='list'] .video-grid .vcard {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 6px 0;
+}
+:root[data-ui-theme='lite'][data-list='list'] .video-grid > .vcard {
+  contain-intrinsic-size: auto 100px;
+}
+:root[data-ui-theme='lite'][data-list='list'] .video-grid .vcard > .vthumb {
+  flex: none;
+  width: min(42%, 200px);
+}
+:root[data-ui-theme='lite'][data-list='list'] .video-grid .vcard > .skeleton {
+  flex: none;
+  width: min(42%, 200px) !important;
+}
+:root[data-ui-theme='lite'][data-list='list'] .video-grid .vmeta {
+  flex: 1;
+  min-width: 0;
+}
+:root[data-ui-theme='lite'][data-list='list'] .video-grid .vmeta > :not(.grow) {
+  display: none;
+}
+/* No picture that plays their Revs, so the name opens nothing of its own either. */
+:root[data-ui-theme='lite'][data-list='list'] .video-grid .vname {
+  pointer-events: none;
+}
+:root[data-ui-theme='lite'][data-list='list'] .video-grid .vtitle {
+  font-size: 14.5px;
+  line-height: 1.3;
+}
+:root[data-ui-theme='lite'][data-list='list'] .video-grid .vsub {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  gap: 0;
+  margin-top: 4px;
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+:root[data-ui-theme='lite'][data-list='list'] .video-grid .vsub > * {
+  max-width: 100%;
+}
+:root[data-ui-theme='lite'][data-list='list'] .video-grid .vsub .dot::before {
+  content: none;
+}
+:root[data-ui-theme='lite'][data-list='list'] .video-grid .vthumb .duration {
+  right: 4px;
+  bottom: 4px;
+}
+:root[data-ui-theme='lite'][data-list='list'] .video-grid .thumb-save {
+  top: 4px;
+  right: 4px;
+  width: 28px;
+  height: 28px;
+}
+:root[data-ui-theme='lite'][data-list='list']
+  .video-grid
+  .removable
+  .remove-btn {
+  top: 10px;
+  left: 4px;
+  /* Mirrors the Watch later button: same size, same corner style. */
+  width: 28px;
+  height: 28px;
+  border-radius: 2px;
+}
+:root[data-ui-theme='lite'][data-list='list'] .video-grid .saved-at {
+  margin: -4px 0 8px calc(min(42%, 200px) + 12px);
+}
+
+@media (max-width: 760px) {
+  :root[data-ui-theme='lite'][data-list='auto'] .video-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr));
+    gap: 0 24px;
+  }
+  :root[data-ui-theme='lite'][data-list='auto'] .video-grid .vcard {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 6px 0;
+  }
+  :root[data-ui-theme='lite'][data-list='auto'] .video-grid > .vcard {
+    contain-intrinsic-size: auto 100px;
+  }
+  :root[data-ui-theme='lite'][data-list='auto'] .video-grid .vcard > .vthumb {
+    flex: none;
+    width: min(42%, 200px);
+  }
+  :root[data-ui-theme='lite'][data-list='auto'] .video-grid .vcard > .skeleton {
+    flex: none;
+    width: min(42%, 200px) !important;
+  }
+  :root[data-ui-theme='lite'][data-list='auto'] .video-grid .vmeta {
+    flex: 1;
+    min-width: 0;
+  }
+  :root[data-ui-theme='lite'][data-list='auto']
+    .video-grid
+    .vmeta
+    > :not(.grow) {
+    display: none;
+  }
+  :root[data-ui-theme='lite'][data-list='auto'] .video-grid .vname {
+    pointer-events: none;
+  }
+  :root[data-ui-theme='lite'][data-list='auto'] .video-grid .vtitle {
+    font-size: 14.5px;
+    line-height: 1.3;
+  }
+  :root[data-ui-theme='lite'][data-list='auto'] .video-grid .vsub {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    gap: 0;
+    margin-top: 4px;
+    font-size: 12.5px;
+    line-height: 1.4;
+  }
+  :root[data-ui-theme='lite'][data-list='auto'] .video-grid .vsub > * {
+    max-width: 100%;
+  }
+  :root[data-ui-theme='lite'][data-list='auto'] .video-grid .vsub .dot::before {
+    content: none;
+  }
+  :root[data-ui-theme='lite'][data-list='auto'] .video-grid .vthumb .duration {
+    right: 4px;
+    bottom: 4px;
+  }
+  :root[data-ui-theme='lite'][data-list='auto'] .video-grid .thumb-save {
+    top: 4px;
+    right: 4px;
+    width: 28px;
+    height: 28px;
+  }
+  :root[data-ui-theme='lite'][data-list='auto']
+    .video-grid
+    .removable
+    .remove-btn {
+    top: 10px;
+    left: 4px;
+    width: 28px;
+    height: 28px;
+    border-radius: 2px;
+  }
+  :root[data-ui-theme='lite'][data-list='auto'] .video-grid .saved-at {
+    margin: -4px 0 8px calc(min(42%, 200px) + 12px);
+  }
+}
+
+/* ================================================================ watch page */
+:root[data-ui-theme='lite'] .watch2 {
+  padding: 16px 24px 40px;
+  gap: 0 24px;
+}
+:root[data-ui-theme='lite'] .qplayer,
+:root[data-ui-theme='lite'] .qplayer.theater {
+  border-radius: 0;
+  box-shadow: none;
+}
+:root[data-ui-theme='lite'] .watch-title {
+  margin-top: 14px;
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 1.3;
+}
+:root[data-ui-theme='lite'] .watch-bar {
+  gap: 12px;
+  margin-top: 12px;
+}
+:root[data-ui-theme='lite'] .watch-actions {
+  gap: 6px;
+}
+:root[data-ui-theme='lite'] .watch-actions .btn.on {
+  border-color: transparent;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+:root[data-ui-theme='lite'] .like-pill {
+  height: 32px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--surface-2);
+}
+:root[data-ui-theme='lite'] .like-pill button {
+  padding: 0 12px;
+  font-weight: 500;
+}
+:root[data-ui-theme='lite'] .like-pill button:hover:not(:disabled) {
+  background: var(--surface-3);
+}
+:root[data-ui-theme='lite'] .like-pill i {
+  background: var(--border-strong);
+}
+/* The description: a plain block under a hairline. */
+:root[data-ui-theme='lite'] .description {
+  margin-top: 12px;
+  padding: 12px 0 4px;
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+  font-size: 14px;
+  line-height: 1.55;
+}
+/* Comments: plain rows. */
+:root[data-ui-theme='lite'] .comments {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+:root[data-ui-theme='lite'] .comments h3 {
+  margin-bottom: 12px;
+  font-size: 16px;
+}
+:root[data-ui-theme='lite'] .comment-list {
+  gap: 0;
+  margin-top: 12px;
+}
+:root[data-ui-theme='lite'] .comment {
+  gap: 12px;
+  padding: 10px 0;
+}
+:root[data-ui-theme='lite'] .comment-name {
+  font-weight: 500;
+}
+:root[data-ui-theme='lite'] .comment-name.owner {
+  padding: 0 6px;
+  border-radius: 2px;
+}
+:root[data-ui-theme='lite'] .comment-text {
+  margin-top: 2px;
+  line-height: 1.45;
+}
+:root[data-ui-theme='lite'] .comment-actions button {
+  height: 32px;
+  border-radius: 4px;
+  font-weight: 500;
+}
+:root[data-ui-theme='lite'] .replies {
+  gap: 0;
+  margin-top: 4px;
+  padding-left: 0;
+  border-left: 0;
+}
+:root[data-ui-theme='lite'] .comment.reply {
+  padding: 8px 0;
+}
+:root[data-ui-theme='lite'] .superlikes {
+  margin-top: 16px;
+  padding: 12px 14px;
+  border-radius: 4px;
+  border: 1px solid color-mix(in srgb, #ff4f8b 30%, var(--border));
+  background: color-mix(in srgb, #ff4f8b 6%, var(--surface-1));
+}
+:root[data-ui-theme='lite'] .superlike {
+  border-radius: 4px;
+}
+:root[data-ui-theme='lite'] .superlike-amount {
+  border-radius: 2px;
+}
+:root[data-ui-theme='lite'] .superlike-amounts > button,
+:root[data-ui-theme='lite'] .superlike-custom {
+  border-radius: 4px;
+}
+:root[data-ui-theme='lite'] .superlike-amounts small {
+  font-size: 12px;
+}
+:root[data-ui-theme='lite'] .superlike-time {
+  font-size: 12px;
+}
+/* Up next */
+:root[data-ui-theme='lite'] .watch-side h3 {
+  font-size: 16px;
+}
+:root[data-ui-theme='lite'] .side-list {
+  gap: 8px;
+}
+:root[data-ui-theme='lite'] .side-item {
+  border-radius: 2px;
+}
+:root[data-ui-theme='lite'] .side-item .vthumb {
+  border-radius: 2px;
+}
+:root[data-ui-theme='lite'] .side-item .t {
+  font-size: 14px;
+  font-weight: 500;
+}
+:root[data-ui-theme='lite'] .side-sep {
+  font-weight: 500;
+}
+:root[data-ui-theme='lite'] .queue-list .side-item {
+  border-radius: 2px;
+}
+
+/* ---------------------------------------------------------------- the player */
+:root[data-ui-theme='lite'] .qp-cover::before {
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: none;
+}
+:root[data-ui-theme='lite'] .qp-bigplay {
+  border: 0;
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: none;
+}
+:root[data-ui-theme='lite'] .qp-bigplay:hover {
+  transform: none;
+  background: rgba(0, 0, 0, 0.72);
+}
+:root[data-ui-theme='lite'] .qp-chip {
+  border-radius: 2px;
+}
+/* Controls on a flat dark band instead of a fade (dark enough to read over a white frame). */
+:root[data-ui-theme='lite'] .qp-controls {
+  padding-top: 6px;
+  background: rgba(0, 0, 0, 0.7);
+}
+/* The full-screen title strip: a flat band as well. */
+:root[data-ui-theme='lite'] .qp-top {
+  padding-bottom: 6px;
+  background: rgba(0, 0, 0, 0.6);
+}
+:root[data-ui-theme='lite'] .qp-btn {
+  border-radius: 50%;
+}
+:root[data-ui-theme='lite'] .qp-handle {
+  box-shadow: none;
+}
+:root[data-ui-theme='lite'] .qp-preview img {
+  border-width: 1px;
+  border-radius: 2px;
+  box-shadow: none;
+}
+:root[data-ui-theme='lite'] .qp-preview span,
+:root[data-ui-theme='lite'] .qp-preview .qp-preview-chap,
+:root[data-ui-theme='lite'] .qp-resume button {
+  border-radius: 2px;
+}
+:root[data-ui-theme='lite'] .qp-resume {
+  border-radius: 4px;
+}
+:root[data-ui-theme='lite'] .qp-menu {
+  padding: 4px 0;
+  border-radius: 4px;
+  background: #282828;
+  backdrop-filter: none;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+:root[data-ui-theme='lite'] .qp-menu button {
+  padding: 10px 16px;
+  border-radius: 0;
+}
+:root[data-ui-theme='lite'] .qp-upnext {
+  border-radius: 4px;
+  background: rgba(24, 24, 24, 0.94);
+  backdrop-filter: none;
+}
+:root[data-ui-theme='lite'] .qp-upnext-thumb {
+  border-radius: 2px;
+}
+:root[data-ui-theme='lite'] .vthumb-play {
+  backdrop-filter: none;
+  background: rgba(0, 0, 0, 0.55);
+}
+:root[data-ui-theme='lite'] .mini-player {
+  border-radius: 4px;
+  box-shadow: var(--shadow-3);
+}
+:root[data-ui-theme='lite']::view-transition-old(qt-active),
+:root[data-ui-theme='lite']::view-transition-new(qt-active) {
+  border-radius: 2px;
+}
+
+/* ================================================================ channel page */
+:root[data-ui-theme='lite'] .channel-banner {
+  display: none;
+}
+:root[data-ui-theme='lite'] .channel-hero {
+  gap: 16px;
+  margin-bottom: 12px;
+  padding: 8px 0 16px;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+  backdrop-filter: none;
+  /* No padding at the side here: the ring around the picture would be cut off. */
+  overflow: visible;
+}
+:root[data-ui-theme='lite'] .channel-hero > .avatar {
+  margin-left: 4px;
+}
+:root[data-ui-theme='lite'] .channel-hero h1 {
+  font-size: 22px;
+}
+
+/* ================================================================ subscriptions, search, library */
+:root[data-ui-theme='lite'] .followed-strip {
+  gap: 8px;
+}
+:root[data-ui-theme='lite'] .followed-chip:hover {
+  transform: none;
+}
+:root[data-ui-theme='lite'] .day-head,
+:root[data-ui-theme='lite'] .library-day h3 {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* ================================================================ settings
+   Sections divided by hairlines instead of floating cards. */
+:root[data-ui-theme='lite'] .settings-page {
+  gap: 0;
+  max-width: 760px;
+}
+:root[data-ui-theme='lite'] .settings-page > .card {
+  padding: 16px 0;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+}
+:root[data-ui-theme='lite'] .settings-page > .card:last-child {
+  border-bottom: 0;
+}
+:root[data-ui-theme='lite'] .settings-card h3 {
+  margin-bottom: 4px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--accent-text);
+}
+:root[data-ui-theme='lite'] .settings-card h3 svg {
+  color: inherit;
+}
+:root[data-ui-theme='lite'] .settings-row {
+  padding: 12px 0;
+  border-top: 0;
+}
+:root[data-ui-theme='lite'] .settings-title {
+  font-size: 15px;
+  font-weight: 400;
+}
+:root[data-ui-theme='lite'] .settings-hint {
+  font-size: 13px;
+  color: var(--text-2);
+}
+:root[data-ui-theme='lite'] .look {
+  border-radius: 4px;
+}
+:root[data-ui-theme='lite'] .look-preview {
+  border-radius: 2px;
+}
+:root[data-ui-theme='lite'] .look-preview span,
+:root[data-ui-theme='lite'] .look-preview i {
+  border-radius: 2px;
+}
+
+/* ================================================================ page heads */
+:root[data-ui-theme='lite'] .page-head h1 {
+  font-size: 22px;
+}
+:root[data-ui-theme='lite'] .page-head p {
+  margin-top: 4px;
+}
+
+/* ================================================================ phones */
+@media (max-width: 760px) {
+  :root[data-ui-theme='lite'] .page:not(.full) {
+    padding: 12px max(12px, env(safe-area-inset-right)) 24px
+      max(12px, env(safe-area-inset-left));
+  }
+  :root[data-ui-theme='lite'] .page-head {
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  :root[data-ui-theme='lite'] .page-head h1 {
+    font-size: 20px;
+  }
+  :root[data-ui-theme='lite'] .page-head p {
+    margin-top: 2px;
+    font-size: 13px;
+  }
+
+  /* App bar: menu, logo and title on the left, white icons on the right. */
+  :root[data-ui-theme='lite'] .topbar {
+    gap: 4px;
+    padding: 0 max(4px, env(safe-area-inset-right)) 0
+      max(4px, env(safe-area-inset-left));
+  }
+  :root[data-ui-theme='lite'] .topbar-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    margin-left: 2px;
+    color: var(--lite-bar-fg);
+  }
+  :root[data-ui-theme='lite'] .topbar-logo,
+  :root[data-ui-theme='lite'] .topbar-logo:hover {
+    text-decoration: none;
+  }
+  :root[data-ui-theme='lite'] .topbar-logo svg {
+    width: 30px;
+    height: 24px;
+  }
+  :root[data-ui-theme='lite'] .topbar-logo::before {
+    content: 'Q-Tube';
+    order: 1;
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  /* Bottom navigation: flat, the current place in the accent colour. */
+  :root[data-ui-theme='lite'] .bottom-nav {
+    height: calc(56px + env(safe-area-inset-bottom));
+    padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom)
+      env(safe-area-inset-left);
+    border-top: 1px solid var(--border);
+    background: var(--lite-nav);
+    backdrop-filter: none;
+  }
+  :root[data-ui-theme='lite'] .bn-item {
+    align-self: stretch;
+    justify-content: center;
+    gap: 2px;
+    padding: 0 2px;
+    color: var(--text-2);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+  :root[data-ui-theme='lite'] .bn-item svg {
+    width: 24px;
+    height: 24px;
+  }
+  :root[data-ui-theme='lite'] .bn-item.active {
+    color: var(--accent-text);
+  }
+  :root[data-ui-theme='lite'] .bn-upload {
+    align-self: center;
+    width: 44px;
+    height: 32px;
+    margin: 0 4px;
+    border-radius: 4px;
+    background: var(--accent);
+    color: var(--text-on-accent);
+  }
+  :root[data-ui-theme='lite'] .mini-player {
+    right: max(8px, env(safe-area-inset-right));
+    bottom: calc(64px + env(safe-area-inset-bottom)) !important;
+  }
+  :root[data-ui-theme='lite'] .toasts {
+    left: max(8px, env(safe-area-inset-left));
+    right: max(8px, env(safe-area-inset-right));
+    bottom: calc(64px + env(safe-area-inset-bottom));
+    width: auto;
+  }
+
+  /* Home: the heading on one line, the sort switch full width under it. */
+  :root[data-ui-theme='lite'] .section-head {
+    flex-wrap: wrap;
+    gap: 8px 10px;
+    margin: 4px 0 10px;
+  }
+  :root[data-ui-theme='lite'] .section-head > h2 {
+    flex: 1 1 auto;
+    font-size: 16px;
+  }
+  :root[data-ui-theme='lite'] .section-head > .segmented {
+    flex: 1 1 100%;
+  }
+  :root[data-ui-theme='lite'] .section-head > .segmented button {
+    flex: 1 1 0;
+    justify-content: center;
+    gap: 5px;
+    padding: 0 8px;
+    white-space: nowrap;
+  }
+  :root[data-ui-theme='lite'] .shelf-head h2 {
+    font-size: 16px;
+  }
+  :root[data-ui-theme='lite'] .cat-chips {
+    margin-bottom: 8px;
+  }
+  :root[data-ui-theme='lite'] .shelf {
+    margin-bottom: 18px;
+  }
+  :root[data-ui-theme='lite'] .shelf-track {
+    grid-auto-columns: 210px;
+  }
+  /* Sideways strips scroll by swiping: no scrollbar under them. */
+  :root[data-ui-theme='lite'] .sl-strip,
+  :root[data-ui-theme='lite'] .followed-strip {
+    scrollbar-width: none;
+  }
+
+  /* Watch page */
+  :root[data-ui-theme='lite'] .watch2 {
+    padding: 0 0 24px;
+  }
+  :root[data-ui-theme='lite'] .watch-main,
+  :root[data-ui-theme='lite'] .watch-side {
+    padding: 0 max(12px, env(safe-area-inset-right)) 0
+      max(12px, env(safe-area-inset-left));
+  }
+  :root[data-ui-theme='lite'] .watch-title {
+    margin-top: 12px;
+    font-size: 18px;
+  }
+  :root[data-ui-theme='lite'] .watch-bar {
+    gap: 10px 12px;
+    margin-top: 10px;
+  }
+  :root[data-ui-theme='lite'] .watch-bar .channel {
+    gap: 10px;
+  }
+  /* Actions: one flat row between hairlines, each an icon above a short label. */
+  :root[data-ui-theme='lite'] .watch-actions {
+    flex: 1 1 100%;
+    flex-wrap: nowrap;
+    gap: 0;
+    margin: 2px -12px 0;
+    padding: 2px 0;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  :root[data-ui-theme='lite'] .watch-actions::-webkit-scrollbar {
+    display: none;
+  }
+  :root[data-ui-theme='lite'] .watch-actions > * {
+    flex: 1 0 auto;
+  }
+  :root[data-ui-theme='lite'] .watch-actions .like-pill {
+    display: contents;
+  }
+  :root[data-ui-theme='lite'] .watch-actions .like-pill > i {
+    display: none;
+  }
+  :root[data-ui-theme='lite'] .watch-actions .like-pill > button,
+  :root[data-ui-theme='lite'] .watch-actions .btn {
+    flex: 1 0 auto;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    min-width: 44px;
+    height: auto;
+    min-height: 56px;
+    padding: 6px 4px;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--text-1);
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.2;
+  }
+  :root[data-ui-theme='lite'] .watch-actions .like-pill > button:disabled {
+    color: var(--text-2);
+  }
+  :root[data-ui-theme='lite'] .watch-actions .like-pill > button svg,
+  :root[data-ui-theme='lite'] .watch-actions .btn svg {
+    width: 22px;
+    height: 22px;
+  }
+  :root[data-ui-theme='lite']
+    .watch-actions
+    .like-pill
+    > button:hover:not(:disabled),
+  :root[data-ui-theme='lite'] .watch-actions .btn:hover {
+    background: var(--surface-2);
+  }
+  :root[data-ui-theme='lite'] .watch-actions .btn.on,
+  :root[data-ui-theme='lite'] .watch-actions .like-pill > button.on {
+    background: transparent;
+    color: var(--accent-text);
+  }
+  /* Download's label changes as it saves ("Saving…", "Downloaded"): it keeps the width of the
+     longest, so the items beside it, spread over the row, stay where they are. */
+  :root[data-ui-theme='lite'] .watch-actions .dl-label {
+    display: inline-grid;
+    justify-items: center;
+  }
+  :root[data-ui-theme='lite'] .watch-actions .dl-label > span,
+  :root[data-ui-theme='lite'] .watch-actions .dl-label::after {
+    grid-area: 1 / 1;
+  }
+  :root[data-ui-theme='lite'] .watch-actions .dl-label::after {
+    content: 'Downloaded';
+    visibility: hidden;
+  }
+  :root[data-ui-theme='lite'] .description {
+    margin-top: 0;
+    border-top: 0;
+  }
+  :root[data-ui-theme='lite'] .watch-side {
+    margin-top: 8px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+  :root[data-ui-theme='lite'] .side-list {
+    gap: 4px;
+  }
+  :root[data-ui-theme='lite'] .side-list > .side-item {
+    grid-template-columns: min(42%, 168px) minmax(0, 1fr);
+    margin: 0;
+    padding: 4px 0;
+  }
+
+  /* Channel: avatar and name, the buttons full width under them. The header is a grid on
+     phones (qtube.css): no row gap, so the name and the owner line stay together. */
+  :root[data-ui-theme='lite'] .channel-hero {
+    flex-wrap: wrap;
+    gap: 0 14px;
+    padding-top: 4px;
+  }
+  :root[data-ui-theme='lite'] .channel-hero > .avatar {
+    width: 64px !important;
+    height: 64px !important;
+    font-size: 24px !important;
+  }
+  :root[data-ui-theme='lite'] .channel-hero > .grow {
+    flex: 1 1 0;
+  }
+  :root[data-ui-theme='lite'] .channel-hero > .row {
+    flex: 1 1 100%;
+    justify-content: flex-end;
+  }
+  :root[data-ui-theme='lite'] .channel-hero > .row > .btn {
+    flex: 1 1 0;
+  }
+  :root[data-ui-theme='lite'] .channel-hero h1 {
+    font-size: 20px;
+  }
+
+  /* Settings: long controls go under their title. */
+  :root[data-ui-theme='lite'] .settings-row {
+    flex-wrap: wrap;
+    gap: 8px 16px;
+  }
+  :root[data-ui-theme='lite'] .settings-row > .grow {
+    flex: 1 1 180px;
+  }
+}
+
+/* ================================================================ touch screens: taps of 40 px or more */
+@media (pointer: coarse) {
+  :root[data-ui-theme='lite'] .btn,
+  :root[data-ui-theme='lite'] .btn-sm,
+  :root[data-ui-theme='lite'] .chip,
+  :root[data-ui-theme='lite'] .segmented button {
+    min-height: 40px;
+  }
+  :root[data-ui-theme='lite'] .nav-item {
+    height: 44px;
+  }
+  :root[data-ui-theme='lite'] .menu-item {
+    height: auto;
+    min-height: 44px;
+  }
+  :root[data-ui-theme='lite'] .comment-actions button,
+  :root[data-ui-theme='lite'] .like-pill {
+    height: 40px;
+  }
+  :root[data-ui-theme='lite'] .swatch {
+    position: relative;
+  }
+  :root[data-ui-theme='lite'] .swatch::after {
+    content: '';
+    position: absolute;
+    inset: -5px;
+    border-radius: 50%;
+  }
+}
+
+/* ================================================================ less motion */
+:root[data-ui-theme='lite'][data-motion='reduced'] .page,
+:root[data-ui-theme='lite'][data-motion='reduced'] .vcard,
+:root[data-ui-theme='lite'][data-motion='reduced'] .shelf,
+:root[data-ui-theme='lite'][data-motion='reduced'] .comment,
+:root[data-ui-theme='lite'][data-motion='reduced'] .skeleton,
+:root[data-ui-theme='lite'][data-motion='reduced'] .skeleton-card {
+  animation: none;
+}
+:root[data-ui-theme='lite'][data-motion='reduced'] .page-scroll {
+  scroll-behavior: auto;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-ui-theme='lite'] .skeleton,
+  :root[data-ui-theme='lite'] .skeleton-card {
+    animation: none;
+  }
+  :root[data-ui-theme='lite'] .page-scroll {
+    scroll-behavior: auto;
+  }
+}

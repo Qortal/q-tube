@@ -1,0 +1,229 @@
+/* The list behind a number on a channel's page (components/StatList.tsx). */
+button.ch-stat {
+  width: 100%;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+  transition: background var(--t-fast);
+}
+button.ch-stat:hover,
+button.ch-stat:focus-visible {
+  background: var(--accent-softer);
+}
+.modal:has(.stat-list) .modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  padding: 14px 0 0;
+  overflow: hidden;
+}
+.modal:has(.stat-list) .segmented {
+  align-self: flex-start;
+  margin-left: 24px;
+}
+.modal:has(.stat-list) .modal-icon + h2 {
+  padding-top: 0;
+}
+.stat-list-sub {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--text-2);
+}
+/* One height, however many rows there are: the dialog does not jump while they come in. */
+.stat-list {
+  flex: 0 1 auto;
+  height: min(620px, 66vh);
+  padding: 0 14px 10px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.stat-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.stat-row {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px;
+  border-radius: 12px;
+  transition: background var(--t-fast);
+}
+@media (hover: hover) {
+  .stat-row:has(.stat-row-go):hover {
+    background: var(--accent-softer);
+  }
+}
+.stat-row + .stat-row::before {
+  content: '';
+  position: absolute;
+  inset: 0 10px auto;
+  border-top: 1px solid var(--border);
+}
+.stat-row a {
+  color: inherit;
+  text-decoration: none;
+}
+/* The whole row leads to the video; names and links in a text are above it. */
+.stat-row-go::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.stat-row-face,
+.stat-row-name,
+.stat-row-text a {
+  position: relative;
+  z-index: 1;
+}
+.stat-row-face {
+  display: grid;
+  flex: none;
+}
+.stat-row-main {
+  display: grid;
+  flex: 1;
+  gap: 4px;
+  min-width: 0;
+}
+.stat-row-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--text-3);
+}
+.stat-row .stat-row-name {
+  overflow: hidden;
+  max-width: 100%;
+  font-weight: 600;
+  color: var(--text-1);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.of-videos.stat-row .stat-row-name {
+  font-weight: 500;
+  color: var(--text-2);
+}
+a.stat-row-name:hover {
+  text-decoration: underline;
+}
+.stat-row-qort {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent-text);
+  white-space: nowrap;
+}
+.stat-row-qort svg {
+  width: 12px;
+  height: 12px;
+}
+.stat-row-title,
+.stat-row-video,
+.stat-row-text {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+.stat-row-title {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 19px;
+}
+.stat-row-video {
+  font-size: 13px;
+  line-height: 17px;
+  color: var(--text-2);
+}
+.stat-row-text {
+  -webkit-line-clamp: 4;
+  font-size: 14px;
+  line-height: 20px;
+  white-space: pre-line;
+}
+.stat-row-text a {
+  color: var(--accent-text);
+}
+.stat-row-gone {
+  color: var(--text-3);
+}
+.stat-row-pic {
+  flex: none;
+  width: 104px;
+}
+.of-videos .stat-row-pic {
+  width: 148px;
+}
+.stat-row-pic .vthumb {
+  border-radius: 8px;
+}
+.stat-row-none {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--text-3);
+}
+.stat-row-none svg {
+  width: 22px;
+  height: 22px;
+}
+.stat-list-note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  padding: 16px 10px;
+  font-size: 13px;
+  color: var(--text-3);
+  text-align: center;
+}
+/* Phones: a video that plays in the bar stays in reach under the sheet. */
+@media (max-width: 760px) {
+  :root:has(.mini-player:not([data-pip])) .modal-backdrop:has(.stat-list) {
+    bottom: calc(env(safe-area-inset-bottom) + 136px);
+  }
+  :root:has(.mini-player:not([data-pip]))
+    .modal-backdrop
+    .modal:has(.stat-list) {
+    padding-bottom: 0;
+    border-radius: 16px;
+  }
+  .modal:has(.stat-list) .modal-body {
+    padding-top: 10px;
+  }
+  .modal:has(.stat-list) .segmented {
+    margin-left: 16px;
+  }
+  .stat-list {
+    height: 76vh;
+    padding: 0 6px 8px;
+  }
+  .of-people .stat-row-pic {
+    width: 84px;
+  }
+  .of-videos .stat-row-pic {
+    width: 124px;
+  }
+}

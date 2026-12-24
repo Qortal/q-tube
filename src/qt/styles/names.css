@@ -1,0 +1,247 @@
+/* Name switch (NameSwitch.tsx): which of your names to act as. Theme tokens only. */
+.nameswitch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+  font: inherit;
+  color: var(--text-1);
+}
+button.nameswitch {
+  cursor: pointer;
+}
+.nameswitch .truncate {
+  min-width: 0;
+}
+.nameswitch-pill {
+  height: 32px;
+  padding: 0 10px 0 5px;
+  border-radius: var(--r-full);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-2);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+button.nameswitch-pill:hover,
+.nameswitch-pill.open {
+  background: var(--surface-3);
+}
+.nameswitch-pill.static {
+  padding-right: 12px;
+}
+.nameswitch-compact {
+  padding: 2px 4px;
+  margin: -2px -4px;
+  border: none;
+  border-radius: var(--r-xs);
+  background: none;
+  color: var(--text-3);
+  font-size: inherit;
+}
+.nameswitch-compact b {
+  color: var(--text-2);
+}
+button.nameswitch-compact:hover,
+.nameswitch-compact.open {
+  background: var(--surface-2);
+  color: var(--text-2);
+}
+.nameswitch-chev {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  color: var(--text-3);
+  transition: transform var(--t-fast) var(--ease);
+}
+.nameswitch.open .nameswitch-chev {
+  transform: rotate(180deg);
+}
+button.nameswitch:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+}
+
+.nameswitch-pop {
+  position: fixed;
+  z-index: 360;
+  width: min(320px, calc(100vw - 16px));
+  padding: 8px;
+  border-radius: 14px;
+  background: var(--surface-1);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-3);
+  animation: pop-in var(--t) var(--ease-out);
+}
+.nameswitch-heading {
+  padding: 4px 8px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-3);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.nameswitch-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.nameswitch-search {
+  position: relative;
+  display: block;
+}
+.nameswitch-search svg {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  transform: translateY(-50%);
+  color: var(--text-3);
+  pointer-events: none;
+}
+.nameswitch-search .input {
+  width: 100%;
+  padding-left: 34px;
+}
+.nameswitch-list {
+  max-height: min(60vh, 420px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: var(--r-sm);
+}
+.nameswitch-list:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+}
+.nameswitch-section {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 8px 8px 4px;
+  background: var(--surface-1);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-3);
+}
+.nameswitch-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 4px 8px;
+  border-radius: 9px;
+  color: var(--text-1);
+  font-size: 13.5px;
+  cursor: pointer;
+}
+.nameswitch-row.active {
+  background: var(--surface-2);
+}
+.nameswitch-row.current {
+  font-weight: 600;
+}
+.nameswitch-badge {
+  flex: none;
+  padding: 1px 7px;
+  border-radius: var(--r-full);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-size: 11px;
+  font-weight: 600;
+}
+.nameswitch-check {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--accent-text);
+}
+.nameswitch-empty {
+  padding: 10px 8px;
+  font-size: 13px;
+  color: var(--text-3);
+}
+.nameswitch-note {
+  margin: 2px 8px 4px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text-3);
+}
+/* Phones: the list fills the sheet (Modal), rows are thumb-sized. */
+.nameswitch-panel.sheet .nameswitch-row {
+  min-height: 48px;
+}
+.nameswitch-panel.sheet .nameswitch-section {
+  background: var(--surface-1);
+}
+
+/* Where QSocial uses it: the composer's "as Name" and the Super Like dialog's "From Name". */
+.composer-as {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  max-width: 100%;
+}
+.composer-as .nameswitch-compact {
+  max-width: min(220px, 50vw);
+}
+.superlike-from {
+  font-size: 13.5px;
+}
+/* "Super Likes & tips": each item says which app's support it is. */
+.support-tag {
+  display: inline-block;
+  margin-right: 8px;
+  padding: 0 7px;
+  border-radius: var(--r-full);
+  border: 1px solid var(--border-strong);
+  color: var(--text-2);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 18px;
+}
+.support-tag-tip {
+  border-color: transparent;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+/* Edit channel (ChannelEditor.tsx). */
+.channel-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.channel-editor-who {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13.5px;
+}
+.channel-editor .textarea {
+  resize: vertical;
+  min-height: 120px;
+}
+.channel-editor-preview {
+  padding: 10px 14px 12px;
+  border-radius: var(--r);
+  border: 1px dashed var(--border-strong);
+  background: var(--surface-2);
+}
+.channel-editor-preview-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-3);
+}
+.channel-editor-preview .channel-about {
+  margin-top: 4px;
+}
+.channel-editor-note {
+  margin: 0;
+  font-size: 12.5px;
+}
+.modal-foot .channel-editor-remove {
+  color: var(--danger);
+}

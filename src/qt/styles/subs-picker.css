@@ -1,0 +1,33 @@
+/* The window that asks which subtitles to download with a video (SubsPicker.tsx, loaded with it). */
+.subs-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.subs-picker p {
+  margin: 0;
+}
+.subs-pick {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-size: 13.5px;
+  cursor: pointer;
+}
+.subs-pick:hover {
+  background: var(--surface-2);
+}
+.subs-picker-hint {
+  font-size: 12.5px;
+}
+@media (hover: none), (pointer: coarse) {
+  .subs-pick {
+    min-height: 48px;
+  }
+  .subs-pick:hover {
+    background: transparent;
+  }
+}

@@ -1,0 +1,640 @@
+/* The search field, its suggestions, the phone search screen and the results pill (SearchBox.tsx).
+   Every look sets the same component variables on .sbox; the defaults are the Hub 3.0 values.
+   SearchBox imports this file itself, so it loads before the other stylesheets: rules that meet
+   shared classes (.icon-btn, .btn, .topbar …) carry enough specificity to win regardless. */
+
+/* ================================================================ field */
+.sbox {
+  --sb-h: 40px;
+  --sb-r: var(--r);
+  --sb-bg: var(--surface-1);
+  --sb-bg-focus: var(--surface-1);
+  --sb-bd: var(--border-strong);
+  --sb-bd-hover: color-mix(in srgb, var(--accent) 30%, var(--border-strong));
+  --sb-bd-focus: var(--accent);
+  --sb-ring: var(--focus);
+  --sb-outline: none;
+  --sb-fg: var(--text-1);
+  --sb-hint: color-mix(in srgb, var(--text-2) 60%, var(--text-3));
+  --sb-x-c: var(--sb-hint);
+  --sb-icon-focus: var(--accent-text);
+  --sb-font: 15px;
+  --sb-caret: var(--accent);
+  --sb-x-r: 8px;
+  --sb-x-hover: var(--surface-3);
+  --sb-kbd-r: 6px;
+  --sb-kbd-bd: var(--border-strong);
+
+  --sb-panel-bg: var(--surface-1);
+  --sb-panel-r: 14px;
+  --sb-panel-bd: 1px solid var(--border-strong);
+  --sb-panel-shadow: var(--shadow-3);
+  --sb-panel-pad: 6px;
+  --sb-panel-gap: 6px;
+  --sb-panel-anim: pop-in var(--t) var(--ease-out);
+
+  --sb-row-h: 36px;
+  --sb-row2-h: 48px;
+  --sb-row-pad: 0 10px;
+  --sb-row-r: 9px;
+  --sb-gap: 10px;
+  --sb-ico: 16px;
+  --sb-ico-c: var(--text-2);
+  --sb-l1: 14px;
+  --sb-l2: var(--text-2);
+  --sb-hit: 600;
+  --sb-hover: var(--surface-2);
+  --sb-press: var(--sb-hover);
+  --sb-active: var(--accent-soft);
+  --sb-mark: none;
+
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  max-width: 640px;
+  margin: 0 auto;
+}
+.sbox-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+}
+.sbox-field > .sbox-ico {
+  position: absolute;
+  left: 12px;
+  width: 18px;
+  height: 18px;
+  color: var(--sb-hint);
+  pointer-events: none;
+  transition: color var(--t-fast);
+}
+.sbox-field:focus-within > .sbox-ico {
+  color: var(--sb-icon-focus);
+}
+.sbox-input {
+  appearance: none;
+  width: 100%;
+  min-width: 0;
+  height: var(--sb-h);
+  margin: 0;
+  padding: 0 64px 0 38px;
+  border: 1px solid var(--sb-bd);
+  border-radius: var(--sb-r);
+  background: var(--sb-bg);
+  color: var(--sb-fg);
+  font: inherit;
+  font-size: var(--sb-font);
+  caret-color: var(--sb-caret);
+  outline: none;
+  text-overflow: ellipsis;
+  transition:
+    border-color var(--t-fast),
+    box-shadow var(--t),
+    background var(--t-fast);
+}
+.sbox-input::-webkit-search-cancel-button,
+.sbox-input::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+}
+.sbox-input::placeholder {
+  color: var(--sb-hint);
+  opacity: 1;
+}
+.sbox-input:hover {
+  border-color: var(--sb-bd-hover);
+}
+.sbox-input:focus {
+  border-color: var(--sb-bd-focus);
+  background: var(--sb-bg-focus);
+  box-shadow: var(--sb-ring);
+  outline: var(--sb-outline);
+  outline-offset: 2px;
+}
+.sbox-clear {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--sb-x-r);
+  background: transparent;
+  color: var(--sb-x-c);
+  cursor: pointer;
+  transition:
+    background var(--t-fast),
+    color var(--t-fast);
+}
+.sbox-clear:hover {
+  background: var(--sb-x-hover);
+  color: var(--sb-fg);
+}
+.sbox-clear:focus-visible {
+  box-shadow: none;
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.sbox-clear svg {
+  width: 16px;
+  height: 16px;
+}
+.sbox-busy {
+  position: absolute;
+  right: 38px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  color: var(--sb-x-c);
+  pointer-events: none;
+}
+.sbox-kbd {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: none;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border: 1px solid var(--sb-kbd-bd);
+  border-radius: var(--sb-kbd-r);
+  color: var(--sb-hint);
+  font: 600 11.5px/1 var(--mono);
+  pointer-events: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .sbox-input:placeholder-shown:not(:focus) ~ .sbox-kbd {
+    display: grid;
+  }
+}
+
+/* ================================================================ suggestions */
+.sbox-panel {
+  position: absolute;
+  top: calc(100% + var(--sb-panel-gap));
+  left: 0;
+  right: 0;
+  z-index: 60;
+  max-height: calc(var(--vvh, 100vh) - var(--topbar-h) - 16px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--sb-panel-pad);
+  border: var(--sb-panel-bd);
+  border-radius: var(--sb-panel-r);
+  background: var(--sb-panel-bg);
+  box-shadow: var(--sb-panel-shadow);
+  color: var(--text-1);
+  animation: var(--sb-panel-anim);
+}
+.sbox-row {
+  display: flex;
+  align-items: center;
+  border-radius: var(--sb-row-r);
+}
+.sbox-opt {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--sb-gap);
+  min-height: var(--sb-row-h);
+  padding: var(--sb-row-pad);
+  color: var(--text-1);
+  font-size: var(--sb-l1);
+  line-height: 1.3;
+  cursor: pointer;
+}
+.sbox-row:is([data-kind='video'], [data-kind='channel']) .sbox-opt {
+  min-height: var(--sb-row2-h);
+}
+.sbox-lead {
+  flex: none;
+  display: grid;
+  place-items: center;
+  min-width: var(--sb-ico);
+  color: var(--sb-ico-c);
+}
+.sbox-lead svg {
+  width: var(--sb-ico);
+  height: var(--sb-ico);
+}
+/* A category's icon has more to it than the others: a little larger, in the same place. */
+.sbox-lead .cat-ico {
+  width: calc(var(--sb-ico) + 4px);
+  height: calc(var(--sb-ico) + 4px);
+  margin: -2px;
+}
+.sbox-poster {
+  display: block;
+  width: 48px;
+  height: 27px;
+  border-radius: 4px;
+  object-fit: cover;
+  background: var(--surface-3);
+}
+.sbox-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.sbox-l1,
+.sbox-l2 {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.sbox-l2 {
+  margin-top: 1px;
+  color: var(--sb-l2);
+  font-size: 12.5px;
+}
+.sbox-hit {
+  font-weight: var(--sb-hit);
+}
+.sbox-act {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin-right: 4px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--sb-x-r);
+  background: transparent;
+  color: var(--sb-ico-c);
+  cursor: pointer;
+  opacity: 0;
+}
+.sbox-act svg {
+  width: 16px;
+  height: 16px;
+}
+.sbox-act:hover {
+  background: var(--sb-x-hover);
+  color: var(--text-1);
+}
+@media (hover: hover) {
+  .sbox-row:hover {
+    background: var(--sb-hover);
+  }
+  .sbox-row:hover .sbox-act {
+    opacity: 1;
+  }
+}
+.sbox-row:active {
+  background: var(--sb-press);
+}
+.sbox-row[data-active] {
+  background: var(--sb-active);
+  box-shadow: var(--sb-mark);
+}
+.sbox-row[data-active] .sbox-lead {
+  color: var(--accent-text);
+}
+.sbox-row[data-active] .sbox-act {
+  opacity: 1;
+}
+.sbox-foot {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 4px;
+  padding: 6px 8px 2px;
+  border-top: 1px solid var(--border);
+}
+.sbox-empty {
+  padding: 16px;
+}
+.sbox-empty p {
+  margin: 0 0 14px;
+  color: var(--text-2);
+  font-size: 14px;
+}
+/* One row that scrolls sideways, so the chips never fill the screen under a stray tap. */
+.sbox-cats {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 8px;
+  margin: 0 -16px;
+  padding: 0 16px 4px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.sbox-cats::-webkit-scrollbar {
+  display: none;
+}
+.sbox-cats > .chip {
+  flex: none;
+}
+/* The look's app-bar button colours must not reach buttons inside the panel. */
+:root[data-ui-theme='lite'] .topbar .sbox-panel .btn.btn-ghost {
+  --btn-fg: var(--accent-text);
+}
+:root[data-ui-theme='lite'] .topbar .sbox-panel .btn.btn-ghost:hover {
+  background: color-mix(in srgb, var(--text-1) 8%, transparent);
+}
+
+/* Wide screens: the phone buttons stay hidden (beats .icon-btn's display). */
+.topbar .search-open,
+.topbar .search-back {
+  display: none;
+}
+
+/* ================================================================ looks */
+/* Lite look: the boxed 2px field on the app bar, with a visible focus ring. */
+:root[data-ui-theme='lite'] .sbox {
+  --sb-r: var(--r-xs);
+  --sb-bg: var(--lite-field);
+  --sb-bg-focus: var(--lite-field);
+  --sb-bd: var(--lite-field-border);
+  --sb-bd-hover: var(--lite-field-border);
+  --sb-bd-focus: var(--lite-field-border);
+  --sb-ring: none;
+  --sb-outline: 2px solid var(--lite-bar-fg-2);
+  --sb-fg: var(--lite-field-fg);
+  --sb-caret: var(--lite-field-fg);
+  --sb-font: 16px;
+  --sb-hint: var(--lite-field-hint);
+  --sb-icon-focus: var(--lite-field-hint);
+  --sb-x-r: 50%;
+  --sb-x-hover: rgba(127, 127, 127, 0.16);
+  --sb-kbd-r: 2px;
+  --sb-kbd-bd: color-mix(in srgb, var(--lite-field-hint) 55%, transparent);
+
+  --sb-panel-bg: var(--lite-menu);
+  --sb-panel-r: var(--r);
+  --sb-panel-bd: 0;
+  --sb-panel-shadow: var(--shadow-3);
+  --sb-panel-pad: 8px 0;
+  --sb-panel-gap: 4px;
+  --sb-panel-anim: fade-in 120ms var(--ease-out);
+
+  --sb-row-h: 40px;
+  --sb-row2-h: 52px;
+  --sb-row-pad: 0 16px;
+  --sb-row-r: 0;
+  --sb-gap: 16px;
+  --sb-ico: 20px;
+  --sb-l1: 15px;
+  --sb-l2: var(--text-3);
+  --sb-hit: 500;
+  --sb-hover: color-mix(in srgb, var(--text-1) 6%, transparent);
+  --sb-press: color-mix(in srgb, var(--text-1) 12%, transparent);
+  --sb-active: color-mix(in srgb, var(--text-1) 12%, transparent);
+  --sb-mark: inset 3px 0 0 var(--accent);
+}
+
+/* Hub 3.0 uses the defaults above. */
+
+/* Q-Tube Classic (hub20): Material inputs and menus, 4px corners, no glow. */
+:root[data-ui-theme='hub20'] .sbox {
+  --sb-r: 4px;
+  --sb-bg: var(--surface-2);
+  --sb-bg-focus: var(--surface-2);
+  --sb-bd-hover: var(--text-3);
+  --sb-ring: inset 0 0 0 1px var(--accent);
+  --sb-hint: var(--text-2);
+  --sb-icon-focus: var(--accent);
+  --sb-x-r: 50%;
+  --sb-x-hover: color-mix(in srgb, var(--text-1) 8%, transparent);
+  --sb-kbd-r: 4px;
+
+  --sb-panel-bg: var(--surface-1);
+  --sb-panel-r: 4px;
+  --sb-panel-bd: 0;
+  --sb-panel-shadow:
+    0 5px 5px -3px rgba(0, 0, 0, 0.2), 0 8px 10px 1px rgba(0, 0, 0, 0.14),
+    0 3px 14px 2px rgba(0, 0, 0, 0.12);
+  --sb-panel-pad: 8px 0;
+  --sb-panel-gap: 4px;
+  --sb-panel-anim: fade-in 120ms var(--ease-out);
+
+  --sb-row-h: 40px;
+  --sb-row2-h: 52px;
+  --sb-row-pad: 0 16px;
+  --sb-row-r: 0;
+  --sb-gap: 16px;
+  --sb-ico: 20px;
+  --sb-hit: 500;
+  --sb-hover: color-mix(in srgb, var(--text-1) 4%, transparent);
+  --sb-active: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+:root[data-ui-theme='hub20'][data-theme='dark'] .sbox {
+  --sb-hint: var(--text-3);
+  --sb-panel-bg: var(--surface-2);
+  --sb-hover: color-mix(in srgb, var(--text-1) 8%, transparent);
+}
+
+/* Black and White (X-like): the search pill, a glow instead of a border round the list. */
+:root:is([data-ui-theme='black'], [data-ui-theme='white']) .sbox {
+  --sb-r: var(--r-full);
+  --sb-bd: transparent;
+  --sb-bd-hover: transparent;
+  --sb-ring: none;
+  --sb-hint: var(--text-2);
+  --sb-icon-focus: var(--accent);
+  --sb-x-r: 50%;
+  --sb-kbd-r: 6px;
+
+  --sb-panel-r: var(--r-sm);
+  --sb-panel-bd: 0;
+  --sb-panel-pad: 4px 0;
+  --sb-panel-gap: 6px;
+  --sb-panel-anim: fade-in 120ms var(--ease-out);
+
+  --sb-row-h: 44px;
+  --sb-row2-h: 56px;
+  --sb-row-pad: 0 16px;
+  --sb-row-r: 0;
+  --sb-gap: 12px;
+  --sb-ico: 18px;
+  --sb-l1: 15px;
+  --sb-hit: 700;
+  --sb-hover: var(--surface-2);
+  --sb-active: var(--surface-3);
+  --sb-mark: inset 3px 0 0 var(--accent);
+}
+:root[data-ui-theme='black'] .sbox {
+  --sb-bg: var(--surface-3);
+  --sb-bg-focus: var(--bg);
+  --sb-x-hover: var(--surface-4);
+  --sb-panel-bg: var(--bg);
+  --sb-panel-shadow:
+    0 0 15px rgba(255, 255, 255, 0.2), 0 0 3px 1px rgba(255, 255, 255, 0.15);
+}
+:root[data-ui-theme='white'] .sbox {
+  --sb-bg: var(--surface-2);
+  --sb-bg-focus: var(--surface-1);
+  --sb-x-hover: var(--surface-3);
+  --sb-panel-bg: var(--surface-1);
+  --sb-panel-shadow:
+    0 0 15px rgba(101, 119, 134, 0.2), 0 0 3px 1px rgba(101, 119, 134, 0.15);
+}
+
+/* ================================================================ phones: the search screen */
+@media (max-width: 760px) {
+  .sbox {
+    display: none;
+  }
+  .topbar .search-open {
+    display: inline-grid;
+  }
+  :root[data-search] .sbox {
+    display: flex;
+    max-width: none;
+    margin: 0;
+    --sb-font: 16px;
+  }
+  :root[data-search] .topbar > :is(.topbar-logo, .hamburger, .actions) {
+    display: none;
+  }
+  :root[data-search='open'] .topbar > .topbar-back {
+    display: none;
+  }
+  :root[data-search='open'] .topbar .search-back {
+    display: inline-grid;
+  }
+  :root[data-search='open'] .topbar {
+    position: relative;
+  }
+  :root[data-search='open'] .sbox {
+    position: static;
+    --sb-row-h: 48px;
+    --sb-row2-h: 60px;
+    --sb-row-pad: 0 16px;
+    --sb-row-r: 0;
+    --sb-gap: 16px;
+    --sb-ico: 24px;
+    --sb-l1: 15px;
+  }
+  :root[data-search='open'] .shell .bottom-nav {
+    display: none;
+  }
+  :root[data-search='open'] .mini-player {
+    visibility: hidden;
+  }
+  /* The list takes the page below the bar, down to the keyboard. */
+  :root[data-search='open'] .sbox-panel {
+    top: 100%;
+    left: 0;
+    right: 0;
+    height: calc(var(--vvh, 100vh) - 100%);
+    max-height: none;
+    padding: 8px 0 env(safe-area-inset-bottom);
+    border: 0;
+    /* top: 100% is the bar's padding box: the panel draws the bar's bottom line itself. */
+    border-top: 1px solid var(--border);
+    border-radius: 0;
+    background: var(--bg);
+    box-shadow: none;
+    animation: none;
+  }
+  :root[data-search='open'] .sbox-poster {
+    width: 64px;
+    height: 36px;
+  }
+  :root[data-search='open'] .sbox-foot {
+    padding: 8px 16px 2px;
+  }
+
+  /* Lite look: no box at all while searching. */
+  :root[data-ui-theme='lite'][data-search] .sbox {
+    --sb-r: 0;
+    --sb-bg: transparent;
+    --sb-bg-focus: transparent;
+    --sb-bd: transparent;
+    --sb-bd-hover: transparent;
+    --sb-bd-focus: transparent;
+    --sb-outline: none;
+    --sb-fg: var(--lite-bar-fg);
+    --sb-caret: var(--lite-bar-fg);
+    --sb-hint: var(--lite-bar-fg-2);
+    --sb-x-c: var(--lite-bar-fg);
+    --sb-font: 18px;
+  }
+  :root[data-ui-theme='lite'][data-search] .sbox-field > .sbox-ico {
+    display: none;
+  }
+  :root[data-ui-theme='lite'][data-search] .sbox-input {
+    padding-left: 4px;
+  }
+  :root[data-ui-theme='lite'][data-search] .topbar {
+    gap: 8px;
+    padding-right: max(8px, env(safe-area-inset-right));
+  }
+  :root[data-ui-theme='lite'][data-search='open'] .sbox {
+    --sb-ico-c: var(--text-2);
+    --sb-press: color-mix(in srgb, var(--text-1) 12%, transparent);
+  }
+  :root[data-ui-theme='lite'][data-search='open'] .sbox-panel {
+    border-top: 0;
+  }
+
+  /* Hub 3.0: rounded highlights inset from the edges. */
+  :root[data-ui-theme='hub30'][data-search='open'] .sbox {
+    --sb-row-pad: 0 12px;
+    --sb-row-r: 10px;
+  }
+  :root[data-ui-theme='hub30'][data-search='open'] .sbox-panel {
+    padding: 8px 8px env(safe-area-inset-bottom);
+  }
+
+  /* Black and White: taller rows. */
+  :root:is([data-ui-theme='black'], [data-ui-theme='white'])[data-search='open']
+    .sbox {
+    --sb-row-h: 52px;
+    --sb-row2-h: 64px;
+    --sb-gap: 12px;
+    --sb-press: var(--surface-2);
+  }
+}
+
+/* ================================================================ touch: taps of 40 px */
+@media (hover: none), (pointer: coarse) {
+  .sbox-input {
+    padding-right: 84px;
+  }
+  .sbox-clear {
+    right: 0;
+    width: 40px;
+    height: 40px;
+    opacity: 0.7;
+  }
+  .sbox-busy {
+    right: 44px;
+  }
+  .sbox-row .sbox-act {
+    width: 40px;
+    height: 40px;
+    margin-right: 2px;
+    opacity: 0.7;
+  }
+}
+
+/* ================================================================ less motion */
+:root[data-motion='reduced'] .sbox-panel {
+  animation: none;
+}
+:root[data-motion='reduced'] :is(.sbox-input, .sbox-clear, .sbox-ico) {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sbox .sbox-panel {
+    animation: none;
+  }
+  .sbox :is(.sbox-input, .sbox-clear, .sbox-ico) {
+    transition: none;
+  }
+}

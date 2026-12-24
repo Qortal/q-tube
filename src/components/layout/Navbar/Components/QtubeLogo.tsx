@@ -1,6 +1,6 @@
 import { useMediaQuery } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
-import Logo from '../../../../assets/img/logo.webp';
+import Logo from '../../../../assets/img/logo.svg';
 
 import { LogoContainer, ThemeSelectRow } from '../Navbar-styles.tsx';
 

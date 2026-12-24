@@ -1,0 +1,718 @@
+/* Screen mode (Movies, TV Series): posters, rows, grids, the rating chip. Theme tokens only; fixed
+   are the rating gold (#E4C25A / #C9A227), shared with Subscreen, and the badge on a poster. */
+
+/* ---------------------------------------------------------------- poster art (2:3) */
+.scr-art {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  border-radius: var(--r);
+  background: var(--surface-3);
+  isolation: isolate;
+}
+.scr-art-img,
+.scr-art-blur {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+.scr-art-img {
+  z-index: 1;
+  object-fit: cover;
+  object-position: center;
+  transition: opacity var(--t) var(--ease);
+}
+.scr-art-img.contain {
+  object-fit: contain;
+}
+.scr-art-img.loading {
+  opacity: 0;
+}
+.scr-art-blur {
+  z-index: 0;
+  object-fit: cover;
+  filter: blur(22px);
+  transform: scale(1.28);
+  opacity: 0.35;
+}
+.scr-art-wait {
+  position: absolute;
+  inset: 0;
+  border-radius: 0;
+}
+.scr-art-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 8px;
+  padding: 12px;
+  text-align: center;
+  color: var(--text-3);
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+.scr-art-empty svg {
+  width: 26px;
+  height: 26px;
+}
+.scr-art-title {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.scr-art--md .scr-art-empty {
+  font-size: 15px;
+}
+.scr-art--md .scr-art-empty svg {
+  width: 40px;
+  height: 40px;
+}
+
+/* ---------------------------------------------------------------- poster card */
+.scr-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 auto;
+  width: 136px;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+  scroll-snap-align: start;
+  border-radius: var(--r);
+  transition: transform var(--t) var(--ease);
+}
+@media (min-width: 600px) {
+  .scr-card {
+    width: 168px;
+  }
+}
+.scr-card-art {
+  position: relative;
+  border-radius: var(--r);
+  overflow: hidden;
+  box-shadow: 0 0 0 1px var(--border);
+  transition: box-shadow var(--t) var(--ease);
+}
+.scr-card-frame {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 200ms var(--ease);
+  pointer-events: none;
+}
+.scr-card-frame.show {
+  opacity: 1;
+}
+.scr-badge {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: var(--r-xs);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  /* Over a poster, in every look: as the running time on video thumbnails. */
+  background: rgba(0, 0, 0, 0.8);
+  color: #fff;
+}
+.scr-card-quality {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  z-index: 3;
+}
+.scr-card-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  height: 3px;
+  background: color-mix(in srgb, var(--text-1) 22%, transparent);
+}
+.scr-card-progress i {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+.scr-card-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 2px 4px;
+  min-width: 0;
+}
+.scr-card-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text-1);
+}
+.scr-card-sub {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.scr-card.is-skeleton {
+  pointer-events: none;
+}
+.scr-skel-line {
+  display: block;
+  height: 12px;
+  margin-top: 4px;
+  border-radius: 6px;
+}
+.scr-skel-line.short {
+  width: 60%;
+}
+@media (hover: hover) and (pointer: fine) {
+  .scr-card:hover {
+    transform: translateY(-4px);
+  }
+  .scr-card:hover .scr-card-art {
+    box-shadow: 0 0 0 2px var(--accent), var(--shadow-2);
+  }
+}
+.scr-card:focus-visible {
+  outline: none;
+}
+.scr-card:focus-visible .scr-card-art {
+  box-shadow: 0 0 0 2px var(--accent), var(--focus);
+}
+@media (prefers-reduced-motion: reduce) {
+  .scr-card,
+  .scr-card:hover {
+    transition: none;
+    transform: none;
+  }
+}
+:root[data-motion='reduced'] .scr-card:hover {
+  transform: none;
+}
+
+/* ---------------------------------------------------------------- rating chip (gold) */
+.scr-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 18px;
+  font-size: 12px;
+  line-height: 1;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+.scr-rating.is-none {
+  color: var(--text-3);
+}
+.scr-rating-star {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  color: #e4c25a;
+  fill: #c9a227;
+}
+.scr-rating-score {
+  font-weight: 700;
+  color: #e4c25a;
+}
+:root[data-theme='light'] .scr-rating-score {
+  color: #c9a227;
+}
+.scr-rating-count {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.scr-rating-you {
+  padding: 2px 6px;
+  border-radius: var(--r-full);
+  border: 1px solid color-mix(in srgb, #e4c25a 45%, transparent);
+  color: var(--text-1);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* ---------------------------------------------------------------- rows and grids */
+.scr-row-track {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  /* Room around the cards for the frame and lift of the one pointed at, which the overflow would
+     cut. The first card stays in line with the title, also once the row has snapped to it. */
+  padding: 6px 6px 8px;
+  margin: -6px -6px 0;
+  scroll-padding-inline: 6px;
+}
+/* A card with an X (Continue watching): the X sits at the top right of its poster, where no badge is. */
+.scr-removable {
+  display: flex;
+  flex: 0 0 auto;
+  scroll-snap-align: start;
+}
+.scr-removable .remove-btn {
+  top: 6px;
+  right: 6px;
+  left: auto;
+}
+.scr-row-track::-webkit-scrollbar {
+  display: none;
+}
+.scr-row-track.fade-end {
+  mask-image: linear-gradient(to right, #000 90%, transparent);
+}
+.scr-row-track.fade-start {
+  mask-image: linear-gradient(to right, transparent, #000 10%);
+}
+.scr-row-track.fade-start.fade-end {
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+}
+@media (min-width: 600px) {
+  .scr-row-track {
+    gap: 16px;
+  }
+}
+.scr-row-arrows {
+  display: none;
+  gap: 4px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .scr-row-arrows {
+    display: inline-flex;
+  }
+}
+
+.scr-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+@media (min-width: 600px) {
+  .scr-grid {
+    grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+    gap: 16px;
+  }
+}
+.scr-grid .scr-card {
+  width: auto;
+}
+
+/* ---------------------------------------------------------------- page placeholder */
+.scr-page-wait {
+  display: grid;
+  place-items: center;
+  min-height: 40vh;
+  color: var(--text-3);
+}
+
+/* ---------------------------------------------------------------- browse (Movies, TV Series) */
+.scr-home {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.scr-home > .cat-chips {
+  margin-bottom: 14px;
+}
+.scr-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 2px 0 14px;
+  font-size: 26px;
+  line-height: 1.2;
+}
+.scr-heading svg {
+  width: 26px;
+  height: 26px;
+  color: var(--accent);
+}
+/* A row's full list: its Back before the heading. */
+.scr-heading-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 2px 0 14px;
+}
+.scr-heading-row > .scr-heading {
+  margin: 0;
+  min-width: 0;
+}
+.scr-home .scr-section-title {
+  margin: 6px 0 12px;
+  font-size: 19px;
+}
+.scr-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  color: var(--text-2);
+  font-size: 13px;
+}
+.scr-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 8px 0 20px;
+  color: var(--text-2);
+}
+.scr-more {
+  display: flex;
+  justify-content: center;
+  margin: 20px 0 8px;
+}
+.scr-more .btn {
+  width: min(420px, 100%);
+}
+/* Under the whole list: a filtered list reading its next page, or the end of the list. */
+.scr-list-note {
+  justify-content: center;
+  margin: 20px 0 8px;
+}
+
+/* toolbar */
+.scr-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 22px;
+  min-width: 0;
+}
+.scr-toolbar-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.scr-search {
+  position: relative;
+  flex: 1 1 260px;
+  max-width: 420px;
+  min-width: 0;
+}
+.scr-search svg {
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  width: 17px;
+  height: 17px;
+  transform: translateY(-50%);
+  color: var(--text-3);
+  pointer-events: none;
+}
+.scr-search .input {
+  width: 100%;
+  padding-left: 36px;
+}
+.scr-toolbar-controls {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-width: 0;
+}
+.scr-sort .select {
+  min-width: 0;
+  max-width: 220px;
+}
+.scr-filters-btn {
+  position: relative;
+  white-space: nowrap;
+}
+.scr-filters-btn.open {
+  border-color: var(--accent);
+}
+.scr-filters-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: var(--r-full);
+  background: var(--accent);
+  color: var(--text-on-accent);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.scr-genres {
+  margin: 0;
+  padding: 2px 0;
+}
+.scr-toolbar-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  min-height: 24px;
+}
+.scr-home .scr-count {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-2);
+  font-size: 13px;
+}
+.scr-checking {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.scr-checking .spinner {
+  width: 14px;
+  height: 14px;
+}
+.scr-active {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  min-width: 0;
+}
+.scr-active-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 240px;
+  height: 28px;
+  padding: 0 8px 0 11px;
+  border-radius: var(--r-full);
+  border: 1px solid transparent;
+  background: var(--accent);
+  color: var(--text-on-accent);
+  font-size: 12.5px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.scr-active-chip svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+.scr-active-chip:hover {
+  filter: brightness(1.08);
+}
+/* "+ Comedy": what goes with the chosen genre, next to it; on a phone one line of its own. */
+.scr-also {
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.scr-also::-webkit-scrollbar {
+  display: none;
+}
+.scr-also .chip {
+  flex: none;
+  height: 28px;
+  padding: 0 11px 0 8px;
+  border: 1px dashed var(--border-strong);
+  background: none;
+  color: var(--text-2);
+  font-size: 12.5px;
+}
+.scr-also .chip:hover {
+  border-color: var(--text-3);
+  color: var(--text-1);
+}
+.scr-also svg {
+  width: 13px;
+  height: 13px;
+}
+.scr-clear {
+  height: 28px;
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  color: var(--text-2);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.scr-clear:hover {
+  color: var(--text-1);
+  text-decoration: underline;
+}
+@media (max-width: 599.95px) {
+  .scr-heading {
+    font-size: 22px;
+    margin-bottom: 10px;
+  }
+  .scr-heading-row {
+    margin-bottom: 10px;
+  }
+  .scr-search {
+    flex-basis: 100%;
+    max-width: none;
+  }
+  .scr-toolbar-controls {
+    flex: 1 1 100%;
+  }
+  .scr-sort {
+    flex: 1;
+    min-width: 0;
+  }
+  .scr-sort .select {
+    width: 100%;
+    max-width: none;
+  }
+  .scr-filters-btn {
+    min-height: 44px;
+  }
+  .scr-active-chip {
+    height: 32px;
+  }
+  .scr-also .chip {
+    height: 32px;
+    min-height: 32px;
+  }
+}
+
+/* filters: popover (computers) and sheet (phones, inside .modal) */
+.scr-filter-pop {
+  position: fixed;
+  z-index: 340;
+  display: flex;
+  flex-direction: column;
+  width: min(380px, calc(100vw - 16px));
+  border-radius: var(--r-lg);
+  background: var(--surface-1);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-3);
+  animation: pop-in var(--t) var(--ease-out);
+  overflow: hidden;
+}
+.scr-filter-pop-body {
+  padding: 14px 16px 6px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.scr-filter-pop-title {
+  margin: 0 0 10px;
+  font-size: 15px;
+}
+.scr-filter-pop-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 10px 16px 14px;
+  border-top: 1px solid var(--border);
+}
+.scr-filter-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.modal .scr-filter-fields {
+  grid-template-columns: minmax(0, 1fr);
+}
+.scr-filter-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+.scr-filter-field label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+.scr-filter-field .select,
+.scr-filter-field .input {
+  width: 100%;
+  min-width: 0;
+}
+.modal .scr-filter-field .select,
+.modal .scr-filter-field .input {
+  min-height: 44px;
+}
+.scr-filter-error {
+  font-size: 12px;
+  color: var(--danger);
+}
+
+/* Cast & crew row */
+.scr-people-card {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 104px;
+  color: inherit;
+  text-decoration: none;
+  text-align: center;
+  scroll-snap-align: start;
+}
+.scr-people-card .prs-portrait {
+  width: 84px;
+}
+.scr-people-name {
+  max-width: 100%;
+  font-size: 13px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.scr-people-roles {
+  max-width: 100%;
+  font-size: 11.5px;
+  color: var(--text-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.scr-people-card:focus-visible {
+  outline: none;
+}
+.scr-people-card:focus-visible .prs-portrait {
+  box-shadow: 0 0 0 2px var(--accent), var(--focus);
+}
+
+/* ---------------------------------------------------------------- looks */
+:root[data-ui-theme='lite'] .scr-art,
+:root[data-ui-theme='lite'] .scr-card,
+:root[data-ui-theme='lite'] .scr-card-art {
+  border-radius: var(--r-sm);
+}
+:root[data-ui-theme='black'] .scr-card:hover .scr-card-art,
+:root[data-ui-theme='white'] .scr-card:hover .scr-card-art {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+:root[data-ui-theme='lite'] .scr-active-chip,
+:root[data-ui-theme='lite'] .scr-filter-pop {
+  border-radius: var(--r-sm);
+}
+:root[data-ui-theme='black'] .scr-filter-pop,
+:root[data-ui-theme='white'] .scr-filter-pop {
+  box-shadow: none;
+}

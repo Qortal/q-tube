@@ -1,0 +1,518 @@
+/* The grid of all Revs (components/rev/RevGrid.tsx): on the Revs page, and over the Revs as they
+   play (RevOverview.tsx). Torq's sizes in the look's colours: small upright pictures, three across on
+   phones, each row with its likes and replies at its end. */
+
+.rg {
+  --rg-tile: 112px;
+  --rg-gap: 8px;
+  --rg-r: min(var(--rev-card-r), 10px);
+  color: var(--text-1);
+}
+.rg-row {
+  /* (Room for the outline of what has the focus.) */
+  margin: 0 -4px 18px;
+  padding: 0 4px;
+}
+.rg-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 6px 0 10px;
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1.4;
+}
+.rg-who {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin: -2px 0 -2px -2px;
+  padding: 2px 8px 2px 2px;
+  border-radius: var(--r-full);
+  color: inherit;
+  text-decoration: none !important;
+}
+.rg-who > .avatar {
+  flex: none;
+}
+.rg-who > span:last-child,
+.rg-day {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rg-who:is(:hover, :focus-visible) > span:last-child {
+  text-decoration: underline;
+}
+.rg-meta {
+  flex: none;
+  color: var(--rt-dim);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.rg-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, var(--rg-tile));
+  gap: var(--rg-gap);
+}
+
+/* ================================================================ a Rev */
+.rg-tile {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  border-radius: var(--rg-r);
+  background: var(--surface-3);
+  color: #fff;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.14s ease;
+}
+/* Not watched yet: the look's own colour for it. The one playing: the colour of the words. */
+.rg-tile::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  pointer-events: none;
+}
+.rg-tile[data-unseen]::after {
+  box-shadow: inset 0 0 0 2px var(--rev-unseen);
+}
+.rg-tile[data-playing]::after {
+  box-shadow: inset 0 0 0 3px var(--text-1);
+}
+/* The one whose replies are being read or written under the row. */
+.rg-tile[data-linked]::after {
+  box-shadow: inset 0 0 0 3px var(--accent);
+}
+.rg-tile[data-linked] {
+  --rg-ring: color-mix(in srgb, var(--accent) 45%, transparent);
+  box-shadow: 0 0 0 3px var(--rg-ring);
+  transform: translateY(-2px);
+}
+@media (hover: hover) {
+  .rg-tile:hover {
+    transform: translateY(-2px);
+  }
+}
+.rg-tile:active {
+  transform: scale(0.97);
+}
+.rg-face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  overflow: hidden;
+  place-items: center;
+  color: var(--text-3);
+}
+.rg-face > svg {
+  width: 22px;
+  height: 22px;
+}
+.rg-face[data-wait] {
+  background: var(--skeleton-b);
+  animation: rg-wait 1.2s ease-in-out infinite alternate;
+}
+.rg-face[data-wait] > svg {
+  opacity: 0;
+}
+@keyframes rg-wait {
+  to {
+    opacity: 0.5;
+  }
+}
+.rg-face > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* Its words, on the stage they were laid out on, as small as the picture is (--rg-scale). */
+.rg-words {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 1080px;
+  height: 1920px;
+  transform: translate(-50%, -50%) scale(var(--rg-scale, 0.1037));
+  pointer-events: none;
+}
+.rg-now {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.62);
+  font-size: 11px;
+  font-weight: 700;
+}
+.rg-foot {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 18px 7px 6px 8px;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.6));
+  font-size: 11.5px;
+  font-weight: 650;
+  line-height: 14px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+.rg-age {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rg-n {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  font-variant-numeric: tabular-nums;
+}
+.rg-n svg {
+  width: 12px;
+  height: 12px;
+}
+.rg-n svg.lucide-heart {
+  fill: currentColor;
+}
+.rg-n svg[data-on] {
+  color: var(--like-red-dark);
+}
+
+/* ================================================================ a row's likes and replies */
+.rg-sum {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 4px;
+  height: calc(var(--rg-tile) * 16 / 9);
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--rg-r);
+  background: color-mix(in srgb, var(--text-1) 5%, transparent);
+}
+.rg-sum[data-open] {
+  border-color: var(--border-strong);
+  background: color-mix(in srgb, var(--text-1) 9%, transparent);
+}
+.rg-count {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 8px 4px;
+  border: 0;
+  border-radius: var(--rg-r);
+  background: none;
+  color: var(--text-1);
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.35;
+  cursor: pointer;
+}
+.rg-count > svg {
+  width: 20px;
+  height: 20px;
+}
+.rg-count > b {
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.rg-count > span {
+  color: var(--rt-mid);
+}
+.rg-count > .rg-heart {
+  color: var(--like-red);
+  fill: currentColor;
+}
+.rg-count > .rg-chev {
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+  color: var(--text-3);
+  transition: transform 0.2s ease;
+}
+.rg-count[aria-expanded='true'] > .rg-chev {
+  transform: rotate(180deg);
+}
+.rg-count:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.rg-count[aria-expanded='true'] {
+  background: color-mix(in srgb, var(--text-1) 9%, transparent);
+}
+@media (hover: hover) {
+  .rg-count:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--text-1) 9%, transparent);
+  }
+}
+/* In the card of who reacted. */
+.rev-reacted {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 3px;
+  margin-left: auto;
+  font-size: 15px;
+}
+.rev-reacted svg {
+  width: 15px;
+  height: 15px;
+  color: var(--like-red);
+  fill: currentColor;
+}
+
+/* The replies, unfolded under the row. */
+.rg-thread {
+  grid-column: 1 / -1;
+  max-width: 640px;
+  border: 1px solid var(--border);
+  border-radius: min(var(--r), 12px);
+  background: color-mix(in srgb, var(--text-1) 5%, transparent);
+  scroll-margin: 12px;
+  animation: rg-drop 0.16s ease-out;
+}
+.rg-thread-foot {
+  scroll-margin-bottom: 14px;
+}
+@keyframes rg-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+.rg-thread-list {
+  max-height: min(400px, 48vh);
+  padding: 6px 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.rg-group {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 10px;
+}
+.rg-group + .rg-group {
+  border-top: 1px solid var(--border);
+}
+.rg-thumb {
+  --rg-scale: 0.03334;
+  position: sticky;
+  top: 2px;
+  flex: none;
+  width: 36px;
+  height: 64px;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  border-radius: min(var(--rg-r), 7px);
+  background: var(--surface-3);
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .rg-thumb:hover {
+    box-shadow: 0 0 0 2px var(--accent);
+  }
+}
+.rg-group-talk {
+  flex: 1;
+  min-width: 0;
+}
+.rg-group-talk .rt-reply {
+  padding: 5px 0;
+}
+.rg-group-talk .rt-reply[data-depth='1'] {
+  padding-left: 34px;
+}
+.rg-group-talk .rt-reply[data-answered] {
+  margin: 0 -6px;
+  padding-inline: 6px;
+  border-radius: min(var(--r), 8px);
+}
+.rg-group-talk .rt-reply[data-depth='1'][data-answered] {
+  padding-left: 40px;
+}
+.rg-group-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--rt-dim);
+  font-size: 12.5px;
+}
+.rg-group-head b {
+  color: var(--text-1);
+}
+
+/* ================================================================ over the Revs */
+.rv-grid,
+.rv-grid-wait {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  background: color-mix(in srgb, var(--bg) 93%, transparent);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+.rv-grid {
+  display: flex;
+  flex-direction: column;
+  color: var(--text-1);
+  animation: rg-in 0.2s ease-out;
+}
+@keyframes rg-in {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+}
+:root:is(
+    [data-ui-theme='lite'],
+    [data-ui-theme='black'],
+    [data-ui-theme='white']
+  )
+  :is(.rv-grid, .rv-grid-wait) {
+  background: var(--bg);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.rv-grid-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 1020px;
+  margin: 0 auto;
+  padding: calc(14px + var(--rv-safe-top, 0px)) 20px 10px;
+}
+.rv-grid-head > h2 {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+.rv-grid-head > h2 > svg {
+  width: 22px;
+  height: 22px;
+  margin-right: 8px;
+  color: var(--accent);
+}
+.rv-grid-head .rg-who {
+  padding-right: 0;
+}
+.rv-grid-head > .icon-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--text-1) 8%, transparent);
+}
+.rg-scroll {
+  flex: 1;
+  min-height: 0;
+  padding: 4px 20px max(20px, var(--rv-safe-foot, 0px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.rg-scroll > .rg {
+  max-width: 980px;
+  margin: 0 auto;
+}
+.rg-loading {
+  margin: 0;
+  padding: 4px 0 12px;
+  color: var(--rt-dim);
+  font-size: 13px;
+  text-align: center;
+}
+.rg-wait-face {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+}
+.rg-wait-name {
+  width: 120px;
+  height: 12px;
+  border-radius: 6px;
+}
+
+/* ================================================================ phones: three across */
+@media (max-width: 600px) {
+  .rg {
+    --rg-gap: 6px;
+  }
+  .rg-row {
+    margin-bottom: 16px;
+  }
+  .rg-tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .rg-sum {
+    flex-direction: row;
+    grid-column: 1 / -1;
+    height: auto;
+    padding: 3px;
+    border-radius: min(var(--r), 12px);
+  }
+  .rg-count {
+    flex: 1;
+    flex-direction: row;
+    justify-content: center;
+    gap: 5px;
+    padding: 5px 10px;
+    font-size: 13px;
+  }
+  .rg-count > svg {
+    width: 16px;
+    height: 16px;
+  }
+  .rg-count > .rg-chev {
+    margin: 0;
+  }
+  .rv-grid-head {
+    padding: calc(10px + var(--rv-safe-top, 0px)) 14px 8px;
+  }
+  .rg-scroll {
+    padding: 2px 14px max(16px, var(--rv-safe-foot, 0px));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rg-tile:is(:hover, :active, [data-linked]) {
+    transform: none;
+  }
+}
+:root[data-motion='reduced'] .rg-tile:is(:hover, :active, [data-linked]) {
+  transform: none;
+}

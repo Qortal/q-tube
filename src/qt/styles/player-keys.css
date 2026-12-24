@@ -1,0 +1,174 @@
+/* The player's keys and gestures (QPlayer.tsx): the 2× sign while a press is held, the speed menu
+   and its Custom slider, finer seeking on the seek bar, and long words in the flash. Loaded with
+   the player, before the app's other styles: rules here name .qplayer to win. The right-click
+   menu has its own file (player-menu.css), loaded with it. */
+
+/* Clicked, the player takes the keyboard (↑ / ↓ volume); it is no Tab stop and shows no ring. */
+.qplayer:focus {
+  outline: none;
+}
+
+/* ================================================================ held at 2× */
+.qplayer .qp-hold {
+  position: absolute;
+  z-index: 3;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  pointer-events: none;
+  animation: fade-in 120ms var(--ease-out);
+}
+.qplayer .qp-hold svg {
+  width: 14px;
+  height: 14px;
+}
+/* Full screen: below the title strip. */
+.qplayer.full .qp-hold {
+  top: max(56px, calc(env(safe-area-inset-top) + 44px));
+}
+
+/* ================================================================ the speed menu */
+/* Its last row reaches down over the seek bar: above the bar's played line and knob (z-index 1
+   and 2 in the controls), which would otherwise show through it and take its touches. */
+.qplayer .qp-speed-menu {
+  z-index: 3;
+}
+/* Ten speeds and Custom would make a list taller than the player: with a mouse too, two rows of
+   five with the slider across under them (touch screens: player-touch.css, bigger buttons). */
+@media (hover: hover) and (pointer: fine) {
+  :root[data-ui-theme] .qplayer .qp-speed-menu {
+    display: grid;
+    grid-template-columns: repeat(5, auto);
+    gap: 2px;
+    min-width: 0;
+    padding: 4px;
+  }
+  :root[data-ui-theme] .qplayer .qp-speed-menu > button {
+    padding: 8px 10px;
+    text-align: center;
+  }
+}
+/* Custom: one line across under the buttons. The slider's track is a band in the middle of its
+   height, which makes it easy to catch. */
+.qplayer .qp-speed-custom {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 2px;
+  padding: 2px 8px 0 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 13px;
+  cursor: default;
+}
+.qplayer .qp-speed-custom > span {
+  display: flex;
+  gap: 6px;
+  white-space: nowrap;
+}
+.qplayer .qp-speed-custom b {
+  font-variant-numeric: tabular-nums;
+}
+.qplayer .qp-speed-custom.on b {
+  color: var(--yt);
+}
+.qplayer .qp-speed-custom input {
+  flex: 1;
+  min-width: 0;
+  height: 28px;
+  margin: 0;
+  appearance: none;
+  border-radius: 999px;
+  background: linear-gradient(to right, #fff var(--v, 50%), rgba(255, 255, 255, 0.3) var(--v, 50%)) center / 100% 4px no-repeat;
+  cursor: pointer;
+}
+.qplayer .qp-speed-custom input::-webkit-slider-thumb {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+}
+.qplayer .qp-speed-custom input::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: none;
+  border-radius: 50%;
+  background: #fff;
+}
+/* A touch screen: − and + step by 0.05 around the speed, before the slider. */
+.qplayer .qp-speed-custom.stepper {
+  gap: 4px;
+  padding-left: 4px;
+}
+.qplayer .qp-speed-custom.stepper > b {
+  min-width: 3.4em;
+  text-align: center;
+}
+.qplayer .qp-speed-custom.stepper input {
+  margin-left: 6px;
+}
+:root[data-ui-theme] .qplayer .qp-speed-nudge {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  min-height: 0;
+  height: 30px;
+  padding: 0;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.1);
+}
+:root[data-ui-theme] .qplayer .qp-speed-nudge:disabled {
+  opacity: 0.35;
+}
+.qplayer .qp-speed-nudge svg {
+  width: 16px;
+  height: 16px;
+}
+/* Touch: a finger-sized slider. */
+@media (hover: none), (pointer: coarse) {
+  .qplayer .qp-speed-custom {
+    padding: 0 8px 0 10px;
+  }
+  .qplayer .qp-speed-custom input {
+    height: 30px;
+    background-size: 100% 6px;
+  }
+  .qplayer .qp-speed-custom input::-webkit-slider-thumb {
+    width: 22px;
+    height: 22px;
+  }
+}
+
+/* ================================================================ finer seeking */
+.qplayer .qp-preview .qp-preview-fine {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--yt);
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.qplayer .qp-bar.fine .qp-handle {
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.35);
+}
+
+/* ================================================================ the flash */
+/* A chapter's title: one line, cut short in a narrow player. */
+.qplayer .qp-flash.long span {
+  max-width: min(420px, 70cqw);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
